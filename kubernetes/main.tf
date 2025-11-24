@@ -8,7 +8,7 @@ locals {
     "environment" = "production"
     "repository"  = "infrastructure-nl-production"
   }
-  
+
   # Timezone for all workloads
   timezone = "Europe/Amsterdam"
 }

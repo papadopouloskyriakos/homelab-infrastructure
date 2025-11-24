@@ -38,7 +38,7 @@ output "dashboard_token_command" {
 
 # Summary
 output "deployment_summary" {
-  sensitive = true
+  sensitive   = true
   description = "Summary of deployed workloads"
   value       = <<-EOF
     
