@@ -1,14 +1,113 @@
 # =============================================================================
-# Kubernetes Infrastructure - Main Entry Point
+# Main Orchestrator - Calls Core and Namespace Modules
 # =============================================================================
 
-locals {
-  common_labels = {
-    "managed-by"  = "opentofu"
-    "environment" = "production"
-    "repository"  = "infrastructure-nl-production"
+terraform {
+  required_version = ">= 1.0"
+
+  required_providers {
+    kubernetes = {
+      source  = "hashicorp/kubernetes"
+      version = "~> 2.35.1"
+    }
+    helm = {
+      source  = "hashicorp/helm"
+      version = "~> 2.16.1"
+    }
   }
 
-  # Timezone for all workloads
-  timezone = "Europe/Amsterdam"
+  backend "http" {}
+}
+
+# -----------------------------------------------------------------------------
+# Common Labels
+# -----------------------------------------------------------------------------
+locals {
+  common_labels = {
+    environment = "production"
+    managed-by  = "opentofu"
+    repository  = "infrastructure-nl-production"
+  }
+}
+
+# =============================================================================
+# CORE INFRASTRUCTURE MODULES
+# =============================================================================
+
+module "nfs_provisioner" {
+  source = "./_core/nfs-provisioner"
+
+  nfs_server = var.nfs_server
+  nfs_path   = var.nfs_path
+}
+
+module "ingress_nginx" {
+  source = "./_core/ingress-nginx"
+}
+
+module "gitlab_agent" {
+  source = "./_core/gitlab-agent"
+
+  gitlab_agent_k8s_token = var.gitlab_agent_k8s_token
+}
+
+# =============================================================================
+# APPLICATION NAMESPACE MODULES
+# =============================================================================
+
+module "awx" {
+  source = "./namespaces/awx"
+
+  common_labels = local.common_labels
+
+  nfs_server                = var.nfs_server
+  nfs_path                  = var.nfs_path
+  awx_postgres_storage_size = var.awx_postgres_storage_size
+  awx_projects_storage_size = var.awx_projects_storage_size
+}
+
+module "minio" {
+  source = "./namespaces/minio"
+
+  common_labels = local.common_labels
+
+  minio_root_user     = var.minio_root_user
+  minio_root_password = var.minio_root_password
+  minio_storage_size  = var.minio_storage_size
+  minio_version       = var.minio_version
+  domain              = var.domain
+}
+
+module "monitoring" {
+  source = "./namespaces/monitoring"
+
+  common_labels = local.common_labels
+
+  prometheus_retention    = var.prometheus_retention
+  prometheus_storage_size = var.prometheus_storage_size
+  grafana_admin_password  = var.grafana_admin_password
+  grafana_storage_size    = var.grafana_storage_size
+
+  depends_on = [module.nfs_provisioner]
+}
+
+module "pihole" {
+  source = "./namespaces/pihole"
+
+  common_labels = local.common_labels
+
+  pihole_password = var.pihole_password
+}
+
+module "velero" {
+  source = "./namespaces/velero"
+
+  common_labels = local.common_labels
+
+  # Pass MinIO credentials for S3 backend
+  minio_root_user     = var.minio_root_user
+  minio_root_password = var.minio_root_password
+  domain              = var.domain
+
+  depends_on = [module.minio]
 }
