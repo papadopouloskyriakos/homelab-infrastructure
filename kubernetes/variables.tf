@@ -184,7 +184,7 @@ variable "argocd_chart_version" {
 variable "argocd_nodeport" {
   description = "NodePort for Argo CD HTTPS access"
   type        = number
-  default     = 30080
+  default     = 30085
 }
 
 variable "argocd_ingress_enabled" {
