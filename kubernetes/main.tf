@@ -111,3 +111,22 @@ module "velero" {
 
   depends_on = [module.minio]
 }
+
+module "argocd" {
+  source = "./namespaces/argocd"
+
+  common_labels = local.common_labels
+  domain        = var.domain
+
+  # Argo CD settings
+  argocd_chart_version         = var.argocd_chart_version
+  argocd_nodeport              = var.argocd_nodeport
+  argocd_ingress_enabled       = var.argocd_ingress_enabled
+  argocd_insecure_mode         = var.argocd_insecure_mode
+  argocd_notifications_enabled = var.argocd_notifications_enabled
+  argocd_dex_enabled           = var.argocd_dex_enabled
+  argocd_repositories          = var.argocd_repositories
+  argocd_ssh_known_hosts       = var.argocd_ssh_known_hosts
+
+  depends_on = [module.ingress_nginx]
+}
