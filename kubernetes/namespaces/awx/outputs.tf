@@ -7,9 +7,9 @@ output "namespace" {
   value       = kubernetes_namespace.awx.metadata[0].name
 }
 
-output "postgres_pv" {
-  description = "PostgreSQL PV name"
-  value       = kubernetes_persistent_volume.awx_postgres.metadata[0].name
+output "postgres_pvc" {
+  description = "PostgreSQL PVC name"
+  value       = kubernetes_persistent_volume_claim.awx_postgres.metadata[0].name
 }
 
 output "projects_pv" {
