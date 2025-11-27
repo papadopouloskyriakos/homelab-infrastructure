@@ -145,3 +145,4 @@ module "awx" {
   awx_postgres_storage_size = var.awx_postgres_storage_size
   awx_projects_storage_size = var.awx_projects_storage_size
 }
+
