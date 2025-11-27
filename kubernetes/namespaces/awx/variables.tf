@@ -17,6 +17,12 @@ variable "nfs_path" {
   type        = string
 }
 
+variable "domain" {
+  description = "Base domain for ingress URLs"
+  type        = string
+  default     = "example.net"
+}
+
 variable "awx_postgres_storage_size" {
   description = "PostgreSQL storage size"
   type        = string

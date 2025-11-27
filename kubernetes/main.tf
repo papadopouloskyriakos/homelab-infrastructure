@@ -61,16 +61,6 @@ module "gitlab_agent" {
 # APPLICATION NAMESPACE MODULES
 # ========================================================================
 
-module "awx" {
-  source = "./namespaces/awx"
-
-  common_labels = local.common_labels
-
-  nfs_server                = var.nfs_server
-  nfs_path                  = var.nfs_path
-  awx_postgres_storage_size = var.awx_postgres_storage_size
-  awx_projects_storage_size = var.awx_projects_storage_size
-}
 
 module "minio" {
   source = "./namespaces/minio"
@@ -123,4 +113,16 @@ module "argocd" {
   argocd_ssh_known_hosts       = var.argocd_ssh_known_hosts
 
   depends_on = [module.ingress_nginx]
+}
+
+module "awx" {
+  source = "./namespaces/awx"
+
+  common_labels = local.common_labels
+  domain        = var.domain
+
+  nfs_server                = var.nfs_server
+  nfs_path                  = var.nfs_path
+  awx_postgres_storage_size = var.awx_postgres_storage_size
+  awx_projects_storage_size = var.awx_projects_storage_size
 }

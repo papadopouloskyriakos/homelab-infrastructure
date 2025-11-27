@@ -21,3 +21,8 @@ output "storage_class" {
   description = "AWX storage class name"
   value       = kubernetes_storage_class.nfs_sc.metadata[0].name
 }
+
+output "awx_url" {
+  description = "AWX web interface URL"
+  value       = "https://awx.${var.domain}"
+}
