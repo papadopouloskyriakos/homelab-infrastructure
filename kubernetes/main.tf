@@ -62,6 +62,16 @@ module "pod_disruption_budgets" {
   common_labels = local.common_labels
 }
 
+module "nl-nas01_csi" {
+  source = "./_core/nl-nas01-csi"
+
+  synology_host        = var.nl-nas01_csi_host
+  synology_username    = var.nl-nas01_csi_username
+  synology_password    = var.nl-nas01_csi_password
+  synology_volume_path = var.nl-nas01_csi_volume_path
+  chart_version        = var.nl-nas01_csi_chart_version
+}
+
 # ========================================================================
 # APPLICATION NAMESPACE MODULES
 # ========================================================================
