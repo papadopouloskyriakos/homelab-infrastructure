@@ -145,3 +145,9 @@ module "awx" {
   awx_postgres_storage_size = var.awx_postgres_storage_size
   awx_projects_storage_size = var.awx_projects_storage_size
 }
+
+# Import existing AWX PostgreSQL CSI PVC into state
+import {
+  to = module.awx.kubernetes_persistent_volume_claim.awx_postgres
+  id = "awx/postgres-15-my-awx-postgres-15-0"
+}

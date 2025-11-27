@@ -6,11 +6,6 @@
 #
 # CSI Migration completed 2024-11-27:
 
-# Import existing CSI PVC into state
-import {
-  to = kubernetes_persistent_volume_claim.awx_postgres
-  id = "awx/postgres-15-my-awx-postgres-15-0"
-}
 # - PostgreSQL moved from NFS to Synology CSI iSCSI
 # - Projects remain on NFS (requires RWX)
 # =============================================================================
