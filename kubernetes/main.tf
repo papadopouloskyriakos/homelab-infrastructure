@@ -70,6 +70,8 @@ module "nl-nas01_csi" {
   synology_password    = var.nl-nas01_csi_password
   synology_volume_path = var.nl-nas01_csi_volume_path
   chart_version        = var.nl-nas01_csi_chart_version
+  
+  enable_velero_integration = false
 }
 
 # ========================================================================
