@@ -57,6 +57,11 @@ module "gitlab_agent" {
   gitlab_agent_k8s_token = var.gitlab_agent_k8s_token
 }
 
+module "pod_disruption_budgets" {
+  source        = "./_core/pod-disruption-budgets"
+  common_labels = local.common_labels
+}
+
 # ========================================================================
 # APPLICATION NAMESPACE MODULES
 # ========================================================================
