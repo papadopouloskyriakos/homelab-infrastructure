@@ -222,3 +222,37 @@ variable "minio_snapshot_secret_key" {
   type        = string
   sensitive   = true
 }
+
+# =============================================================================
+# Synology CSI - nl-nas01 (DS1621+)
+# =============================================================================
+
+variable "nl-nas01_csi_host" {
+  description = "Synology NAS IP address for CSI driver"
+  type        = string
+  default     = "10.0.X.X"
+}
+
+variable "nl-nas01_csi_username" {
+  description = "Synology DSM username for CSI"
+  type        = string
+  sensitive   = true
+}
+
+variable "nl-nas01_csi_password" {
+  description = "Synology DSM password for CSI"
+  type        = string
+  sensitive   = true
+}
+
+variable "nl-nas01_csi_volume_path" {
+  description = "Synology volume path for LUNs"
+  type        = string
+  default     = "/volume1"
+}
+
+variable "nl-nas01_csi_chart_version" {
+  description = "Synology CSI Helm chart version"
+  type        = string
+  default     = "0.10.1"
+}
