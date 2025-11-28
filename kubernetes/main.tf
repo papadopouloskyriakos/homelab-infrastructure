@@ -155,10 +155,3 @@ module "awx" {
   awx_projects_storage_size = var.awx_projects_storage_size
 }
 
-# ========================================================================
-# Import existing Helm release into state
-# ========================================================================
-import {
-  to = module.cilium_bgp.helm_release.cilium
-  id = "kube-system/cilium"
-}
