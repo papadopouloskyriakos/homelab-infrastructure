@@ -8,7 +8,7 @@
 
 resource "kubernetes_manifest" "cilium_lb_pool" {
   manifest = {
-    apiVersion = "cilium.io/v2alpha1"
+    apiVersion = "cilium.io/v2"
     kind       = "CiliumLoadBalancerIPPool"
     metadata = {
       name = "lb-pool"
@@ -26,7 +26,7 @@ resource "kubernetes_manifest" "cilium_lb_pool" {
 
 resource "kubernetes_manifest" "cilium_bgp_peer_config" {
   manifest = {
-    apiVersion = "cilium.io/v2alpha1"
+    apiVersion = "cilium.io/v2"
     kind       = "CiliumBGPPeerConfig"
     metadata = {
       name = "asa-peer-config"
@@ -59,7 +59,7 @@ resource "kubernetes_manifest" "cilium_bgp_cluster_config" {
   depends_on = [kubernetes_manifest.cilium_bgp_peer_config]
 
   manifest = {
-    apiVersion = "cilium.io/v2alpha1"
+    apiVersion = "cilium.io/v2"
     kind       = "CiliumBGPClusterConfig"
     metadata = {
       name = "bgp-cluster-config"
@@ -92,7 +92,7 @@ resource "kubernetes_manifest" "cilium_bgp_cluster_config" {
 
 resource "kubernetes_manifest" "cilium_bgp_advertisement" {
   manifest = {
-    apiVersion = "cilium.io/v2alpha1"
+    apiVersion = "cilium.io/v2"
     kind       = "CiliumBGPAdvertisement"
     metadata = {
       name = "lb-advertisement"
