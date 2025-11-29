@@ -7,3 +7,4 @@ metadata:
     environment: production
     managed-by: argocd
     repository: infrastructure-nl-production
+# Test bootstrap
