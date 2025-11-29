@@ -109,7 +109,6 @@ module "monitoring" {
 
   prometheus_retention    = var.prometheus_retention
   prometheus_storage_size = var.prometheus_storage_size
-  grafana_admin_password  = var.grafana_admin_password
   grafana_storage_size    = var.grafana_storage_size
 
   depends_on = [module.nfs_provisioner]
