@@ -147,3 +147,9 @@ module "awx" {
   awx_projects_storage_size = var.awx_projects_storage_size
 }
 
+
+module "external_secrets" {
+  source = "./_core/external-secrets"
+
+  openbao_address = var.openbao_address
+}
