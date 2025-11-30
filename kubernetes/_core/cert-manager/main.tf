@@ -68,7 +68,7 @@ resource "kubernetes_manifest" "cloudflare_external_secret" {
         {
           secretKey = "api-token"
           remoteRef = {
-            key      = "cloudflare"
+            key      = "ci/cloudflare"
             property = "api-token"
           }
         }
