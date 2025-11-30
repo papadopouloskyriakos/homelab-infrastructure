@@ -40,3 +40,39 @@ resource "helm_release" "cert_manager" {
     }
   })]
 }
+
+# =============================================================================
+# Cloudflare API Token (via External Secrets)
+# =============================================================================
+
+resource "kubernetes_manifest" "cloudflare_external_secret" {
+  depends_on = [kubernetes_namespace.cert_manager]
+
+  manifest = {
+    apiVersion = "external-secrets.io/v1beta1"
+    kind       = "ExternalSecret"
+    metadata = {
+      name      = "cloudflare-api-token"
+      namespace = kubernetes_namespace.cert_manager.metadata[0].name
+    }
+    spec = {
+      refreshInterval = "1h"
+      secretStoreRef = {
+        kind = "ClusterSecretStore"
+        name = "openbao"
+      }
+      target = {
+        name = "cloudflare-api-token"
+      }
+      data = [
+        {
+          secretKey = "api-token"
+          remoteRef = {
+            key      = "cloudflare"
+            property = "api-token"
+          }
+        }
+      ]
+    }
+  }
+}
