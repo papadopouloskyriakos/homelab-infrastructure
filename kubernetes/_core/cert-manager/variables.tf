@@ -9,3 +9,9 @@ variable "service_monitor_enabled" {
   type        = bool
   default     = true
 }
+
+variable "acme_email" {
+  description = "Email for Let's Encrypt notifications"
+  type        = string
+  default     = "viqufzhj@mail.example.net"
+}

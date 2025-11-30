@@ -76,3 +76,68 @@ resource "kubernetes_manifest" "cloudflare_external_secret" {
     }
   }
 }
+
+# =============================================================================
+# ClusterIssuer - Let's Encrypt Production
+# =============================================================================
+
+resource "kubernetes_manifest" "letsencrypt_prod" {
+  depends_on = [helm_release.cert_manager]
+
+  manifest = {
+    apiVersion = "cert-manager.io/v1"
+    kind       = "ClusterIssuer"
+    metadata = {
+      name = "letsencrypt-prod"
+    }
+    spec = {
+      acme = {
+        server = "https://acme-v02.api.letsencrypt.org/directory"
+        email  = var.acme_email
+        privateKeySecretRef = {
+          name = "letsencrypt-prod-account-key"
+        }
+        solvers = [
+          {
+            dns01 = {
+              cloudflare = {
+                apiTokenSecretRef = {
+                  name = "cloudflare-api-token"
+                  key  = "api-token"
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}
+
+# =============================================================================
+# Wildcard Certificate
+# =============================================================================
+
+resource "kubernetes_manifest" "wildcard_cert" {
+  depends_on = [kubernetes_manifest.letsencrypt_prod]
+
+  manifest = {
+    apiVersion = "cert-manager.io/v1"
+    kind       = "Certificate"
+    metadata = {
+      name      = "wildcard-nuclearlighters-net"
+      namespace = kubernetes_namespace.cert_manager.metadata[0].name
+    }
+    spec = {
+      secretName = "wildcard-nuclearlighters-net-tls"
+      issuerRef = {
+        name = "letsencrypt-prod"
+        kind = "ClusterIssuer"
+      }
+      dnsNames = [
+        "*.example.net",
+        "example.net"
+      ]
+    }
+  }
+}
