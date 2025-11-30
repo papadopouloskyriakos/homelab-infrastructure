@@ -1,0 +1,146 @@
+# =============================================================================
+# cert-manager
+# =============================================================================
+
+resource "kubernetes_namespace" "cert_manager" {
+  metadata {
+    name = "cert-manager"
+    labels = {
+      "app.kubernetes.io/managed-by" = "opentofu"
+    }
+  }
+}
+
+resource "helm_release" "cert_manager" {
+  name       = "cert-manager"
+  namespace  = kubernetes_namespace.cert_manager.metadata[0].name
+  repository = "https://charts.jetstack.io"
+  chart      = "cert-manager"
+  version    = var.chart_version
+
+  values = [yamlencode({
+    installCRDs = false
+
+    dns01RecursiveNameservers     = "1.1.1.1:53,1.0.0.1:53"
+    dns01RecursiveNameserversOnly = true
+
+    prometheus = {
+      enabled = true
+      servicemonitor = {
+        enabled   = var.service_monitor_enabled
+        namespace = "monitoring"
+      }
+    }
+
+    resources = {
+      requests = {
+        cpu    = "50m"
+        memory = "128Mi"
+      }
+      limits = {
+        memory = "256Mi"
+      }
+    }
+  })]
+}
+
+# =============================================================================
+# Cloudflare API Token (via External Secrets)
+# =============================================================================
+
+resource "kubernetes_manifest" "cloudflare_external_secret" {
+  depends_on = [kubernetes_namespace.cert_manager]
+
+  manifest = {
+    apiVersion = "external-secrets.io/v1beta1"
+    kind       = "ExternalSecret"
+    metadata = {
+      name      = "cloudflare-api-token"
+      namespace = kubernetes_namespace.cert_manager.metadata[0].name
+    }
+    spec = {
+      refreshInterval = "1h"
+      secretStoreRef = {
+        kind = "ClusterSecretStore"
+        name = "openbao"
+      }
+      target = {
+        name = "cloudflare-api-token"
+      }
+      data = [
+        {
+          secretKey = "api-token"
+          remoteRef = {
+            key      = "ci/cloudflare"
+            property = "api-token"
+          }
+        }
+      ]
+    }
+  }
+}
+
+# =============================================================================
+# ClusterIssuer - Let's Encrypt Production
+# =============================================================================
+
+resource "kubernetes_manifest" "letsencrypt_prod" {
+  depends_on = [helm_release.cert_manager]
+
+  manifest = {
+    apiVersion = "cert-manager.io/v1"
+    kind       = "ClusterIssuer"
+    metadata = {
+      name = "letsencrypt-prod"
+    }
+    spec = {
+      acme = {
+        server = "https://acme-v02.api.letsencrypt.org/directory"
+        email  = var.acme_email
+        privateKeySecretRef = {
+          name = "letsencrypt-prod-account-key"
+        }
+        solvers = [
+          {
+            dns01 = {
+              cloudflare = {
+                apiTokenSecretRef = {
+                  name = "cloudflare-api-token"
+                  key  = "api-token"
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}
+
+# =============================================================================
+# Wildcard Certificate
+# =============================================================================
+
+resource "kubernetes_manifest" "wildcard_cert" {
+  depends_on = [kubernetes_manifest.letsencrypt_prod]
+
+  manifest = {
+    apiVersion = "cert-manager.io/v1"
+    kind       = "Certificate"
+    metadata = {
+      name      = "wildcard-nuclearlighters-net"
+      namespace = kubernetes_namespace.cert_manager.metadata[0].name
+    }
+    spec = {
+      secretName = "wildcard-nuclearlighters-net-tls"
+      issuerRef = {
+        name = "letsencrypt-prod"
+        kind = "ClusterIssuer"
+      }
+      dnsNames = [
+        "*.example.net",
+        "example.net"
+      ]
+    }
+  }
+}
