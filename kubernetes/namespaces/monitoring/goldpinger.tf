@@ -117,7 +117,7 @@ resource "kubernetes_daemon_set_v1" "goldpinger" {
 
         container {
           name  = "goldpinger"
-          image = "bloomberg/goldpinger:v3.10.1"
+          image = "ghcr.io/bloomberg/goldpinger:v3.10.1"
 
           port {
             name           = "http"
