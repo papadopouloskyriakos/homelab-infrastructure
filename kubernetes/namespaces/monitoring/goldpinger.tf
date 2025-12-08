@@ -167,8 +167,8 @@ resource "kubernetes_daemon_set_v1" "goldpinger" {
               }
             }
           }
-	  
-	  env {
+
+          env {
             name  = "LABEL_SELECTOR"
             value = "app.kubernetes.io/name=goldpinger"
           }
