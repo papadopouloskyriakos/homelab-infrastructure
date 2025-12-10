@@ -173,3 +173,22 @@ module "logging" {
   minio_bucket         = var.loki_minio_bucket
   promtail_syslog_port = var.promtail_syslog_port
 }
+
+# =============================================================================
+# SeaweedFS - Distributed Object Storage (MinIO Replacement)
+# =============================================================================
+module "seaweedfs" {
+  source = "./namespaces/seaweedfs"
+
+  common_labels = local.common_labels
+
+  storage_class           = "synology-csi-nl-nas01-iscsi-retain"
+  seaweedfs_chart_version = var.seaweedfs_chart_version
+  volume_storage_size     = var.seaweedfs_volume_storage_size
+  master_storage_size     = var.seaweedfs_master_storage_size
+  filer_storage_size      = var.seaweedfs_filer_storage_size
+  cluster_name            = "nlcl01k8s"
+  node_region             = "nl-lei"
+
+  depends_on = [module.nl-nas01_csi, module.external_secrets]
+}
