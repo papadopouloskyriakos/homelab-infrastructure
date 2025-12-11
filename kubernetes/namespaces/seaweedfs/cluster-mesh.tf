@@ -165,7 +165,7 @@ resource "kubernetes_deployment_v1" "filer_sync" {
           # -a: local site filer
           # -b: remote site filer (via Cluster Mesh)
           # filerProxy: route data transfers through filers (required for cross-site)
-	  args = [
+          args = [
             "filer.sync",
             "-a", "seaweedfs-filer-${var.site_code}.seaweedfs.svc.cluster.local:8888",
             "-b", "seaweedfs-filer-${var.remote_site_code}.seaweedfs.svc.cluster.local:8888",
