@@ -60,3 +60,57 @@ variable "node_region" {
   type        = string
   default     = "nl-lei"
 }
+
+# -----------------------------------------------------------------------------
+# Cross-Site Replication (Cluster Mesh)
+# -----------------------------------------------------------------------------
+variable "enable_cross_site_replication" {
+  description = "Enable filer.sync deployment for cross-site replication"
+  type        = bool
+  default     = false
+}
+
+variable "site_code" {
+  description = "Short site identifier for this cluster (nl or gr)"
+  type        = string
+  default     = "nl"
+}
+
+variable "remote_site_code" {
+  description = "Short site identifier for the remote cluster"
+  type        = string
+  default     = "gr"
+}
+
+variable "seaweedfs_image_version" {
+  description = "SeaweedFS container image version for filer.sync"
+  type        = string
+  default     = "4.01"
+}
+
+# -----------------------------------------------------------------------------
+# filer.sync Resource Allocation
+# -----------------------------------------------------------------------------
+variable "filer_sync_cpu_request" {
+  description = "CPU request for filer.sync container"
+  type        = string
+  default     = "100m"
+}
+
+variable "filer_sync_memory_request" {
+  description = "Memory request for filer.sync container"
+  type        = string
+  default     = "128Mi"
+}
+
+variable "filer_sync_cpu_limit" {
+  description = "CPU limit for filer.sync container"
+  type        = string
+  default     = "500m"
+}
+
+variable "filer_sync_memory_limit" {
+  description = "Memory limit for filer.sync container"
+  type        = string
+  default     = "512Mi"
+}
