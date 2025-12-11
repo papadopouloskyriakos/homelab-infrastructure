@@ -19,7 +19,7 @@ terraform {
 # =============================================================================
 # Namespace
 # =============================================================================
-resource "kubernetes_namespace" "seaweedfs" {
+resource "kubernetes_namespace_v1" "seaweedfs" {
   metadata {
     name = "seaweedfs"
     labels = {
@@ -40,7 +40,7 @@ resource "kubernetes_manifest" "seaweedfs_externalsecret" {
     kind       = "ExternalSecret"
     metadata = {
       name      = "seaweedfs-s3-config"
-      namespace = kubernetes_namespace.seaweedfs.metadata[0].name
+      namespace = kubernetes_namespace_v1.seaweedfs.metadata[0].name
       labels = {
         "app.kubernetes.io/name"       = "seaweedfs"
         "app.kubernetes.io/component"  = "s3"
@@ -70,7 +70,7 @@ resource "kubernetes_manifest" "seaweedfs_externalsecret" {
       ]
     }
   }
-  depends_on = [kubernetes_namespace.seaweedfs]
+  depends_on = [kubernetes_namespace_v1.seaweedfs]
 }
 
 # =============================================================================
@@ -78,7 +78,7 @@ resource "kubernetes_manifest" "seaweedfs_externalsecret" {
 # =============================================================================
 resource "helm_release" "seaweedfs" {
   name       = "seaweedfs"
-  namespace  = kubernetes_namespace.seaweedfs.metadata[0].name
+  namespace  = kubernetes_namespace_v1.seaweedfs.metadata[0].name
   repository = "https://seaweedfs.github.io/seaweedfs/helm"
   chart      = "seaweedfs"
   version    = var.seaweedfs_chart_version
@@ -97,7 +97,7 @@ resource "helm_release" "seaweedfs" {
   ]
 
   depends_on = [
-    kubernetes_namespace.seaweedfs,
+    kubernetes_namespace_v1.seaweedfs,
     kubernetes_manifest.seaweedfs_externalsecret
   ]
 }
@@ -111,7 +111,7 @@ resource "kubernetes_manifest" "seaweedfs_servicemonitor" {
     kind       = "ServiceMonitor"
     metadata = {
       name      = "seaweedfs"
-      namespace = kubernetes_namespace.seaweedfs.metadata[0].name
+      namespace = kubernetes_namespace_v1.seaweedfs.metadata[0].name
       labels = {
         "release"     = "monitoring"
         "environment" = "production"
@@ -143,7 +143,7 @@ resource "kubernetes_manifest" "seaweedfs_servicemonitor" {
 resource "kubernetes_ingress_v1" "seaweedfs_master" {
   metadata {
     name      = "seaweedfs-master"
-    namespace = kubernetes_namespace.seaweedfs.metadata[0].name
+    namespace = kubernetes_namespace_v1.seaweedfs.metadata[0].name
     annotations = {
       "kubernetes.io/ingress.class" = "nginx"
     }
@@ -172,7 +172,7 @@ resource "kubernetes_ingress_v1" "seaweedfs_master" {
 resource "kubernetes_ingress_v1" "seaweedfs_s3" {
   metadata {
     name      = "seaweedfs-s3"
-    namespace = kubernetes_namespace.seaweedfs.metadata[0].name
+    namespace = kubernetes_namespace_v1.seaweedfs.metadata[0].name
     annotations = {
       "kubernetes.io/ingress.class"                 = "nginx"
       "nginx.ingress.kubernetes.io/proxy-body-size" = "0"
