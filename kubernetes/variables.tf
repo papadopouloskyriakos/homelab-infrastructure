@@ -321,3 +321,30 @@ variable "openbao_ca_cert" {
   type        = string
   sensitive   = true
 }
+
+# =============================================================================
+# SeaweedFS Variables
+# =============================================================================
+variable "seaweedfs_chart_version" {
+  description = "SeaweedFS Helm chart version"
+  type        = string
+  default     = "4.0.401"
+}
+
+variable "seaweedfs_volume_storage_size" {
+  description = "Storage size per volume server"
+  type        = string
+  default     = "500Gi"
+}
+
+variable "seaweedfs_master_storage_size" {
+  description = "Storage size for master metadata"
+  type        = string
+  default     = "10Gi"
+}
+
+variable "seaweedfs_filer_storage_size" {
+  description = "Storage size for filer metadata"
+  type        = string
+  default     = "20Gi"
+}
