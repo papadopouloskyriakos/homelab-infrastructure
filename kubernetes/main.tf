@@ -181,3 +181,10 @@ module "seaweedfs" {
   enable_cross_site_replication = true
   depends_on                    = [module.nl-nas01_csi, module.external_secrets]
 }
+
+# Kubernetes Dashboard
+module "kubernetes_dashboard" {
+  source = "./_core/kubernetes-dashboard"
+
+  dashboard_hostname = "nl-k8s.example.net"
+}
