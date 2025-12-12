@@ -235,5 +235,5 @@ variable "thanos_ingress_enabled" {
 variable "thanos_query_hostname" {
   description = "Hostname for Thanos Query ingress"
   type        = string
-  default     = "thanos.example.net"
+  default     = "nl-thanos.example.net"
 }
