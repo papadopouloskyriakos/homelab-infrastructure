@@ -301,3 +301,13 @@ variable "seaweedfs_filer_storage_size" {
   type        = string
   default     = "20Gi"
 }
+
+# =============================================================================
+# Network Monitoring
+# =============================================================================
+
+variable "snmp_community" {
+  description = "SNMP community string for ASA firewalls"
+  type        = string
+  sensitive   = true
+}
