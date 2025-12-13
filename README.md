@@ -13,21 +13,380 @@ This repository is the **single source of truth** for the entire Nuclear Lighter
 
 | Component | Technology | Management | Purpose |
 |-----------|------------|------------|---------|
-| ☸️ Kubernetes | K8s v1.34.2 (7 nodes) | Atlantis + Argo CD | Container orchestration |
-| 🌐 CNI | Cilium v1.18.2 (eBPF) | OpenTofu | Networking + kube-proxy replacement |
+| ☸️ Kubernetes | K8s v1.34.2 (14 nodes) | Atlantis + Argo CD | Container orchestration |
+| 🌐 CNI | Cilium v1.18.4 (eBPF) | OpenTofu | Networking + kube-proxy replacement |
 | 🔀 Load Balancing | Cilium LB-IPAM + BGP | OpenTofu | LoadBalancer services via BGP |
+| 🌍 Multi-Site | Cilium ClusterMesh | OpenTofu | Cross-cluster service discovery |
 | 💾 Storage | NFS + Synology iSCSI CSI | OpenTofu | Dynamic provisioning (RWX + RWO) |
 | 🔒 TLS Automation | cert-manager + Let's Encrypt | OpenTofu | Wildcard certificates, DNS-01 validation |
 | 🔐 Secrets | External Secrets + OpenBao | OpenTofu | Centralized secrets management |
 | 🛡️ Service Mesh | Cilium mTLS + SPIRE | OpenTofu | Mutual TLS authentication |
-| 📊 Monitoring | kube-prometheus-stack | Helm | Prometheus, Grafana, Alertmanager |
+| 📊 Monitoring | kube-prometheus-stack + Thanos | Helm | Prometheus, Grafana, Alertmanager |
 | 📜 Logging | syslog-ng → Loki → Grafana | LXC + K8s | Centralized log aggregation |
-| 🔄 Backup | Velero + MinIO | Argo CD | Disaster recovery, scheduled backups |
+| 🔄 Backup | Velero + SeaweedFS | Argo CD | Disaster recovery, scheduled backups |
 | 🤖 Automation | AWX | OpenTofu | Scheduled jobs, cert sync, maintenance |
-| 🌐 Network | Cisco IOS/ASA | GitLab CI/CD | Routers, Switches, Firewalls, APs |
-| 🖥️ Virtualization | Proxmox VE (3 nodes) | OpenTofu | 100+ LXC, 20+ QEMU VMs |
+| 🌐 Network | Cisco IOS/ASA + FRR | GitLab CI/CD | Routers, Switches, Firewalls, BGP |
+| 🖥️ Virtualization | Proxmox VE (5 nodes) | OpenTofu | 100+ LXC, 20+ QEMU VMs |
 | 🐳 Docker | 60+ Services | GitLab CI/CD | GPU/AI, Media, Databases |
 | 🔄 GitOps | Atlantis + Argo CD | - | Pipeline-driven deployments |
+
+---
+
+## 🌍 Multi-Site Architecture
+
+Nuclear Lighters spans **4 countries** with a hub-and-spoke topology connected via IPsec VPN mesh:
+
+```
+                              ┌─────────────────────────────────────────────────────────────┐
+                              │                      INTERNET                               │
+                              │                                                             │
+                              │    AS34927 (iFog)              AS56655 (Gigahost)          │
+                              │         │                            │                      │
+                              │         │ eBGP                       │ eBGP                 │
+                              │         ▼                            ▼                      │
+                              │    ┌─────────┐                  ┌─────────┐                │
+                              │    │ 🇨🇭 CH   │                  │ 🇳🇴 NO   │                │
+                              │    │ ch-edge │◄────IPsec────────►│ no-edge │                │
+                              │    │ Zürich  │                  │ Oslo    │                │
+                              │    └────┬────┘                  └────┬────┘                │
+                              │         │                            │                      │
+                              └─────────┼────────────────────────────┼──────────────────────┘
+                                        │                            │
+              ┌─────────────────────────┼────────────────────────────┼─────────────────────────┐
+              │                         │        IPsec Mesh          │                         │
+              │         ┌───────────────┴────────────────────────────┴───────────────┐        │
+              │         │                                                            │        │
+              │         ▼                                                            ▼        │
+              │    ┌─────────────────────────────────┐    ┌─────────────────────────────────┐ │
+              │    │        🇳🇱 NETHERLANDS           │    │          🇬🇷 GREECE              │ │
+              │    │         (Primary Site)          │    │         (DR Site)               │ │
+              │    │                                 │    │                                 │ │
+              │    │  ┌─────────┐    ┌─────────┐    │    │  ┌─────────┐    ┌─────────┐    │ │
+              │    │  │ nl-rtr01│    │ nl-rtr02│    │    │  │ gr-rtr01│    │ gr-rtr02│    │ │
+              │    │  │   RR    │    │   RR    │    │    │  │   RR    │    │   RR    │    │ │
+              │    │  └────┬────┘    └────┬────┘    │    │  └────┬────┘    └────┬────┘    │ │
+              │    │       │              │         │    │       │              │         │ │
+              │    │       └──────┬───────┘         │    │       └──────┬───────┘         │ │
+              │    │              │                 │    │              │                 │ │
+              │    │         ┌────▼────┐            │    │         ┌────▼────┐            │ │
+              │    │         │ NL-ASA  │            │    │         │ GR-ASA  │            │ │
+              │    │         │ 5508-X  │            │    │         │ 5508-X  │            │ │
+              │    │         └────┬────┘            │    │         └────┬────┘            │ │
+              │    │              │ eBGP            │    │              │ eBGP            │ │
+              │    │              ▼                 │    │              ▼                 │ │
+              │    │    ┌─────────────────┐         │    │    ┌─────────────────┐         │ │
+              │    │    │   K8s Cluster   │         │    │    │   K8s Cluster   │         │ │
+              │    │    │   (7 nodes)     │◄═══ClusterMesh═══►│   (7 nodes)     │         │ │
+              │    │    │   nl       │         │    │    │   gr       │         │ │
+              │    │    └─────────────────┘         │    │    └─────────────────┘         │ │
+              │    │                                 │    │                                 │ │
+              │    │  Proxmox: 3 nodes              │    │  Proxmox: 2 nodes              │ │
+              │    │  Storage: Synology DS1621+    │    │  Storage: Local ZFS            │ │
+              │    │  LXC: 100+, QEMU: 20+         │    │  LXC: 10+, QEMU: 10+           │ │
+              │    └─────────────────────────────────┘    └─────────────────────────────────┘ │
+              └───────────────────────────────────────────────────────────────────────────────┘
+```
+
+### Site Details
+
+| Site | Location | Role | Infrastructure | K8s Nodes |
+|------|----------|------|----------------|-----------|
+| **🇳🇱 NL** | Netherlands | Primary | 3× Proxmox, Synology NAS, Cisco ASA 5508-X | 7 (3 CP + 4 W) |
+| **🇬🇷 GR** | Greece | Disaster Recovery | 2× Proxmox, Local ZFS, Cisco ASA 5508-X | 7 (3 CP + 4 W) |
+| **🇨🇭 CH** | Zürich, Switzerland | Edge (iFog VPS) | VPS, FRR BGP | - |
+| **🇳🇴 NO** | Oslo, Norway | Edge (Gigahost VPS) | VPS, FRR BGP | - |
+
+### Proxmox Hardware
+
+**Netherlands (Primary)**:
+| Node | Hardware | CPU | RAM | Storage |
+|------|----------|-----|-----|---------|
+| nl-pve01 | Venus Series Mini PC | i9-12900H (20 threads) | 96 GB | NVMe ZFS |
+| nl-pve02 | Synology DS1621+ VM | Ryzen V1500B (8 cores) | 16 GB | NAS iSCSI |
+| nl-pve03 | Dell Precision 3680 | i9-14900K (32 threads) | 128 GB | NVMe ZFS |
+
+**Greece (DR)**:
+| Node | Hardware | CPU | RAM | Storage |
+|------|----------|-----|-----|---------|
+| gr-pve01 | Venus Series Mini PC | i9-12900H (20 threads) | 96 GB | NVMe ZFS |
+| gr-pve02 | Dell PowerEdge T110 II | Xeon E3-1270 V2 (8 threads) | 32 GB | SSD ZFS |
+
+---
+
+## 🌐 AS214304 - Public BGP
+
+Nuclear Lighters operates its own **Autonomous System** for global IPv6 connectivity:
+
+```
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                           AS214304 - NUCLEAR LIGHTERS                        │
+│                                                                              │
+│  ASN:        AS214304                                                        │
+│  IPv6:       2a0c:9a40:8e20::/48                                            │
+│  AS-SET:     AS214304:AS-NUCLEAR-LIGHTERS                                   │
+│  Status:     RIPE NCC Assigned (December 2025)                              │
+│                                                                              │
+│  Upstreams:                                                                  │
+│  ├── AS34927 (iFog GmbH) ────────── Zürich, CH                             │
+│  └── AS56655 (Gigahost AS) ──────── Oslo, NO                               │
+│                                                                              │
+│  IXP:        FogIXP EU (pending)                                            │
+│                                                                              │
+│  RIPE Objects:                                                               │
+│  ├── aut-num:    AS214304                                                   │
+│  ├── inet6num:   2a0c:9a40:8e20::/48                                        │
+│  ├── as-set:     AS214304:AS-NUCLEAR-LIGHTERS                               │
+│  ├── org:        ORG-NL672-RIPE                                             │
+│  └── mntner:     NUCLEAR-LIGHTERS-MNT                                       │
+└─────────────────────────────────────────────────────────────────────────────┘
+```
+
+### IPv6 Allocation Plan
+
+```
+2a0c:9a40:8e20::/48
+├── 2a0c:9a40:8e20::/52  → NL Site (4,096 /64s)
+│   ├── 2a0c:9a40:8e20::/56  → NL Infrastructure
+│   └── 2a0c:9a40:8e21::/56  → NL Kubernetes Pods
+├── 2a0c:9a40:8e30::/52  → GR Site (4,096 /64s)
+├── 2a0c:9a40:8e40::/52  → CH Edge (4,096 /64s)
+├── 2a0c:9a40:8e50::/52  → NO Edge (4,096 /64s)
+└── 2a0c:9a40:8e60::/52  → Reserved/Future
+```
+
+---
+
+## 🔀 BGP Architecture
+
+The network uses a **three-tier BGP architecture** with private ASNs for internal routing:
+
+```
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                              BGP ARCHITECTURE                                │
+│                                                                              │
+│  ┌─────────────────────────────────────────────────────────────────────┐    │
+│  │                    EXTERNAL (eBGP) - AS214304                        │    │
+│  │                                                                      │    │
+│  │      Internet ◄───► ch-edge (AS214304) ◄───► AS34927 (iFog)         │    │
+│  │      Internet ◄───► no-edge (AS214304) ◄───► AS56655 (Gigahost)     │    │
+│  │                                                                      │    │
+│  │      Announces: 2a0c:9a40:8e20::/48                                 │    │
+│  └──────────────────────────────┬──────────────────────────────────────┘    │
+│                                 │                                            │
+│  ┌──────────────────────────────▼──────────────────────────────────────┐    │
+│  │                    INTERNAL (iBGP) - AS65000                         │    │
+│  │                                                                      │    │
+│  │    Full mesh between all FRR routers via IPsec tunnels:             │    │
+│  │                                                                      │    │
+│  │    ch-edge ◄──► no-edge ◄──► nl-rtr01 ◄──► nl-rtr02                │    │
+│  │       │            │            │             │                      │    │
+│  │       └────────────┼────────────┼─────────────┘                      │    │
+│  │                    │            │                                    │    │
+│  │              gr-rtr01 ◄────► gr-rtr02                               │    │
+│  │                                                                      │    │
+│  │    Route Reflectors: nl-rtr01, nl-rtr02, gr-rtr01, gr-rtr02         │    │
+│  │    Clients: ch-edge, no-edge, NL-ASA, GR-ASA                        │    │
+│  └──────────────────────────────┬──────────────────────────────────────┘    │
+│                                 │                                            │
+│  ┌──────────────────────────────▼──────────────────────────────────────┐    │
+│  │                 KUBERNETES (eBGP) - AS65001 per site                 │    │
+│  │                                                                      │    │
+│  │    NL Site:  ASA (AS65000) ◄──eBGP──► Cilium nodes (AS65001)        │    │
+│  │    GR Site:  ASA (AS65000) ◄──eBGP──► Cilium nodes (AS65001)        │    │
+│  │                                                                      │    │
+│  │    Advertises: Pod CIDRs, LoadBalancer IPs                          │    │
+│  │    Receives: Default route, internal networks                        │    │
+│  └─────────────────────────────────────────────────────────────────────┘    │
+└─────────────────────────────────────────────────────────────────────────────┘
+```
+
+### ASN Summary
+
+| ASN | Scope | Purpose | Nodes |
+|-----|-------|---------|-------|
+| **AS214304** | Public | Internet peering, IPv6 announcements | ch-edge, no-edge |
+| **AS65000** | Private | Internal backbone iBGP mesh | All FRR routers, ASAs |
+| **AS65001** | Private | Kubernetes BGP (per site, isolated) | Cilium nodes |
+
+---
+
+## 🔗 Cilium ClusterMesh
+
+Cross-cluster service discovery and failover between NL and GR Kubernetes clusters:
+
+```
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                           CILIUM CLUSTERMESH                                 │
+│                                                                              │
+│    ┌─────────────────────────┐        ┌─────────────────────────┐          │
+│    │      NL Cluster         │        │      GR Cluster         │          │
+│    │      (nl)          │        │      (gr)          │          │
+│    │                         │        │                         │          │
+│    │  ┌─────────────────┐   │        │   ┌─────────────────┐   │          │
+│    │  │ ClusterMesh     │   │        │   │ ClusterMesh     │   │          │
+│    │  │ API Server      │◄──┼── mTLS ──►│ API Server      │   │          │
+│    │  │ (etcd cluster)  │   │        │   │ (etcd cluster)  │   │          │
+│    │  └────────┬────────┘   │        │   └────────┬────────┘   │          │
+│    │           │             │        │            │            │          │
+│    │  ┌────────▼────────┐   │        │   ┌────────▼────────┐   │          │
+│    │  │  Cilium Agents  │   │        │   │  Cilium Agents  │   │          │
+│    │  │  (all nodes)    │   │        │   │  (all nodes)    │   │          │
+│    │  └─────────────────┘   │        │   └─────────────────┘   │          │
+│    │                         │        │                         │          │
+│    │  Global Services:       │        │   Global Services:      │          │
+│    │  • thanos-store-nl│◄═══════►│  • thanos-store-gr│          │
+│    │  • thanos-store-gr│  shared │  • thanos-store-nl│          │
+│    │    (stub)              │endpoints│    (stub)              │          │
+│    └─────────────────────────┘        └─────────────────────────┘          │
+│                                                                              │
+│  Annotations for Global Services:                                           │
+│  ├── service.cilium.io/global: "true"   → Discoverable across clusters     │
+│  └── service.cilium.io/shared: "true"   → Export endpoints to remotes      │
+└─────────────────────────────────────────────────────────────────────────────┘
+```
+
+### ClusterMesh Status
+
+| Metric | Value |
+|--------|-------|
+| Connected Clusters | 2 (nl, gr) |
+| Global Services | 4+ |
+| Remote Nodes Synced | 7 per cluster |
+| Connection | mTLS via IPsec tunnel |
+
+---
+
+## 📊 Thanos Cross-Site Metrics Federation
+
+Long-term metrics storage and cross-site querying via Thanos:
+
+```
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                        THANOS ARCHITECTURE                                   │
+│                                                                              │
+│    ┌─────────────────────────┐        ┌─────────────────────────┐          │
+│    │      NL Cluster         │        │      GR Cluster         │          │
+│    │                         │        │                         │          │
+│    │  ┌─────────────────┐   │        │   ┌─────────────────┐   │          │
+│    │  │   Prometheus    │   │        │   │   Prometheus    │   │          │
+│    │  │   (HA: 2 pods)  │   │        │   │   (HA: 2 pods)  │   │          │
+│    │  │   site: nl      │   │        │   │   site: gr      │   │          │
+│    │  └────────┬────────┘   │        │   └────────┬────────┘   │          │
+│    │           │ sidecar    │        │            │ sidecar    │          │
+│    │  ┌────────▼────────┐   │        │   ┌────────▼────────┐   │          │
+│    │  │  Thanos Sidecar │   │        │   │  Thanos Sidecar │   │          │
+│    │  │  :10901 (gRPC)  │   │        │   │  :10901 (gRPC)  │   │          │
+│    │  └────────┬────────┘   │        │   └────────┬────────┘   │          │
+│    │           │             │        │            │            │          │
+│    │  ┌────────▼────────┐   │        │   ┌────────▼────────┐   │          │
+│    │  │  Thanos Store   │   │        │   │  Thanos Store   │   │          │
+│    │  │  (SeaweedFS S3) │   │        │   │  (SeaweedFS S3) │   │          │
+│    │  └────────┬────────┘   │        │   └────────┬────────┘   │          │
+│    │           │             │        │            │            │          │
+│    │           └─────────────┼────────┼────────────┘            │          │
+│    │                         │        │                         │          │
+│    │  ┌─────────────────────▼────────▼─────────────────────┐   │          │
+│    │  │                  Thanos Query                       │   │          │
+│    │  │   Connects to:                                      │   │          │
+│    │  │   • Local NL sidecars + store                      │   │          │
+│    │  │   • Remote GR store (via ClusterMesh)              │   │          │
+│    │  │                                                     │   │          │
+│    │  │   Query: {site="nl"} or {site="gr"}                │   │          │
+│    │  └─────────────────────────────────────────────────────┘   │          │
+│    │                         │                                   │          │
+│    │                         ▼                                   │          │
+│    │  ┌─────────────────────────────────────────────────────┐   │          │
+│    │  │                    Grafana                           │   │          │
+│    │  │   Datasource: Thanos (http://thanos-query:9090)     │   │          │
+│    │  │   Cross-site dashboards with site selector          │   │          │
+│    │  └─────────────────────────────────────────────────────┘   │          │
+│    └─────────────────────────────────────────────────────────────┘          │
+└─────────────────────────────────────────────────────────────────────────────┘
+```
+
+### Grafana Datasources
+
+| Datasource | URL | Purpose |
+|------------|-----|---------|
+| Prometheus | http://prometheus.monitoring:9090 | Local site metrics |
+| Thanos | http://thanos-query.monitoring:9090 | Cross-site aggregated metrics |
+| Loki | http://loki.logging:3100 | Log aggregation |
+| Alertmanager | http://alertmanager.monitoring:9093 | Alert management |
+
+---
+
+## 🔍 Network Monitoring
+
+Comprehensive network observability with dedicated exporters:
+
+```
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                        NETWORK MONITORING STACK                              │
+│                                                                              │
+│  ┌─────────────────────────────────────────────────────────────────────┐    │
+│  │                         EXPORTERS                                    │    │
+│  │                                                                      │    │
+│  │  ┌────────────────┐  ┌────────────────┐  ┌────────────────┐        │    │
+│  │  │  FRR Exporter  │  │ IPsec Exporter │  │ SNMP Exporter  │        │    │
+│  │  │  :9342         │  │  :9903         │  │  :9116         │        │    │
+│  │  │                │  │                │  │                │        │    │
+│  │  │ • BGP sessions │  │ • Tunnel state │  │ • ASA metrics  │        │    │
+│  │  │ • Prefix counts│  │ • Bytes in/out │  │ • Interface    │        │    │
+│  │  │ • Peer state   │  │ • Packets      │  │ • CPU/Memory   │        │    │
+│  │  │ • Uptime       │  │ • SA lifetime  │  │                │        │    │
+│  │  └───────┬────────┘  └───────┬────────┘  └───────┬────────┘        │    │
+│  │          │                   │                   │                  │    │
+│  │          └───────────────────┼───────────────────┘                  │    │
+│  │                              │                                      │    │
+│  │                              ▼                                      │    │
+│  │                    ┌─────────────────┐                             │    │
+│  │                    │   Prometheus    │                             │    │
+│  │                    │  (scrapes all)  │                             │    │
+│  │                    └────────┬────────┘                             │    │
+│  │                             │                                      │    │
+│  │                             ▼                                      │    │
+│  │                    ┌─────────────────┐                             │    │
+│  │                    │    Grafana      │                             │    │
+│  │                    │                 │                             │    │
+│  │                    │  Dashboards:    │                             │    │
+│  │                    │  • AS214304 Network Flow                      │    │
+│  │                    │  • BGP Sessions                               │    │
+│  │                    │  • IPsec Tunnels                              │    │
+│  │                    │  • Cilium/Hubble                              │    │
+│  │                    └─────────────────┘                             │    │
+│  └─────────────────────────────────────────────────────────────────────┘    │
+└─────────────────────────────────────────────────────────────────────────────┘
+```
+
+### Key Metrics
+
+| Source | Metrics | Purpose |
+|--------|---------|---------|
+| FRR Exporter | `frr_bgp_peer_state`, `frr_bgp_peer_prefixes_*` | BGP session health |
+| IPsec Exporter | `ipsec_up`, `ipsec_in_bytes`, `ipsec_out_bytes` | VPN tunnel monitoring |
+| SNMP Exporter | `snmp_*` (Cisco ASA) | Firewall metrics |
+| Cilium | `cilium_bgp_*`, `cilium_endpoint_*` | K8s network metrics |
+| Hubble | `hubble_flows_processed_total` | Network flow visibility |
+
+### AS214304 Network Flow Dashboard
+
+5-layer visualization showing traffic flow through the network:
+
+```
+Layer 1: Edge Nodes (CH/NO) ──── Transit BGP with AS34927/AS56655
+    │
+    ▼ IPsec
+Layer 2: IPsec Tunnels ──────── 12 tunnels connecting all sites
+    │
+    ▼
+Layer 3: Route Reflectors ───── nl-rtr01/02, gr-rtr01/02
+    │
+    ▼
+Layer 4: Cisco ASA Firewalls ── BGP to Kubernetes nodes
+    │
+    ▼ eBGP (AS65000 ↔ AS65001)
+Layer 5: Kubernetes Pods ────── Cilium CNI, 100+ endpoints
+```
 
 ---
 
@@ -73,21 +432,20 @@ This repository is the **single source of truth** for the entire Nuclear Lighter
 │  ┌────────────────┐ ┌────────────────┐ ┌────────────────┐ ┌──────────────┐ │
 │  │ ☸️ Kubernetes   │ │ 🌐 Cisco       │ │ 🖥️ Proxmox     │ │ 🐳 Docker    │ │
 │  │ v1.34.2        │ │ Network        │ │ VE             │ │ Fleet        │ │
-│  │ 7 Nodes HA     │ │                │ │ 3 Nodes        │ │              │ │
-│  │                │ │ • Routers      │ │                │ │ • GPU/AI     │ │
-│  │ Platform:      │ │ • Switches     │ │ • 100+ LXC     │ │ • Media      │ │
-│  │ • Cilium CNI   │ │ • Firewalls    │ │ • 20+ QEMU     │ │ • Databases  │ │
-│  │ • Prometheus   │ │ • Access Points│ │ • Cloud-init   │ │ • Matrix     │ │
-│  │ • Grafana      │ │                │ │ • Templates    │ │ • Nextcloud  │ │
-│  │ • Ingress NGINX│ │ Auto Drift     │ │                │ │              │ │
-│  │ • Pi-hole      │ │ Detection      │ │ OpenTofu       │ │ 60+ Services │ │
-│  │ • AWX          │ │                │ │ Managed        │ │              │ │
-│  │ • MinIO        │ │ Python +       │ │                │ │ CI/CD Auto   │ │
-│  │ • Argo CD      │ │ Netmiko        │ │                │ │ Deploy       │ │
+│  │ 14 Nodes HA    │ │                │ │ 5 Nodes        │ │              │ │
+│  │ (2 clusters)   │ │ • Routers      │ │                │ │ • GPU/AI     │ │
+│  │                │ │ • Switches     │ │ • 100+ LXC     │ │ • Media      │ │
+│  │ Platform:      │ │ • Firewalls    │ │ • 20+ QEMU     │ │ • Databases  │ │
+│  │ • Cilium CNI   │ │ • Access Points│ │ • Cloud-init   │ │ • Matrix     │ │
+│  │ • ClusterMesh  │ │                │ │ • Templates    │ │ • Nextcloud  │ │
+│  │ • Thanos       │ │ Auto Drift     │ │                │ │              │ │
+│  │ • Prometheus   │ │ Detection      │ │ OpenTofu       │ │ 60+ Services │ │
+│  │ • Grafana      │ │                │ │ Managed        │ │              │ │
+│  │ • Ingress NGINX│ │ Python +       │ │                │ │ CI/CD Auto   │ │
+│  │ • AWX          │ │ Netmiko        │ │                │ │ Deploy       │ │
 │  │ • Velero       │ │                │ │                │ │              │ │
 │  │ • cert-manager │ │                │ │                │ │              │ │
 │  │ • External Sec │ │                │ │                │ │              │ │
-│  │ • Loki         │ │                │ │                │ │              │ │
 │  └────────────────┘ └────────────────┘ └────────────────┘ └──────────────┘ │
 └─────────────────────────────────────────────────────────────────────────────┘
                                     │
@@ -146,8 +504,9 @@ production/
 │   │   ├── external-secrets/      #    - Secrets sync from OpenBao
 │   │   ├── logging/               #    - Loki log aggregation
 │   │   ├── minio/                 #    - S3-compatible storage
-│   │   ├── monitoring/            #    - Prometheus + Grafana
+│   │   ├── monitoring/            #    - Prometheus + Grafana + Thanos
 │   │   ├── pihole/                #    - Pi-hole DNS
+│   │   ├── seaweedfs/             #    - Distributed object storage
 │   │   └── velero/                #    - Backup & DR
 │   │
 │   └── 📁 argocd-apps/            #    Argo CD managed applications
@@ -194,6 +553,8 @@ production/
 ## ☸️ Kubernetes Infrastructure
 
 ### 🏗️ Cluster Architecture
+
+**NL Cluster (nl)** - Primary:
 ```
 ┌─────────────────────────────────────────────────────────────────────────────┐
 │                    Kubernetes Cluster v1.34.2                                │
@@ -203,8 +564,8 @@ production/
 │  │                       Control Plane (HA)                              │   │
 │  │   ┌────────────┐   ┌────────────┐   ┌────────────┐                   │   │
 │  │   │  ctrl01   │   │  ctrl02   │   │  ctrl03   │                   │   │
-│  │   │  8 CPU     │   │  4 CPU     │   │  8 CPU     │                   │   │
-│  │   │  8 GB RAM  │   │  4 GB RAM  │   │  8 GB RAM  │                   │   │
+│  │   │  4 CPU     │   │  4 CPU     │   │  4 CPU     │                   │   │
+│  │   │  4 GB RAM  │   │  4 GB RAM  │   │  4 GB RAM  │                   │   │
 │  │   └────────────┘   └────────────┘   └────────────┘                   │   │
 │  └──────────────────────────────────────────────────────────────────────┘   │
 │                                                                              │
@@ -219,21 +580,50 @@ production/
 └─────────────────────────────────────────────────────────────────────────────┘
 ```
 
+**GR Cluster (gr)** - Disaster Recovery:
+```
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                    Kubernetes Cluster v1.34.2                                │
+│                 gr-api-k8s.example.net:6443                          │
+│                                                                              │
+│  ┌──────────────────────────────────────────────────────────────────────┐   │
+│  │                       Control Plane (HA)                              │   │
+│  │   ┌────────────┐   ┌────────────┐   ┌────────────┐                   │   │
+│  │   │  ctrl01   │   │  ctrl02   │   │  ctrl03   │                   │   │
+│  │   │  2 CPU     │   │  2 CPU     │   │  2 CPU     │                   │   │
+│  │   │  4 GB RAM  │   │  4 GB RAM  │   │  4 GB RAM  │                   │   │
+│  │   └────────────┘   └────────────┘   └────────────┘                   │   │
+│  └──────────────────────────────────────────────────────────────────────┘   │
+│                                                                              │
+│  ┌──────────────────────────────────────────────────────────────────────┐   │
+│  │                        Worker Nodes                                   │   │
+│  │   ┌─────────┐   ┌─────────┐   ┌─────────┐   ┌─────────┐             │   │
+│  │   │ worker01│   │ worker02│   │ worker03│   │ worker04│             │   │
+│  │   │ 4 CPU   │   │ 4 CPU   │   │ 4 CPU   │   │ 4 CPU   │             │   │
+│  │   │ 8 GB    │   │ 8 GB    │   │ 12 GB   │   │ 8 GB    │             │   │
+│  │   └─────────┘   └─────────┘   └─────────┘   └─────────┘             │   │
+│  └──────────────────────────────────────────────────────────────────────┘   │
+└─────────────────────────────────────────────────────────────────────────────┘
+```
+
 ### 🧩 Platform Components
 
 | Category | Component | Version | Status | Description |
 |----------|-----------|---------|--------|-------------|
-| **CNI** | Cilium | v1.18.2 | ✅ | eBPF networking, kube-proxy replacement |
+| **CNI** | Cilium | v1.18.4 | ✅ | eBPF networking, kube-proxy replacement |
+| **Multi-Cluster** | Cilium ClusterMesh | v1.18.4 | ✅ | Cross-site service discovery |
 | **Load Balancing** | Cilium BGP + LB-IPAM | - | ✅ | BGP peering with Cisco ASA |
-| **Storage** | Synology CSI | v1.1.4 | ✅ | iSCSI block storage (RWO) |
+| **Storage** | Synology CSI / Democratic CSI | v1.1.4 | ✅ | iSCSI block storage (RWO) |
 | **Storage** | NFS Provisioner | - | ✅ | NFS shares (RWX) |
-| **Ingress** | NGINX Ingress | - | ✅ | External HTTP/HTTPS access |
-| **Monitoring** | kube-prometheus-stack | v79.9.0 | ✅ | Prometheus, Grafana, Alertmanager |
-| **Logging** | Grafana Loki | - | ✅ | Log aggregation from syslog-ng |
-| **Secrets** | External Secrets | v0.x | ✅ | Sync secrets from OpenBao |
-| **TLS** | cert-manager | v1.x | ✅ | Let's Encrypt wildcard certificates |
+| **Object Storage** | SeaweedFS | v4.01 | ✅ | S3-compatible distributed storage |
+| **Ingress** | NGINX Ingress | v1.14.1 | ✅ | External HTTP/HTTPS access |
+| **Monitoring** | kube-prometheus-stack | v79.10.0 | ✅ | Prometheus, Grafana, Alertmanager |
+| **Metrics** | Thanos | - | ✅ | Long-term storage, cross-site query |
+| **Logging** | Grafana Loki | v3.5.7 | ✅ | Log aggregation from syslog-ng |
+| **Secrets** | External Secrets | v1.1.1 | ✅ | Sync secrets from OpenBao |
+| **TLS** | cert-manager | v1.17.1 | ✅ | Let's Encrypt wildcard certificates |
 | **Service Mesh** | Cilium mTLS + SPIRE | - | ✅ | Mutual TLS authentication |
-| **Backup** | Velero + MinIO | - | ✅ | Scheduled backups, DR |
+| **Backup** | Velero + SeaweedFS | - | ✅ | Scheduled backups, DR |
 | **DNS** | Pi-hole | - | ✅ | Ad-blocking DNS |
 | **Automation** | AWX | - | ✅ | Ansible automation platform |
 | **GitOps** | Argo CD | - | ✅ | Application delivery |
@@ -249,240 +639,27 @@ production/
 │                                                                              │
 │  ┌──────────────┐      ┌───────────────────┐      ┌──────────────────────┐ │
 │  │   OpenBao    │ ───▶ │ External Secrets  │ ───▶ │  K8s Secrets         │ │
-│  │ 10.0.X.X│      │    Operator       │      │  (per namespace)     │ │
+│  │ (HA Cluster) │      │    Operator       │      │  (per namespace)     │ │
 │  │              │      │                   │      │                      │ │
-│  │ secret/k8s/  │      │ ClusterSecretStore│      │ • cloudflare-api     │ │
-│  │ ├─ argocd/   │      │ "openbao"         │      │ • grafana-admin      │ │
-│  │ ├─ awx/      │      │                   │      │ • pihole-password    │ │
-│  │ ├─ monitoring│      │ ExternalSecret    │      │ • minio-credentials  │ │
-│  │ ├─ pihole/   │      │ (per namespace)   │      │ • velero-s3-creds    │ │
-│  │ ├─ velero/   │      │                   │      │ • npm-credentials    │ │
-│  │ └─ npm/      │      │ Refresh: 1h       │      │ • k8s-api-creds      │ │
+│  │ NL + GR Raft │      │ ClusterSecretStore│      │ • cloudflare-api     │ │
+│  │              │      │ "openbao"         │      │ • grafana-admin      │ │
+│  │ secret/k8s/  │      │                   │      │ • pihole-password    │ │
+│  │ ├─ argocd/   │      │ ExternalSecret    │      │ • minio-credentials  │ │
+│  │ ├─ awx/      │      │ (per namespace)   │      │ • velero-s3-creds    │ │
+│  │ ├─ monitoring│      │                   │      │ • npm-credentials    │ │
+│  │ ├─ pihole/   │      │ Refresh: 1h       │      │ • k8s-api-creds      │ │
+│  │ └─ velero/   │      │                   │      │                      │ │
 │  └──────────────┘      └───────────────────┘      └──────────────────────┘ │
 └─────────────────────────────────────────────────────────────────────────────┘
 ```
 
-### Current ExternalSecrets
+### OpenBao HA Cluster
 
-| Namespace | ExternalSecret | Source Path | Purpose |
-|-----------|----------------|-------------|---------|
-| argocd | gitlab-repo-creds | secret/k8s/argocd | GitLab repository credentials |
-| awx | k8s-api-credentials | secret/k8s/awx/api-credentials | K8s API access for playbooks |
-| awx | npm-credentials | secret/k8s/npm/credentials | NPM API for cert sync |
-| cert-manager | cloudflare-api-token | secret/k8s/cert-manager | DNS-01 validation |
-| logging | loki-minio-credentials | secret/k8s/logging | Loki storage backend |
-| minio | minio-credentials | secret/k8s/minio | MinIO admin credentials |
-| monitoring | monitoring-grafana | secret/k8s/monitoring | Grafana admin password |
-| pihole | pihole-credentials | secret/k8s/pihole | Pi-hole web password |
-| velero | velero-s3-credentials | secret/k8s/velero | MinIO S3 backup storage |
-
----
-
-## 🔒 TLS Certificate Automation
-
-### Flow
-```
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                    TLS CERTIFICATE LIFECYCLE                                 │
-│                                                                              │
-│  ┌─────────────┐    ┌─────────────┐    ┌─────────────┐    ┌─────────────┐  │
-│  │ cert-manager│───▶│ Let's       │───▶│ Cloudflare  │───▶│ K8s Secret  │  │
-│  │ Certificate │    │ Encrypt     │    │ DNS-01      │    │ tls.crt/key │  │
-│  │             │    │ ACME        │    │ Validation  │    │             │  │
-│  └─────────────┘    └─────────────┘    └─────────────┘    └─────────────┘  │
-│         │                                                        │          │
-│         │              ┌──────────────────────────────────────────┘          │
-│         │              ▼                                                     │
-│         │     ┌─────────────────┐                                           │
-│         │     │   AWX Job       │  Daily 6AM UTC                            │
-│         │     │   (idempotent)  │  Compares expiry dates                    │
-│         │     └────────┬────────┘                                           │
-│         │              │                                                     │
-│         │              ▼                                                     │
-│         │     ┌─────────────────┐    ┌─────────────────┐                   │
-│         │     │  NPM Master     │───▶│  Syncthing      │                   │
-│         │     │  94 proxy hosts │    │  Replication    │                   │
-│         │     │  nlnpm01   │    │                 │                   │
-│         │     └─────────────────┘    └────────┬────────┘                   │
-│         │                                      │                            │
-│         │                                      ▼                            │
-│         │                            ┌─────────────────┐                   │
-│         │                            │  NPM Slave      │                   │
-│         │                            │  grnpm01   │                   │
-│         │                            │  + watcher      │                   │
-│         │                            │  nginx reload   │                   │
-│         │                            └─────────────────┘                   │
-│         │                                                                    │
-│  Auto-renews 30 days before expiry                                          │
-└─────────────────────────────────────────────────────────────────────────────┘
-```
-
-### Components
-
-| Component | Details |
-|-----------|---------|
-| **ClusterIssuer** | `letsencrypt-prod` - ACME with Cloudflare DNS-01 |
-| **Certificate** | `wildcard-nuclearlighters-net` - *.example.net |
-| **Expiry** | Feb 28, 2026 (auto-renews ~Jan 29, 2026) |
-| **AWX Job** | `Sync Cert-Manager Cert to NPM` - daily 6AM UTC |
-| **AWX Schedule** | ID 6 - `DTSTART:20251201T060000Z RRULE:FREQ=DAILY` |
-| **NPM Hosts** | 94 proxy hosts auto-updated |
-| **Slave Sync** | Syncthing + watcher script for nginx reload |
-
----
-
-## 📜 Centralized Logging
-
-### Architecture
-```
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                      LOGGING PIPELINE                                        │
-│                                                                              │
-│  ┌──────────────────────────────────────────────────┐                       │
-│  │              LOG SOURCES                          │                       │
-│  │                                                   │                       │
-│  │  Cisco Devices ──┐                               │                       │
-│  │  Linux Servers ──┼──▶ syslog UDP/TCP:514         │                       │
-│  │  Proxmox Nodes ──┤                               │                       │
-│  │  Docker Hosts  ──┘                               │                       │
-│  └───────────────────────────┬──────────────────────┘                       │
-│                              │                                               │
-│                              ▼                                               │
-│  ┌──────────────────────────────────────────────────┐                       │
-│  │           syslog-ng (nlsyslogng01)          │                       │
-│  │                                                   │                       │
-│  │  • Receives all network syslogs                  │                       │
-│  │  • Writes to /mnt/logs/syslog-ng/$HOST/...       │                       │
-│  │  • Forwards to Loki via TCP:514                  │                       │
-│  │                                                   │                       │
-│  └───────────────────────────┬──────────────────────┘                       │
-│                              │                                               │
-│                              ▼                                               │
-│  ┌──────────────────────────────────────────────────┐                       │
-│  │           Promtail (10.0.X.X)               │                       │
-│  │                                                   │                       │
-│  │  • Receives forwarded syslogs                    │                       │
-│  │  • Parses and labels logs                        │                       │
-│  │  • Pushes to Loki                                │                       │
-│  └───────────────────────────┬──────────────────────┘                       │
-│                              │                                               │
-│                              ▼                                               │
-│  ┌──────────────────────────────────────────────────┐                       │
-│  │           Loki (loki.logging.svc:3100)           │                       │
-│  │                                                   │                       │
-│  │  • Log aggregation and indexing                  │                       │
-│  │  • MinIO S3 backend storage                      │                       │
-│  │  • LogQL query language                          │                       │
-│  └───────────────────────────┬──────────────────────┘                       │
-│                              │                                               │
-│                              ▼                                               │
-│  ┌──────────────────────────────────────────────────┐                       │
-│  │           Grafana (monitoring namespace)         │                       │
-│  │                                                   │                       │
-│  │  • Loki datasource configured                    │                       │
-│  │  • Log exploration and dashboards                │                       │
-│  │  • Alerting on log patterns                      │                       │
-│  └──────────────────────────────────────────────────┘                       │
-└─────────────────────────────────────────────────────────────────────────────┘
-```
-
----
-
-## 🛡️ Service Mesh & Network Policies
-
-### Cilium mTLS with SPIRE
-```
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                    MUTUAL TLS AUTHENTICATION                                 │
-│                                                                              │
-│  ┌──────────────┐                              ┌──────────────┐             │
-│  │   Pod A      │                              │   Pod B      │             │
-│  │              │◄──── mTLS (SPIFFE/SPIRE) ───▶│              │             │
-│  │  identity:   │                              │  identity:   │             │
-│  │  spiffe://   │                              │  spiffe://   │             │
-│  │  cilium/...  │                              │  cilium/...  │             │
-│  └──────────────┘                              └──────────────┘             │
-│         │                                              │                    │
-│         └──────────────────┬───────────────────────────┘                    │
-│                            │                                                 │
-│                            ▼                                                 │
-│  ┌──────────────────────────────────────────────────┐                       │
-│  │              SPIRE Server                         │                       │
-│  │              cilium-spire namespace               │                       │
-│  │                                                   │                       │
-│  │  • Trust domain: spiffe.cilium                   │                       │
-│  │  • Issues SVID certificates                      │                       │
-│  │  • Agent socket: /run/spire/sockets/agent.sock   │                       │
-│  └──────────────────────────────────────────────────┘                       │
-└─────────────────────────────────────────────────────────────────────────────┘
-```
-
-### Network Policies (Zero Trust)
-
-| Namespace | Policy | Purpose |
-|-----------|--------|---------|
-| pihole | `pihole-policy` | Allow DNS (53/UDP,TCP), require mTLS from ingress-nginx |
-| logging | `logging-policy` | Control access to Loki |
-
-**Example Policy Features:**
-- Ingress from `ingress-nginx` requires `authentication: { mode: required }`
-- Egress limited to specific ports (DNS, HTTPS)
-- Monitoring namespace allowed for metrics scraping
-
----
-
-## 🤖 AWX Automation
-
-### Scheduled Jobs
-
-| Job Template | Schedule | Purpose |
-|--------------|----------|---------|
-| Sync Cert-Manager Cert to NPM | Daily 6AM UTC | TLS cert sync to NPM (idempotent) |
-| Cleanup Job/Activity | Weekly | AWX housekeeping |
-| Update Proxmox | Manual | System updates |
-| Install SNMPD | Manual | Monitoring agent deployment |
-
-### Custom Credential Types
-
-| Name | Purpose | Injected Variables |
-|------|---------|-------------------|
-| Kubernetes API Token | K8s API access | K8S_HOST, K8S_TOKEN, K8S_CA_CERT |
-| NPM API Credentials | NPM certificate management | NPM_EMAIL, NPM_PASSWORD |
-| LibreNMS API Token | Monitoring integration | API token |
-| Proxmox API | VM/LXC management | API credentials |
-
-### Projects
-
-| Project | Repository | Purpose |
-|---------|------------|---------|
-| Cert-Manager NPM Sync | gitlab/.../production.git | TLS automation |
-| Proxmox Inventory | gitlab/.../production.git | PVE management |
-| Collect Docker Projects | gitlab/.../production.git | Documentation |
-
----
-
-## 📦 Backup & Disaster Recovery
-
-### Velero Configuration
-
-| Component | Details |
-|-----------|---------|
-| **Storage** | MinIO S3 (minio.example.net) |
-| **Location** | `default` BackupStorageLocation |
-| **Node Agents** | DaemonSet on all 4 workers |
-
-### Backup Schedules
-
-| Schedule | Cron | Retention |
-|----------|------|-----------|
-| daily-backup | `0 2 * * *` | Rolling |
-| weekly-backup | `0 3 * * 0` | Rolling |
-
-### Recent Backups
-
-- `daily-backup-*` - Automated daily snapshots
-- `pre-migration-full` - Pre-change safety backup
-- `pre-cilium-migration` / `post-cilium-migration` - CNI migration snapshots
+| Node | Location | Role |
+|------|----------|------|
+| nl-vault01 | NL | Leader/Standby |
+| nl-vault02 | NL | Standby |
+| gr-vault01 | GR | Standby |
 
 ---
 
@@ -505,21 +682,6 @@ git push -u origin feature/add-new-service
 # 4. Atlantis comments the plan on MR
 # 5. Review plan, then comment: atlantis apply
 # 6. Merge MR after apply succeeds
-```
-
-**Applications (Argo CD):**
-```bash
-# 1. Create app manifests
-mkdir k8s/argocd-apps/new-app
-vim k8s/argocd-apps/new-app/deployment.yaml
-vim k8s/argocd-apps/new-app/application.yaml
-
-# 2. Push to main (or via MR)
-git add -A && git commit -m "feat(argocd): Add new-app"
-git push origin main
-
-# 3. Argo CD auto-syncs within 3 minutes
-# 4. Check status: kubectl get application new-app -n argocd
 ```
 
 ### Making Network Changes
@@ -553,136 +715,29 @@ cilium bgp peers
 cilium connectivity test
 ```
 
-**Hubble network flows:**
+**Check ClusterMesh:**
 ```bash
-hubble observe --namespace <namespace>
-hubble observe --to-pod <pod-name>
+cilium clustermesh status
+kubectl get svc -A -o json | jq '.items[] | select(.metadata.annotations["service.cilium.io/global"]=="true") | .metadata.name'
 ```
 
-**Argo CD app stuck in "Progressing"?**
+**Check Thanos stores:**
 ```bash
-# Check application status
-kubectl get application <app> -n argocd -o yaml
-
-# Force refresh
-kubectl patch application <app> -n argocd --type=merge \
-  -p '{"metadata":{"annotations":{"argocd.argoproj.io/refresh":"hard"}}}'
+curl -s http://thanos-query.monitoring:9090/api/v1/stores | jq
 ```
 
-**Atlantis plan/apply not working?**
-```bash
-# Check Atlantis logs
-kubectl logs -n atlantis deployment/atlantis
+### 🌐 BGP Issues
 
-# Verify webhook is configured in GitLab
-# Settings → Webhooks → Should see atlantis URL
+**Check FRR BGP on edge nodes:**
+```bash
+ssh ch-edge "vtysh -c 'show bgp summary'"
+ssh no-edge "vtysh -c 'show bgp ipv6 unicast'"
 ```
 
-**Pod not starting?**
+**Check Cilium BGP:**
 ```bash
-# Check pod status
-kubectl get pods -n <namespace>
-kubectl describe pod -n <namespace> <pod-name>
-kubectl logs -n <namespace> <pod-name>
-```
-
-**iSCSI volume not attaching?**
-```bash
-# Check Synology CSI pods
-kubectl get pods -n synology-csi
-
-# Check node iSCSI sessions
-iscsiadm -m session
-
-# Check PVC status
-kubectl get pvc -A
-```
-
-### 🔐 Secrets Issues
-
-**External Secrets not syncing?**
-```bash
-# Check ExternalSecret status
-kubectl get externalsecrets -A
-kubectl describe externalsecret <name> -n <namespace>
-
-# Check ClusterSecretStore
-kubectl describe clustersecretstore openbao
-
-# Check External Secrets Operator logs
-kubectl logs -n external-secrets deployment/external-secrets
-```
-
-**OpenBao connectivity?**
-```bash
-# Test from cluster
-kubectl run -it --rm debug --image=curlimages/curl -- \
-  curl -s http://10.0.X.X:8200/v1/sys/health
-```
-
-### 🔒 TLS Issues
-
-**cert-manager not issuing certificates?**
-```bash
-# Check certificate status
-kubectl get certificates -A
-kubectl describe certificate <name> -n <namespace>
-
-# Check certificate requests
-kubectl get certificaterequests -A
-
-# Check cert-manager logs
-kubectl logs -n cert-manager deployment/cert-manager
-```
-
-**NPM cert not updating?**
-```bash
-# Manually trigger AWX job
-curl -sk -X POST -u "admin:<password>" \
-  https://awx.example.net/api/v2/job_templates/33/launch/
-
-# Check NPM certificates
-curl -s http://nlnpm01:81/api/nginx/certificates | jq
-```
-
-### 🌐 Cisco Issues
-
-**Pipeline fails at drift gate?**
-```bash
-# Someone made manual changes via SSH
-# 1. Review the auto-created MR
-# 2. Merge it
-# 3. Rebase your changes
-./network/scripts/rebase-after-drift.sh
-```
-
-### 📦 Velero Issues
-
-**Check backup status:**
-```bash
-velero backup get
-velero schedule get
-velero backup-location get
-```
-
-**Create manual backup:**
-```bash
-velero backup create manual-backup --include-namespaces pihole,monitoring
-```
-
-### 📜 Logging Issues
-
-**Logs not appearing in Grafana?**
-```bash
-# Check Loki pods
-kubectl get pods -n logging
-
-# Check Promtail is receiving logs
-# On syslog-ng server:
-journalctl -u syslog-ng -f
-
-# Test Loki datasource in Grafana
-# Explore → Select Loki → Run query: {job="syslog"}
+cilium bgp peers
+cilium bgp routes advertised ipv4 unicast
 ```
 
 ---
@@ -694,19 +749,7 @@ journalctl -u syslog-ng -f
 <type>(<scope>): <description>
 
 Types: feat, fix, docs, refactor, test, chore
-Scopes: k8s, argocd, cisco, pve, docker, ci, cilium, cert-manager, awx
-```
-
-**Examples:**
-```bash
-feat(k8s): Add cert-manager for TLS certificates
-feat(argocd): Deploy external-dns application
-feat(cilium): Configure BGP peering with new router
-feat(cert-manager): Add wildcard certificate for example.net
-feat(awx): Add NPM cert sync automation
-fix(velero): Correct backup schedule timezone
-chore(ci): Update k8s-runner image version
-docs(readme): Update architecture diagram
+Scopes: k8s, argocd, cisco, pve, docker, ci, cilium, cert-manager, awx, thanos, clustermesh
 ```
 
 ---
@@ -735,11 +778,12 @@ docs(readme): Update architecture diagram
   <img src="https://img.shields.io/badge/Powered%20by-GitLab-orange" alt="Powered by GitLab">
   <img src="https://img.shields.io/badge/GitOps-Atlantis%20%2B%20Argo%20CD-blue" alt="GitOps">
   <img src="https://img.shields.io/badge/CNI-Cilium%20eBPF-purple" alt="Cilium">
+  <img src="https://img.shields.io/badge/Multi--Site-ClusterMesh-green" alt="ClusterMesh">
+  <img src="https://img.shields.io/badge/ASN-AS214304-yellow" alt="AS214304">
   <img src="https://img.shields.io/badge/Secrets-OpenBao-yellow" alt="OpenBao">
   <img src="https://img.shields.io/badge/TLS-cert--manager-green" alt="cert-manager">
-  <img src="https://img.shields.io/badge/Infrastructure-as%20Code-green" alt="IaC">
 </p>
 
 <p align="center">
-  <b>🔥 Nuclear Lighters - Hybrid GitOps Since 2024 🔥</b>
+  <b>🔥 Nuclear Lighters - Hybrid GitOps Multi-Site Infrastructure Since 2024 🔥</b>
 </p>
