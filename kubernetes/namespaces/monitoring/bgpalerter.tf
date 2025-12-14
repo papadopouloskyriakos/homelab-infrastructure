@@ -246,6 +246,10 @@ resource "kubernetes_deployment_v1" "bgpalerter" {
           name  = "bgpalerter"
           image = "nttgin/bgpalerter:latest"
 
+          # Required: tell BGPalerter to use config from volume directory
+          command = ["npm"]
+          args    = ["run", "serve", "--", "--d", "/opt/bgpalerter/volume/"]
+
           port {
             name           = "http"
             container_port = 8011
@@ -286,10 +290,10 @@ resource "kubernetes_deployment_v1" "bgpalerter" {
             failure_threshold     = 3
           }
 
-          # Mount config files
+          # Mount config files to /opt/bgpalerter/volume (NOT /opt/bgpalerter)
           volume_mount {
             name       = "config"
-            mount_path = "/opt/bgpalerter"
+            mount_path = "/opt/bgpalerter/volume"
             read_only  = true
           }
 
