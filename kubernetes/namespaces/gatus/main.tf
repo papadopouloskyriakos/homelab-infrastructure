@@ -376,6 +376,7 @@ resource "kubernetes_config_map_v1" "gatus_config" {
         # =====================================================================
         # EXTERNAL CONNECTIVITY CHECKS
         # =====================================================================
+        [
           {
             name     = "Internet (Cloudflare)"
             group    = "🔗 External"
