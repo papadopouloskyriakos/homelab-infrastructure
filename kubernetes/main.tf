@@ -189,3 +189,12 @@ module "kubernetes_dashboard" {
 
   dashboard_hostname = "nl-k8s.example.net"
 }
+
+# =============================================================================
+# Gatus - Status Page
+# =============================================================================
+module "gatus" {
+  source = "./namespaces/gatus"
+
+  depends_on = [module.ingress_nginx, module.cert_manager]
+}
