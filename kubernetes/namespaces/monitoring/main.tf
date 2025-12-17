@@ -12,7 +12,7 @@
 # -----------------------------------------------------------------------------
 resource "kubernetes_manifest" "grafana_admin_credentials" {
   manifest = {
-    apiVersion = "external-secrets.io/v1beta1"
+    apiVersion = "external-secrets.io/v1"
     kind       = "ExternalSecret"
     metadata = {
       name      = "monitoring-grafana"

@@ -18,7 +18,7 @@
 # -----------------------------------------------------------------------------
 resource "kubernetes_manifest" "thanos_s3_credentials" {
   manifest = {
-    apiVersion = "external-secrets.io/v1beta1"
+    apiVersion = "external-secrets.io/v1"
     kind       = "ExternalSecret"
     metadata = {
       name      = "thanos-objstore-config"

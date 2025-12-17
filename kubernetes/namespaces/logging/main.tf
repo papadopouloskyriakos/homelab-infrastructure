@@ -19,7 +19,7 @@ resource "kubernetes_namespace" "logging" {
 # -----------------------------------------------------------------------------
 resource "kubernetes_manifest" "loki_s3_external_secret" {
   manifest = {
-    apiVersion = "external-secrets.io/v1beta1"
+    apiVersion = "external-secrets.io/v1"
     kind       = "ExternalSecret"
     metadata = {
       name      = "loki-s3-credentials"
