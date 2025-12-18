@@ -145,6 +145,12 @@ resource "helm_release" "loki" {
         storageClass = "synology-csi-nl-nas01-iscsi-delete"
       }
 
+      # Prevent PVC deletion when scaling down - only delete when StatefulSet is deleted
+      persistentVolumeClaimRetentionPolicy = {
+        whenDeleted = "Delete"
+        whenScaled  = "Retain"
+      }
+
       resources = {
         requests = {
           cpu    = "100m"
