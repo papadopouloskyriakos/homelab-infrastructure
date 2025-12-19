@@ -61,10 +61,10 @@ module "tetragon" {
 
   # Disable policies for initial deploy - CRDs installed by Helm
   # Re-enable after Tetragon is running
-  enable_process_exec_policy         = false
-  enable_sensitive_files_policy      = false
-  enable_privilege_escalation_policy = false
-  enable_kubectl_exec_policy         = false
+  enable_process_exec_policy         = true
+  enable_sensitive_files_policy      = true
+  enable_privilege_escalation_policy = true
+  enable_kubectl_exec_policy         = true
 
   depends_on = [module.cilium_bgp]
 }
