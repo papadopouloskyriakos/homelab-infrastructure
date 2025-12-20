@@ -61,10 +61,16 @@ module "tetragon" {
 
   # Disable policies for initial deploy - CRDs installed by Helm
   # Re-enable after Tetragon is running
-  enable_process_exec_policy         = true
+  enable_process_exec_policy         = false
   enable_sensitive_files_policy      = true
   enable_privilege_escalation_policy = true
   enable_kubectl_exec_policy         = true
+
+  # ServiceMonitor for Prometheus
+  service_monitor_enabled = true
+
+  # Rate limit exports (events per second)
+  export_rate_limit = 1000
 
   depends_on = [module.cilium_bgp]
 }
