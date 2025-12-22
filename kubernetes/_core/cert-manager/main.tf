@@ -132,3 +132,29 @@ resource "kubernetes_manifest" "wildcard_cert" {
     }
   }
 }
+
+# =============================================================================
+# Wildcard Certificate - papadopoulos.tech
+# =============================================================================
+resource "kubernetes_manifest" "wildcard_cert_papadopoulos_tech" {
+  depends_on = [kubernetes_manifest.letsencrypt_prod]
+  manifest = {
+    apiVersion = "cert-manager.io/v1"
+    kind       = "Certificate"
+    metadata = {
+      name      = "wildcard-papadopoulos-tech"
+      namespace = kubernetes_namespace.cert_manager.metadata[0].name
+    }
+    spec = {
+      secretName = "wildcard-papadopoulos-tech-tls"
+      issuerRef = {
+        name = "letsencrypt-prod"
+        kind = "ClusterIssuer"
+      }
+      dnsNames = [
+        "*.papadopoulos.tech",
+        "papadopoulos.tech"
+      ]
+    }
+  }
+}
