@@ -36,6 +36,8 @@ resource "kubernetes_config_map_v1" "gatus_config" {
 
   data = {
     "config.yaml" = yamlencode({
+      metrics = true
+
       storage = {
         type = "sqlite"
         path = "/data/data.db"
