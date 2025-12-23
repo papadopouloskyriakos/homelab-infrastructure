@@ -170,7 +170,7 @@ resource "kubernetes_config_map_v1" "gatus_config" {
             url      = "http://chzrh01vps01-int.example.net:8404/stats;csv"
             interval = "60s"
             headers = {
-              Authorization = "Basic ${var.haproxy_stats_auth}"
+	      Authorization = "Basic YWRtaW46REDACTED"
             }
             conditions = [
               "[STATUS] == 200"
@@ -183,7 +183,7 @@ resource "kubernetes_config_map_v1" "gatus_config" {
             url      = "http://notrf01vps01-int.example.net:8404/stats;csv"
             interval = "60s"
             headers = {
-              Authorization = "Basic ${var.haproxy_stats_auth}"
+	      Authorization = "Basic YWRtaW46REDACTED"
             }
             conditions = [
               "[STATUS] == 200"
