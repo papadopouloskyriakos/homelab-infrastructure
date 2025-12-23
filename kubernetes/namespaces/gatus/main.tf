@@ -170,10 +170,11 @@ resource "kubernetes_config_map_v1" "gatus_config" {
             url      = "http://chzrh01vps01-int.example.net:8404/stats;csv"
             interval = "60s"
             headers = {
-	      Authorization = "Basic YWRtaW46REDACTED"
+              Authorization = "Basic YWRtaW46REDACTED"
             }
             conditions = [
-              "[STATUS] == 200"
+              "[STATUS] == 200",
+              "[BODY] == pat(*,UP,*)"
             ]
             alerts = var.gitlab_pipeline_trigger_token != "" ? [{ type = "custom" }] : []
           },
@@ -183,10 +184,11 @@ resource "kubernetes_config_map_v1" "gatus_config" {
             url      = "http://notrf01vps01-int.example.net:8404/stats;csv"
             interval = "60s"
             headers = {
-	      Authorization = "Basic YWRtaW46REDACTED"
+              Authorization = "Basic YWRtaW46REDACTED"
             }
             conditions = [
-              "[STATUS] == 200"
+              "[STATUS] == 200",
+              "[BODY] == pat(*,UP,*)"
             ]
             alerts = var.gitlab_pipeline_trigger_token != "" ? [{ type = "custom" }] : []
           }
