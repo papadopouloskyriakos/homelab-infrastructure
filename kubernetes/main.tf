@@ -213,8 +213,8 @@ module "kubernetes_dashboard" {
 # Gatus - Status Page
 # =============================================================================
 module "gatus" {
-  source = "./namespaces/gatus"
-  depends_on = [module.ingress_nginx, module.cert_manager]
+  source                        = "./namespaces/gatus"
+  depends_on                    = [module.ingress_nginx, module.cert_manager]
   gitlab_pipeline_trigger_token = var.gatus_gitlab_pipeline_trigger_token
 }
 # =============================================================================
