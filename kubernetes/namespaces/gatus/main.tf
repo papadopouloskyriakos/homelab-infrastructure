@@ -174,12 +174,12 @@ resource "kubernetes_config_map_v1" "gatus_config" {
             }
             conditions = [
               "[STATUS] == 200",
-              "[BODY] == pat(*,UP,*)"
+              "[BODY] == pat(*UP*)"
             ]
             alerts = var.gitlab_pipeline_trigger_token != "" ? [{ type = "custom" }] : []
           },
           {
-            name     = "Edge: Oslo (NO)"
+            name     = "Edge: Sandefjord (NO)"
             group    = "🌐 Network (AS214304)"
             url      = "http://notrf01vps01-int.example.net:8404/stats;csv"
             interval = "60s"
@@ -188,7 +188,7 @@ resource "kubernetes_config_map_v1" "gatus_config" {
             }
             conditions = [
               "[STATUS] == 200",
-              "[BODY] == pat(*,UP,*)"
+              "[BODY] == pat(*UP*)"
             ]
             alerts = var.gitlab_pipeline_trigger_token != "" ? [{ type = "custom" }] : []
           }
