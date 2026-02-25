@@ -6,12 +6,12 @@ resource "kubernetes_namespace_v1" "kubernetes_dashboard" {
 }
 
 # Helm release for Kubernetes Dashboard
+# NOTE: Upstream chart repo (https://kubernetes.github.io/dashboard/) was archived
+# on 2026-01-21 and index.yaml returns 404. Chart vendored locally.
 resource "helm_release" "kubernetes_dashboard" {
-  name       = "kubernetes-dashboard"
-  repository = "https://kubernetes.github.io/dashboard/"
-  chart      = "kubernetes-dashboard"
-  version    = var.dashboard_version
-  namespace  = kubernetes_namespace_v1.kubernetes_dashboard.metadata[0].name
+  name      = "kubernetes-dashboard"
+  chart     = "${path.module}/charts/kubernetes-dashboard-7.14.0.tgz"
+  namespace = kubernetes_namespace_v1.kubernetes_dashboard.metadata[0].name
 
   values = [
     yamlencode({
