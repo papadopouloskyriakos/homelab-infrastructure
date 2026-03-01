@@ -245,3 +245,69 @@ resource "kubernetes_role_binding" "awx_cert_reader" {
     namespace = "awx"
   }
 }
+
+# =============================================================================
+# PushSecret - Sync wildcard certs to OpenBao for cross-cluster consumption
+# =============================================================================
+# NL cert-manager renews wildcard certs. These PushSecrets automatically push
+# the renewed cert+key to OpenBao so the GR cluster can pull them via
+# ExternalSecret. This closes the automation gap that previously required
+# manual cert uploads to OpenBao after each renewal.
+#
+# OpenBao path: secret/k8s/shared/wildcard-tls -> *.example.net
+#
+# Prerequisites:
+#   - OpenBao policy "external-secrets" must have create/update on
+#     secret/data/k8s/shared/*
+# =============================================================================
+
+resource "kubernetes_manifest" "pushsecret_wildcard_nuclearlighters" {
+  depends_on = [kubernetes_manifest.wildcard_cert]
+
+  manifest = {
+    apiVersion = "external-secrets.io/v1alpha1"
+    kind       = "PushSecret"
+    metadata = {
+      name      = "push-wildcard-nuclearlighters-net"
+      namespace = kubernetes_namespace.cert_manager.metadata[0].name
+      labels = {
+        "app.kubernetes.io/component"  = "cert-sync"
+        "app.kubernetes.io/managed-by" = "opentofu"
+      }
+    }
+    spec = {
+      refreshInterval = "1h"
+      secretStoreRefs = [
+        {
+          name = "openbao"
+          kind = "ClusterSecretStore"
+        }
+      ]
+      selector = {
+        secret = {
+          name = "wildcard-nuclearlighters-net-tls"
+        }
+      }
+      data = [
+        {
+          match = {
+            secretKey = "tls.crt"
+            remoteRef = {
+              remoteKey = "k8s/shared/wildcard-tls"
+              property  = "tls.crt"
+            }
+          }
+        },
+        {
+          match = {
+            secretKey = "tls.key"
+            remoteRef = {
+              remoteKey = "k8s/shared/wildcard-tls"
+              property  = "tls.key"
+            }
+          }
+        }
+      ]
+    }
+  }
+}
