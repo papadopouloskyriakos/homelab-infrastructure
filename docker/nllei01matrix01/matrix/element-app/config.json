@@ -1,0 +1,31 @@
+{
+  "default_server_config": {
+    "m.homeserver": {
+      "base_url": "https://matrix.example.net",
+      "server_name": "matrix.example.net"
+    }
+  },
+  "disable_custom_urls": true,
+  "disable_guests": true,
+  "bug_report_endpoint_url": null,
+  "disable_login_language_selector": false,
+  "disable_3pid_login": true,
+  "brand": "Element @ Nuclear Lighters Inc.",
+  "integrations_ui_url": null,
+  "integrations_rest_url": null,
+  "integrations_widgets_urls": [
+    "https://grafana.example.net"
+  ],
+  "default_country_code": "NL",
+  "show_labs_settings": true,
+  "features": {},
+  "default_theme": "dark",
+  "room_directory": {
+    "servers": [
+      "matrix.example.net"
+    ]
+  },
+  "embedded_pages": {
+    "home_url": "https://matrix.example.net"
+  }
+}
