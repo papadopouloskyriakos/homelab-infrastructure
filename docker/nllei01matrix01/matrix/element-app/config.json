@@ -16,7 +16,9 @@
   "integrations_widgets_urls": [],
   "default_country_code": "NL",
   "show_labs_settings": false,
-  "features": {},
+  "features": {
+    "feature_sliding_sync": true
+  },
   "default_theme": "dark",
   "room_directory": {
     "servers": [
