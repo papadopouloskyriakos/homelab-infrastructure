@@ -13,9 +13,7 @@
   "brand": "Element @ Nuclear Lighters Inc.",
   "integrations_ui_url": null,
   "integrations_rest_url": null,
-  "integrations_widgets_urls": [
-    "https://grafana.example.net"
-  ],
+  "integrations_widgets_urls": [],
   "default_country_code": "NL",
   "show_labs_settings": true,
   "features": {},
@@ -25,7 +23,5 @@
       "matrix.example.net"
     ]
   },
-  "embedded_pages": {
-    "home_url": "https://matrix.example.net"
-  }
+  "embedded_pages": {}
 }
