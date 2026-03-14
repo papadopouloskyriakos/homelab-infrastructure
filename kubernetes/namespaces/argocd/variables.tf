@@ -41,7 +41,7 @@ variable "argocd_insecure_mode" {
 variable "argocd_notifications_enabled" {
   description = "Enable Argo CD notifications controller"
   type        = bool
-  default     = false
+  default     = true
 }
 
 variable "argocd_dex_enabled" {
