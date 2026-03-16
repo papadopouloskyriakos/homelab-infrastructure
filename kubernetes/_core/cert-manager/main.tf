@@ -212,6 +212,162 @@ resource "kubernetes_manifest" "wildcard_cert_cubeos_app" {
 }
 
 # =============================================================================
+# Wildcard Certificate - meshsat.net
+# =============================================================================
+resource "kubernetes_manifest" "wildcard_cert_meshsat_net" {
+  depends_on = [kubernetes_manifest.letsencrypt_prod]
+  manifest = {
+    apiVersion = "cert-manager.io/v1"
+    kind       = "Certificate"
+    metadata = {
+      name      = "wildcard-meshsat-net"
+      namespace = kubernetes_namespace.cert_manager.metadata[0].name
+    }
+    spec = {
+      secretName = "wildcard-meshsat-net-tls"
+      issuerRef = {
+        name = "letsencrypt-prod"
+        kind = "ClusterIssuer"
+      }
+      dnsNames = [
+        "*.meshsat.net",
+        "meshsat.net"
+      ]
+    }
+  }
+}
+
+# =============================================================================
+# Wildcard Certificate - meshsat.org
+# =============================================================================
+resource "kubernetes_manifest" "wildcard_cert_meshsat_org" {
+  depends_on = [kubernetes_manifest.letsencrypt_prod]
+  manifest = {
+    apiVersion = "cert-manager.io/v1"
+    kind       = "Certificate"
+    metadata = {
+      name      = "wildcard-meshsat-org"
+      namespace = kubernetes_namespace.cert_manager.metadata[0].name
+    }
+    spec = {
+      secretName = "wildcard-meshsat-org-tls"
+      issuerRef = {
+        name = "letsencrypt-prod"
+        kind = "ClusterIssuer"
+      }
+      dnsNames = [
+        "*.meshsat.org",
+        "meshsat.org"
+      ]
+    }
+  }
+}
+
+# =============================================================================
+# Wildcard Certificate - mulecube.net
+# =============================================================================
+resource "kubernetes_manifest" "wildcard_cert_mulecube_net" {
+  depends_on = [kubernetes_manifest.letsencrypt_prod]
+  manifest = {
+    apiVersion = "cert-manager.io/v1"
+    kind       = "Certificate"
+    metadata = {
+      name      = "wildcard-mulecube-net"
+      namespace = kubernetes_namespace.cert_manager.metadata[0].name
+    }
+    spec = {
+      secretName = "wildcard-mulecube-net-tls"
+      issuerRef = {
+        name = "letsencrypt-prod"
+        kind = "ClusterIssuer"
+      }
+      dnsNames = [
+        "*.mulecube.net",
+        "mulecube.net"
+      ]
+    }
+  }
+}
+
+# =============================================================================
+# Wildcard Certificate - mulecube.org
+# =============================================================================
+resource "kubernetes_manifest" "wildcard_cert_mulecube_org" {
+  depends_on = [kubernetes_manifest.letsencrypt_prod]
+  manifest = {
+    apiVersion = "cert-manager.io/v1"
+    kind       = "Certificate"
+    metadata = {
+      name      = "wildcard-mulecube-org"
+      namespace = kubernetes_namespace.cert_manager.metadata[0].name
+    }
+    spec = {
+      secretName = "wildcard-mulecube-org-tls"
+      issuerRef = {
+        name = "letsencrypt-prod"
+        kind = "ClusterIssuer"
+      }
+      dnsNames = [
+        "*.mulecube.org",
+        "mulecube.org"
+      ]
+    }
+  }
+}
+
+# =============================================================================
+# Wildcard Certificate - mail.example.net
+# =============================================================================
+resource "kubernetes_manifest" "wildcard_cert_mxmx_email" {
+  depends_on = [kubernetes_manifest.letsencrypt_prod]
+  manifest = {
+    apiVersion = "cert-manager.io/v1"
+    kind       = "Certificate"
+    metadata = {
+      name      = "wildcard-mxmx-email"
+      namespace = kubernetes_namespace.cert_manager.metadata[0].name
+    }
+    spec = {
+      secretName = "wildcard-mxmx-email-tls"
+      issuerRef = {
+        name = "letsencrypt-prod"
+        kind = "ClusterIssuer"
+      }
+      dnsNames = [
+        "*.mail.example.net",
+        "mail.example.net"
+      ]
+    }
+  }
+}
+
+# =============================================================================
+# Wildcard Certificate - withelli.com
+# =============================================================================
+resource "kubernetes_manifest" "wildcard_cert_withelli_com" {
+  depends_on = [kubernetes_manifest.letsencrypt_prod]
+  manifest = {
+    apiVersion = "cert-manager.io/v1"
+    kind       = "Certificate"
+    metadata = {
+      name      = "wildcard-withelli-com"
+      namespace = kubernetes_namespace.cert_manager.metadata[0].name
+    }
+    spec = {
+      secretName = "wildcard-withelli-com-tls"
+      issuerRef = {
+        name = "letsencrypt-prod"
+        kind = "ClusterIssuer"
+      }
+      dnsNames = [
+        "*.withelli.com",
+        "withelli.com"
+      ]
+    }
+  }
+}
+
+# =============================================================================
 # RBAC for AWX to read TLS secrets
 # =============================================================================
 resource "kubernetes_role" "awx_cert_reader" {
