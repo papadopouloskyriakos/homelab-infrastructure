@@ -86,12 +86,9 @@ resource "kubernetes_config_map" "grafana_dashboard_chaos_engineering" {
 
 # -----------------------------------------------------------------------------
 # Imported dashboards (previously created via kubectl, now IaC-managed)
+# Import blocks are in k8s/imports.tf (root module requirement).
+# Remove import blocks after first successful apply.
 # -----------------------------------------------------------------------------
-
-import {
-  to = kubernetes_config_map.grafana_dashboard_chatops_subsystem
-  id = "monitoring/grafana-dashboard-chatops-subsystem"
-}
 
 resource "kubernetes_config_map" "grafana_dashboard_chatops_subsystem" {
   metadata {
@@ -104,11 +101,6 @@ resource "kubernetes_config_map" "grafana_dashboard_chatops_subsystem" {
   data = {
     "chatops-subsystem.json" = file("${path.module}/dashboards/chatops-subsystem.json")
   }
-}
-
-import {
-  to = kubernetes_config_map.grafana_dashboard_chatsecops_subsystem
-  id = "monitoring/grafana-dashboard-chatsecops-subsystem"
 }
 
 resource "kubernetes_config_map" "grafana_dashboard_chatsecops_subsystem" {
@@ -124,11 +116,6 @@ resource "kubernetes_config_map" "grafana_dashboard_chatsecops_subsystem" {
   }
 }
 
-import {
-  to = kubernetes_config_map.grafana_dashboard_chatdevops_subsystem
-  id = "monitoring/grafana-dashboard-chatdevops-subsystem"
-}
-
 resource "kubernetes_config_map" "grafana_dashboard_chatdevops_subsystem" {
   metadata {
     name      = "grafana-dashboard-chatdevops-subsystem"
@@ -140,11 +127,6 @@ resource "kubernetes_config_map" "grafana_dashboard_chatdevops_subsystem" {
   data = {
     "chatdevops-subsystem.json" = file("${path.module}/dashboards/chatdevops-subsystem.json")
   }
-}
-
-import {
-  to = kubernetes_config_map.grafana_dashboard_otel_traces
-  id = "monitoring/grafana-dashboard-otel-traces"
 }
 
 resource "kubernetes_config_map" "grafana_dashboard_otel_traces" {
