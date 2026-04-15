@@ -83,3 +83,61 @@ resource "kubernetes_config_map" "grafana_dashboard_chaos_engineering" {
     "chaos-engineering.json" = file("${path.module}/dashboards/chaos-engineering.json")
   }
 }
+
+# -----------------------------------------------------------------------------
+# Imported dashboards (previously created via kubectl, now IaC-managed)
+# Import blocks are in k8s/imports.tf (root module requirement).
+# Remove import blocks after first successful apply.
+# -----------------------------------------------------------------------------
+
+resource "kubernetes_config_map" "grafana_dashboard_chatops_subsystem" {
+  metadata {
+    name      = "grafana-dashboard-chatops-subsystem"
+    namespace = "monitoring"
+    labels = {
+      grafana_dashboard = "1"
+    }
+  }
+  data = {
+    "chatops-subsystem.json" = file("${path.module}/dashboards/chatops-subsystem.json")
+  }
+}
+
+resource "kubernetes_config_map" "grafana_dashboard_chatsecops_subsystem" {
+  metadata {
+    name      = "grafana-dashboard-chatsecops-subsystem"
+    namespace = "monitoring"
+    labels = {
+      grafana_dashboard = "1"
+    }
+  }
+  data = {
+    "chatsecops-subsystem.json" = file("${path.module}/dashboards/chatsecops-subsystem.json")
+  }
+}
+
+resource "kubernetes_config_map" "grafana_dashboard_chatdevops_subsystem" {
+  metadata {
+    name      = "grafana-dashboard-chatdevops-subsystem"
+    namespace = "monitoring"
+    labels = {
+      grafana_dashboard = "1"
+    }
+  }
+  data = {
+    "chatdevops-subsystem.json" = file("${path.module}/dashboards/chatdevops-subsystem.json")
+  }
+}
+
+resource "kubernetes_config_map" "grafana_dashboard_otel_traces" {
+  metadata {
+    name      = "grafana-dashboard-otel-traces"
+    namespace = "monitoring"
+    labels = {
+      grafana_dashboard = "1"
+    }
+  }
+  data = {
+    "otel-traces.json" = file("${path.module}/dashboards/otel-traces.json")
+  }
+}
