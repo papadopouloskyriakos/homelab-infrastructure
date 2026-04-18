@@ -141,3 +141,16 @@ resource "kubernetes_config_map" "grafana_dashboard_otel_traces" {
     "otel-traces.json" = file("${path.module}/dashboards/otel-traces.json")
   }
 }
+
+resource "kubernetes_config_map" "grafana_dashboard_rag_observability" {
+  metadata {
+    name      = "grafana-dashboard-rag-observability"
+    namespace = "monitoring"
+    labels = {
+      grafana_dashboard = "1"
+    }
+  }
+  data = {
+    "rag-observability.json" = file("${path.module}/dashboards/rag-observability.json")
+  }
+}
