@@ -154,3 +154,19 @@ resource "kubernetes_config_map" "grafana_dashboard_rag_observability" {
     "rag-observability.json" = file("${path.module}/dashboards/rag-observability.json")
   }
 }
+
+# IFRNLLEI01PRD-654 teacher-agent loop — 12-panel dashboard fed by
+# /var/lib/node_exporter/textfile_collector/learning_progress.prom
+# (cron scripts/write-learning-metrics.sh on nlclaude01, */5).
+resource "kubernetes_config_map" "grafana_dashboard_teacher_agent" {
+  metadata {
+    name      = "grafana-dashboard-teacher-agent"
+    namespace = "monitoring"
+    labels = {
+      grafana_dashboard = "1"
+    }
+  }
+  data = {
+    "teacher-agent.json" = file("${path.module}/dashboards/teacher-agent.json")
+  }
+}
