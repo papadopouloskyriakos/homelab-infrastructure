@@ -472,6 +472,32 @@ resource "kubernetes_manifest" "wildcard_cert_omoikane_tech" {
 }
 
 # =============================================================================
+# Wildcard Certificate - omoikane.gr
+# =============================================================================
+resource "kubernetes_manifest" "wildcard_cert_omoikane_gr" {
+  depends_on = [kubernetes_manifest.letsencrypt_prod]
+  manifest = {
+    apiVersion = "cert-manager.io/v1"
+    kind       = "Certificate"
+    metadata = {
+      name      = "wildcard-omoikane-gr"
+      namespace = kubernetes_namespace.cert_manager.metadata[0].name
+    }
+    spec = {
+      secretName = "wildcard-omoikane-gr-tls"
+      issuerRef = {
+        name = "letsencrypt-prod"
+        kind = "ClusterIssuer"
+      }
+      dnsNames = [
+        "*.omoikane.gr",
+        "omoikane.gr"
+      ]
+    }
+  }
+}
+
+# =============================================================================
 # RBAC for AWX to read TLS secrets
 # =============================================================================
 resource "kubernetes_role" "awx_cert_reader" {
