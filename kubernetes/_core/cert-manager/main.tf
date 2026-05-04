@@ -368,6 +368,110 @@ resource "kubernetes_manifest" "wildcard_cert_withelli_com" {
 }
 
 # =============================================================================
+# Wildcard Certificate - omoikane.coach
+# =============================================================================
+resource "kubernetes_manifest" "wildcard_cert_omoikane_coach" {
+  depends_on = [kubernetes_manifest.letsencrypt_prod]
+  manifest = {
+    apiVersion = "cert-manager.io/v1"
+    kind       = "Certificate"
+    metadata = {
+      name      = "wildcard-omoikane-coach"
+      namespace = kubernetes_namespace.cert_manager.metadata[0].name
+    }
+    spec = {
+      secretName = "wildcard-omoikane-coach-tls"
+      issuerRef = {
+        name = "letsencrypt-prod"
+        kind = "ClusterIssuer"
+      }
+      dnsNames = [
+        "*.omoikane.coach",
+        "omoikane.coach"
+      ]
+    }
+  }
+}
+
+# =============================================================================
+# Wildcard Certificate - omoikane.careers
+# =============================================================================
+resource "kubernetes_manifest" "wildcard_cert_omoikane_careers" {
+  depends_on = [kubernetes_manifest.letsencrypt_prod]
+  manifest = {
+    apiVersion = "cert-manager.io/v1"
+    kind       = "Certificate"
+    metadata = {
+      name      = "wildcard-omoikane-careers"
+      namespace = kubernetes_namespace.cert_manager.metadata[0].name
+    }
+    spec = {
+      secretName = "wildcard-omoikane-careers-tls"
+      issuerRef = {
+        name = "letsencrypt-prod"
+        kind = "ClusterIssuer"
+      }
+      dnsNames = [
+        "*.omoikane.careers",
+        "omoikane.careers"
+      ]
+    }
+  }
+}
+
+# =============================================================================
+# Wildcard Certificate - omoikane.nl
+# =============================================================================
+resource "kubernetes_manifest" "wildcard_cert_omoikane_nl" {
+  depends_on = [kubernetes_manifest.letsencrypt_prod]
+  manifest = {
+    apiVersion = "cert-manager.io/v1"
+    kind       = "Certificate"
+    metadata = {
+      name      = "wildcard-omoikane-nl"
+      namespace = kubernetes_namespace.cert_manager.metadata[0].name
+    }
+    spec = {
+      secretName = "wildcard-omoikane-nl-tls"
+      issuerRef = {
+        name = "letsencrypt-prod"
+        kind = "ClusterIssuer"
+      }
+      dnsNames = [
+        "*.omoikane.nl",
+        "omoikane.nl"
+      ]
+    }
+  }
+}
+
+# =============================================================================
+# Wildcard Certificate - omoikane.tech
+# =============================================================================
+resource "kubernetes_manifest" "wildcard_cert_omoikane_tech" {
+  depends_on = [kubernetes_manifest.letsencrypt_prod]
+  manifest = {
+    apiVersion = "cert-manager.io/v1"
+    kind       = "Certificate"
+    metadata = {
+      name      = "wildcard-omoikane-tech"
+      namespace = kubernetes_namespace.cert_manager.metadata[0].name
+    }
+    spec = {
+      secretName = "wildcard-omoikane-tech-tls"
+      issuerRef = {
+        name = "letsencrypt-prod"
+        kind = "ClusterIssuer"
+      }
+      dnsNames = [
+        "*.omoikane.tech",
+        "omoikane.tech"
+      ]
+    }
+  }
+}
+
+# =============================================================================
 # RBAC for AWX to read TLS secrets
 # =============================================================================
 resource "kubernetes_role" "awx_cert_reader" {
