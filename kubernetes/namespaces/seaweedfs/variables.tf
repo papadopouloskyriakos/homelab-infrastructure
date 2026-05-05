@@ -126,18 +126,27 @@ variable "filer_sync_memory_limit" {
 # permanent recovery floor: once normal sync advances past it, the flag is
 # silently no-op'd on every subsequent restart.
 #
+# IMPORTANT: SeaweedFS v4.01 has counter-intuitive flag semantics. Verified
+# against upstream weed/command/filer_sync.go @ tag 4.01 (the a->b goroutine
+# consumes syncOptions.bFromTsMs; the b->a goroutine consumes aFromTsMs):
+#   -a.fromTsMs controls direction b->a  (sync where filer A is the SINK)
+#   -b.fromTsMs controls direction a->b  (sync where filer B is the SINK)
+# In our deployment, -a points at the local site filer and -b at the remote.
+# So filer_sync_a_from_ts_ms recovers REMOTE -> LOCAL replication, and
+# filer_sync_b_from_ts_ms recovers LOCAL -> REMOTE replication.
+#
 # Set to 0 (default) to use the persisted offset (normal operation).
 # Set to a recent ms timestamp to skip past missing change-log entries.
 # Reference event: 2026-05-05 b->a (GR->NL) reset past stale 2025-12-11 offset.
 
 variable "filer_sync_a_from_ts_ms" {
-  description = "Override starting timestamp (ms) for filer.sync direction A->B (local->remote). 0 = use persisted offset."
+  description = "Override starting timestamp (ms) for filer.sync direction B->A (REMOTE->LOCAL — counter-intuitive upstream naming). 0 = use persisted offset."
   type        = number
   default     = 0
 }
 
 variable "filer_sync_b_from_ts_ms" {
-  description = "Override starting timestamp (ms) for filer.sync direction B->A (remote->local). 0 = use persisted offset."
+  description = "Override starting timestamp (ms) for filer.sync direction A->B (LOCAL->REMOTE — counter-intuitive upstream naming). 0 = use persisted offset."
   type        = number
   default     = 0
 }
