@@ -165,20 +165,25 @@ resource "kubernetes_deployment_v1" "filer_sync" {
           # -a: local site filer
           # -b: remote site filer (via Cluster Mesh)
           # filerProxy: route data transfers through filers (required for cross-site)
-          args = [
-            "filer.sync",
-            "-a", "seaweedfs-filer-${var.site_code}.seaweedfs.svc.cluster.local:8888",
-            "-b", "seaweedfs-filer-${var.remote_site_code}.seaweedfs.svc.cluster.local:8888",
-            "-a.filerProxy",
-            "-b.filerProxy",
-            "-a.path", "/buckets",
-            "-b.path", "/buckets",
-            "-a.excludePaths", "/buckets/thanos-nl,/buckets/thanos-gr,/buckets/loki,/buckets/loki-gr",
-            "-b.excludePaths", "/buckets/thanos-nl,/buckets/thanos-gr,/buckets/loki,/buckets/loki-gr",
-            "-concurrency", "4",
-            "-a.debug",
-            "-b.debug",
-          ]
+          # -{a,b}.fromTsMs: applied only when override > persisted offset (stale-checkpoint recovery floor)
+          args = concat(
+            [
+              "filer.sync",
+              "-a", "seaweedfs-filer-${var.site_code}.seaweedfs.svc.cluster.local:8888",
+              "-b", "seaweedfs-filer-${var.remote_site_code}.seaweedfs.svc.cluster.local:8888",
+              "-a.filerProxy",
+              "-b.filerProxy",
+              "-a.path", "/buckets",
+              "-b.path", "/buckets",
+              "-a.excludePaths", "/buckets/thanos-nl,/buckets/thanos-gr,/buckets/loki,/buckets/loki-gr",
+              "-b.excludePaths", "/buckets/thanos-nl,/buckets/thanos-gr,/buckets/loki,/buckets/loki-gr",
+              "-concurrency", "4",
+              "-a.debug",
+              "-b.debug",
+            ],
+            var.filer_sync_a_from_ts_ms > 0 ? ["-a.fromTsMs", tostring(var.filer_sync_a_from_ts_ms)] : [],
+            var.filer_sync_b_from_ts_ms > 0 ? ["-b.fromTsMs", tostring(var.filer_sync_b_from_ts_ms)] : [],
+          )
 
           resources {
             requests = {
