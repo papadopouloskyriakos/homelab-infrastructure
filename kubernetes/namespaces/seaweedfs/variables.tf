@@ -112,7 +112,7 @@ variable "filer_sync_cpu_limit" {
 variable "filer_sync_memory_limit" {
   description = "Memory limit for filer.sync container"
   type        = string
-  default     = "512Mi"
+  default     = "2Gi"
 }
 
 # -----------------------------------------------------------------------------
