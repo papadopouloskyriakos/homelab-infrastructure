@@ -185,7 +185,7 @@ resource "kubernetes_config_map" "grafana_dashboard_finops_behavior" {
   }
 }
 
-# My Money — clear v2 (EU number format de_DE, reliable IN 5619, no K abbreviations)
+# My Money — clear v3 (fix stat tiles: numeric+locale EU format, no No-data)
 resource "kubernetes_config_map" "grafana_dashboard_finops_simple" {
   metadata {
     name      = "grafana-dashboard-finops-simple"
