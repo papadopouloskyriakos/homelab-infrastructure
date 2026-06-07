@@ -170,3 +170,16 @@ resource "kubernetes_config_map" "grafana_dashboard_teacher_agent" {
     "teacher-agent.json" = file("${path.module}/dashboards/teacher-agent.json")
   }
 }
+
+resource "kubernetes_config_map" "grafana_dashboard_finops_behavior" {
+  metadata {
+    name      = "grafana-dashboard-finops-behavior"
+    namespace = "monitoring"
+    labels = {
+      grafana_dashboard = "1"
+    }
+  }
+  data = {
+    "finops-behavior.json" = file("${path.module}/dashboards/finops-behavior.json")
+  }
+}
