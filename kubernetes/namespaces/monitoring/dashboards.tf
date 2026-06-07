@@ -171,6 +171,7 @@ resource "kubernetes_config_map" "grafana_dashboard_teacher_agent" {
   }
 }
 
+# finops · spending-behavior dashboard (ledger-backed via grafana_ro datasource)
 resource "kubernetes_config_map" "grafana_dashboard_finops_behavior" {
   metadata {
     name      = "grafana-dashboard-finops-behavior"
