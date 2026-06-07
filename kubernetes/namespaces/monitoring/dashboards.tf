@@ -185,7 +185,7 @@ resource "kubernetes_config_map" "grafana_dashboard_finops_behavior" {
   }
 }
 
-# My Money — clear (neurodivergent dashboard: plan-vs-actual, fixed IN/OUT constants, sections)
+# My Money — clear v2 (EU number format de_DE, reliable IN 5619, no K abbreviations)
 resource "kubernetes_config_map" "grafana_dashboard_finops_simple" {
   metadata {
     name      = "grafana-dashboard-finops-simple"
