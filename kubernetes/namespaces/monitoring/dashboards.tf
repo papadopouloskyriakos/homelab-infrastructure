@@ -171,7 +171,7 @@ resource "kubernetes_config_map" "grafana_dashboard_teacher_agent" {
   }
 }
 
-# finops · spending-behavior dashboard v2 (all-accounts net; refunds netted; k797 excluded)
+# finops · spending-behavior dashboard v2.1 (Net-13M stat uses dashboard time window for consistency)
 resource "kubernetes_config_map" "grafana_dashboard_finops_behavior" {
   metadata {
     name      = "grafana-dashboard-finops-behavior"
