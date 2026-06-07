@@ -185,7 +185,7 @@ resource "kubernetes_config_map" "grafana_dashboard_finops_behavior" {
   }
 }
 
-# My Money — clear v3 (fix stat tiles: numeric+locale EU format, no No-data)
+# My Money — clear v4 (sync-health: last-sync + re-consent alert)
 resource "kubernetes_config_map" "grafana_dashboard_finops_simple" {
   metadata {
     name      = "grafana-dashboard-finops-simple"
