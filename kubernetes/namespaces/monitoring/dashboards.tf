@@ -185,7 +185,7 @@ resource "kubernetes_config_map" "grafana_dashboard_finops_behavior" {
   }
 }
 
-# My Money — simple (neurodivergent-friendly view: 4 big plain panels)
+# My Money — clear (neurodivergent dashboard: plan-vs-actual, fixed IN/OUT constants, sections)
 resource "kubernetes_config_map" "grafana_dashboard_finops_simple" {
   metadata {
     name      = "grafana-dashboard-finops-simple"
