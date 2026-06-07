@@ -184,3 +184,17 @@ resource "kubernetes_config_map" "grafana_dashboard_finops_behavior" {
     "finops-behavior.json" = file("${path.module}/dashboards/finops-behavior.json")
   }
 }
+
+# My Money — simple (neurodivergent-friendly view: 4 big plain panels)
+resource "kubernetes_config_map" "grafana_dashboard_finops_simple" {
+  metadata {
+    name      = "grafana-dashboard-finops-simple"
+    namespace = "monitoring"
+    labels = {
+      grafana_dashboard = "1"
+    }
+  }
+  data = {
+    "finops-simple.json" = file("${path.module}/dashboards/finops-simple.json")
+  }
+}
