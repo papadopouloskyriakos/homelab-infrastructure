@@ -185,7 +185,7 @@ resource "kubernetes_config_map" "grafana_dashboard_finops_behavior" {
   }
 }
 
-# My Money — clear v7 (typography: fixed value sizes — heroes 38px, supporting 26px, no more auto-fill billboards)
+# My Money — clear v8 (compact layout: shorter tiles, tightly packed — no more dead space)
 resource "kubernetes_config_map" "grafana_dashboard_finops_simple" {
   metadata {
     name      = "grafana-dashboard-finops-simple"
