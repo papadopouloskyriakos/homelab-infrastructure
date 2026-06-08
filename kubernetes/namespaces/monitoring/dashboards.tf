@@ -185,7 +185,7 @@ resource "kubernetes_config_map" "grafana_dashboard_finops_behavior" {
   }
 }
 
-# My Money — clear v6 (Quiet Ledger restyle: earthy palette, fact=calm/status=colour, clean headers)
+# My Money — clear v7 (typography: fixed value sizes — heroes 38px, supporting 26px, no more auto-fill billboards)
 resource "kubernetes_config_map" "grafana_dashboard_finops_simple" {
   metadata {
     name      = "grafana-dashboard-finops-simple"
