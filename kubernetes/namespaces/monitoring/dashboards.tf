@@ -185,7 +185,7 @@ resource "kubernetes_config_map" "grafana_dashboard_finops_behavior" {
   }
 }
 
-# My Money — clear v5 (fully dynamic via budget_plan table + PayPal scope + overdraft runway, biggest expenses, income-landed)
+# My Money — clear v6 (Quiet Ledger restyle: earthy palette, fact=calm/status=colour, clean headers)
 resource "kubernetes_config_map" "grafana_dashboard_finops_simple" {
   metadata {
     name      = "grafana-dashboard-finops-simple"
