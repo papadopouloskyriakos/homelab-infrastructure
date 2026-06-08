@@ -198,3 +198,5 @@ resource "kubernetes_config_map" "grafana_dashboard_finops_simple" {
     "finops-simple.json" = file("${path.module}/dashboards/finops-simple.json")
   }
 }
+
+# finops-simple: real subscriptions (Wallos snapshot wallos_subs) + "what changed" YoY panel — 2026-06-08
