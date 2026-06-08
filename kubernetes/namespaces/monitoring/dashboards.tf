@@ -185,7 +185,7 @@ resource "kubernetes_config_map" "grafana_dashboard_finops_behavior" {
   }
 }
 
-# My Money — clear v4 (sync-health: last-sync + re-consent alert)
+# My Money — clear v5 (fully dynamic via budget_plan table + PayPal scope + overdraft runway, biggest expenses, income-landed)
 resource "kubernetes_config_map" "grafana_dashboard_finops_simple" {
   metadata {
     name      = "grafana-dashboard-finops-simple"
