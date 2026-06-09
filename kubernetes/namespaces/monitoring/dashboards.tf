@@ -171,49 +171,20 @@ resource "kubernetes_config_map" "grafana_dashboard_teacher_agent" {
   }
 }
 
-# finops · spending-behavior dashboard v2.1 (Net-13M stat uses dashboard time window for consistency)
-resource "kubernetes_config_map" "grafana_dashboard_finops_behavior" {
+# My Money — UNIFIED dashboard (uid finops). Fuses the former finops-simple +
+# finops-details + finops-behavior into ONE page: calm single-hue blue, plain-word
+# value mappings, variance-first, live SQL on the ledger, 30-min auto-refresh.
+# Sections: ① right now ② this month ③ where it goes ④ trends ⑤ data health.
+resource "kubernetes_config_map" "grafana_dashboard_finops" {
   metadata {
-    name      = "grafana-dashboard-finops-behavior"
+    name      = "grafana-dashboard-finops"
     namespace = "monitoring"
     labels = {
       grafana_dashboard = "1"
     }
   }
   data = {
-    "finops-behavior.json" = file("${path.module}/dashboards/finops-behavior.json")
-  }
-}
-
-# My Money — where I stand v9.1 (calm single-page redesign: single-hue blue, plain-word
-# value mappings, variance-first, bar gauge over radial — research-backed, ASD/ADHD-friendly)
-# v9.1: fix category bar gauges (values:true + field regex) — Playwright audit caught them
-# collapsing to a single reduced value instead of one labelled bar per category.
-resource "kubernetes_config_map" "grafana_dashboard_finops_simple" {
-  metadata {
-    name      = "grafana-dashboard-finops-simple"
-    namespace = "monitoring"
-    labels = {
-      grafana_dashboard = "1"
-    }
-  }
-  data = {
-    "finops-simple.json" = file("${path.module}/dashboards/finops-simple.json")
-  }
-}
-
-# My Money — details (drill-down for finops-simple: big expenses, 6-mo category avg,
-# YoY changes, savings trajectory, Wallos subscriptions, debt payoff)
-resource "kubernetes_config_map" "grafana_dashboard_finops_details" {
-  metadata {
-    name      = "grafana-dashboard-finops-details"
-    namespace = "monitoring"
-    labels = {
-      grafana_dashboard = "1"
-    }
-  }
-  data = {
-    "finops-details.json" = file("${path.module}/dashboards/finops-details.json")
+    "finops.json" = file("${path.module}/dashboards/finops.json")
   }
 }
 
