@@ -185,7 +185,8 @@ resource "kubernetes_config_map" "grafana_dashboard_finops_behavior" {
   }
 }
 
-# My Money — clear v8 (compact layout: shorter tiles, tightly packed — no more dead space)
+# My Money — where I stand v9 (calm single-page redesign: single-hue blue, plain-word
+# value mappings, variance-first, bar gauge over radial — research-backed, ASD/ADHD-friendly)
 resource "kubernetes_config_map" "grafana_dashboard_finops_simple" {
   metadata {
     name      = "grafana-dashboard-finops-simple"
@@ -196,6 +197,21 @@ resource "kubernetes_config_map" "grafana_dashboard_finops_simple" {
   }
   data = {
     "finops-simple.json" = file("${path.module}/dashboards/finops-simple.json")
+  }
+}
+
+# My Money — details (drill-down for finops-simple: big expenses, 6-mo category avg,
+# YoY changes, savings trajectory, Wallos subscriptions, debt payoff)
+resource "kubernetes_config_map" "grafana_dashboard_finops_details" {
+  metadata {
+    name      = "grafana-dashboard-finops-details"
+    namespace = "monitoring"
+    labels = {
+      grafana_dashboard = "1"
+    }
+  }
+  data = {
+    "finops-details.json" = file("${path.module}/dashboards/finops-details.json")
   }
 }
 
