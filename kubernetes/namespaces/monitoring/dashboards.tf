@@ -189,3 +189,4 @@ resource "kubernetes_config_map" "grafana_dashboard_finops" {
 }
 
 # finops-simple: real subscriptions (Wallos snapshot wallos_subs) + "what changed" YoY panel — 2026-06-08
+# finops: food-targets panel + deterministic Dutch number format (de_DE in SQL) — 2026-06-11
