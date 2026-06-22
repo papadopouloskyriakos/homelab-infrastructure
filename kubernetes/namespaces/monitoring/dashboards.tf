@@ -192,6 +192,7 @@ resource "kubernetes_config_map" "grafana_dashboard_finops" {
 # finops: food-targets panel + deterministic Dutch number format (de_DE in SQL) — 2026-06-11
 # finops: stat panels with string values need reduceOptions.fields=/.*/ — 2026-06-11
 # finops: bargauges -> hidden-value bars + Dutch string amounts (audit iteration 3) — 2026-06-11
+# finops: 🛍️ Online orders section (v_orders: Amazon/Thuisbezorgd/eBay/bol/AH/AliExpress/Flink from email receipts) — 2026-06-22
 # finops: 🛒 most-bought groceries panel (ah_invoice_items + flink_order_items, receipt-level) — 2026-06-21
 
 # Agora — finops-agora paper-trading cockpit (uid agora). NAV-vs-index race, open
