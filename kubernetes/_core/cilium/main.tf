@@ -171,6 +171,10 @@ resource "helm_release" "cilium" {
       value = "true"
     },
     {
+      name  = "authentication.enabled"
+      value = "true"
+    },
+    {
       name  = "authentication.mutual.spire.install.enabled"
       value = "true"
     },
