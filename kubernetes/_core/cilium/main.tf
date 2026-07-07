@@ -21,8 +21,11 @@ resource "helm_release" "cilium" {
   namespace        = "kube-system"
   repository       = "https://helm.cilium.io/"
   chart            = "cilium"
-  version          = "1.18.4"
+  version          = "1.19.5"
   create_namespace = false
+
+  # Canary-safe: don't block apply on the full DaemonSet roll (monitored externally)
+  wait = false
 
   set = [
     # Cluster settings
@@ -168,6 +171,10 @@ resource "helm_release" "cilium" {
       value = "true"
     },
     {
+      name  = "authentication.enabled"
+      value = "true"
+    },
+    {
       name  = "authentication.mutual.spire.install.enabled"
       value = "true"
     },
@@ -294,6 +301,15 @@ resource "helm_release" "cilium" {
     {
       name  = "clustermesh.config.clusters[0].port"
       value = "2379"
+    },
+    # 1.19 upgrade safety: preserve pre-1.19 defaults (research: #44430 + clustermesh)
+    {
+      name  = "upgradeCompatibility"
+      value = "1.18"
+    },
+    {
+      name  = "policy-default-local-cluster"
+      value = "false"
     },
   ]
 
