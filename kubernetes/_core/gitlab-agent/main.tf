@@ -18,7 +18,7 @@ resource "helm_release" "gitlab_agent_k8s" {
   chart            = "gitlab-agent"
   namespace        = "gitlab-agent-k8s-agent"
   create_namespace = true
-  version          = "2.21.1"
+  version          = "2.28.0"
 
   values = [
     yamlencode({
