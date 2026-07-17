@@ -598,6 +598,31 @@ resource "kubernetes_manifest" "pushsecret_wildcard_nuclearlighters" {
   }
 }
 
+resource "kubernetes_manifest" "cert_territorygrounder_aliases" {
+  depends_on = [kubernetes_manifest.letsencrypt_prod]
+  manifest = {
+    apiVersion = "cert-manager.io/v1"
+    kind       = "Certificate"
+    metadata = {
+      name      = "territorygrounder-aliases"
+      namespace = kubernetes_namespace.cert_manager.metadata[0].name
+    }
+    spec = {
+      secretName = "territorygrounder-aliases-tls"
+      issuerRef = {
+        name = "letsencrypt-prod"
+        kind = "ClusterIssuer"
+      }
+      dnsNames = [
+        "territorygrounder.ai", "www.territorygrounder.ai",
+        "territorygrounder.dev", "www.territorygrounder.dev",
+        "territorygrounder.io", "www.territorygrounder.io",
+        "territorygrounder.org", "www.territorygrounder.org"
+      ]
+    }
+  }
+}
+
 resource "kubernetes_manifest" "wildcard_cert_territorygrounder_com" {
   depends_on = [kubernetes_manifest.letsencrypt_prod]
   manifest = {
