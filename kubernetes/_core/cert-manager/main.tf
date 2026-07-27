@@ -645,3 +645,27 @@ resource "kubernetes_manifest" "wildcard_cert_territorygrounder_com" {
     }
   }
 }
+
+# Wildcard Certificate - groundnet.net
+resource "kubernetes_manifest" "wildcard_cert_groundnet_net" {
+  depends_on = [kubernetes_manifest.letsencrypt_prod]
+  manifest = {
+    apiVersion = "cert-manager.io/v1"
+    kind       = "Certificate"
+    metadata = {
+      name      = "wildcard-groundnet-net"
+      namespace = kubernetes_namespace.cert_manager.metadata[0].name
+    }
+    spec = {
+      secretName = "wildcard-groundnet-net-tls"
+      issuerRef = {
+        name = "letsencrypt-prod"
+        kind = "ClusterIssuer"
+      }
+      dnsNames = [
+        "*.groundnet.net",
+        "groundnet.net"
+      ]
+    }
+  }
+}
