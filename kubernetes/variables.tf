@@ -297,6 +297,15 @@ variable "seaweedfs_volume_storage_size" {
   default     = "500Gi"
 }
 
+# Operational lever — see namespaces/seaweedfs/variables.tf for the full rationale.
+# Below this free-space percentage a volume server marks all volumes read-only AND
+# refuses compaction, which is self-deadlocking (IFRNLLEI01PRD-2052).
+variable "seaweedfs_volume_min_free_space_percent" {
+  description = "SeaweedFS volume server minFreeSpacePercent"
+  type        = number
+  default     = 5
+}
+
 variable "seaweedfs_master_storage_size" {
   description = "Storage size for master metadata"
   type        = string
