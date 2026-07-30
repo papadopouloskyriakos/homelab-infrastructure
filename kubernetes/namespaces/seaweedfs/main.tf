@@ -89,11 +89,12 @@ resource "helm_release" "seaweedfs" {
 
   values = [
     templatefile("${path.module}/values.yaml.tpl", {
-      storage_class       = var.storage_class
-      master_storage_size = var.master_storage_size
-      volume_storage_size = var.volume_storage_size
-      filer_storage_size  = var.filer_storage_size
-      node_region         = var.node_region
+      storage_class                 = var.storage_class
+      master_storage_size           = var.master_storage_size
+      volume_storage_size           = var.volume_storage_size
+      volume_min_free_space_percent = var.volume_min_free_space_percent
+      filer_storage_size            = var.filer_storage_size
+      node_region                   = var.node_region
     })
   ]
 
