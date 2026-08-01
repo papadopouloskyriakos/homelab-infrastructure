@@ -43,7 +43,7 @@ resource "kubernetes_manifest" "scheduled_reboot_alert_rules" {
               for   = "1m"
               labels = {
                 severity = "critical"
-                tier     = "1"
+                # tier = "1"  # SMS-disabled 2026-08-01 (operator SMS triage — uncomment to re-page)
                 category = "agentic-platform"
               }
               annotations = {

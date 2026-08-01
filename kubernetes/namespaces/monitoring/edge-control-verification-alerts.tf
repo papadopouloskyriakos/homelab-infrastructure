@@ -120,8 +120,8 @@ resource "kubernetes_manifest" "edge_control_verification_alert_rules" {
               expr  = "absent(edge_control_denied)"
               for   = "30m"
               labels = {
-                severity  = "critical"
-                tier      = "1"
+                severity = "critical"
+                # tier = "1"  # SMS-disabled 2026-08-01 (operator SMS triage — uncomment to re-page)
                 category  = "edge-control"
                 service   = "edge"
                 namespace = "edge-firewall"
