@@ -84,7 +84,7 @@ module "ingress_nginx" {
 module "gitlab_agent" {
   source = "./_core/gitlab-agent"
 
-  gitlab_agent_k8s_token = var.gitlab_agent_k8s_token
+  gitlab_agent_token = var.gitlab_agent_k8s_token
 }
 
 module "pod_disruption_budgets" {
