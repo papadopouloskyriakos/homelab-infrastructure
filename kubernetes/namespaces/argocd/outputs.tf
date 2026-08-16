@@ -24,7 +24,7 @@ output "server_url_nodeport" {
 
 output "server_url_ingress" {
   description = "Argo CD URL via Ingress"
-  value       = var.argocd_ingress_enabled ? "https://argocd.${var.domain}" : null
+  value       = var.argocd_ingress_enabled ? "https://${var.argocd_hostname}" : null
 }
 
 output "initial_admin_password_command" {
