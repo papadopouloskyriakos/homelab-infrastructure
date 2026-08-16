@@ -17,10 +17,34 @@ variable "nfs_path" {
   type        = string
 }
 
-variable "domain" {
-  description = "Base domain for ingress URLs"
+variable "awx_projects_nfs_subpath" {
+  description = "Subdirectory under nfs_path holding AWX projects. Asymmetric by history (NL \"projects\", GR \"awx-projects\") — renaming the live NFS directory would orphan project data, so each site keeps its value."
   type        = string
-  default     = "example.net"
+  default     = "projects"
+}
+
+variable "awx_hostname" {
+  description = "AWX web FQDN — used for CSRF_TRUSTED_ORIGINS and (when enabled) the ingress host"
+  type        = string
+  default     = "awx.example.net"
+}
+
+variable "awx_ingress_enabled" {
+  description = "Create an ingress-nginx Ingress for AWX (GR true; NL false — NodePort only)"
+  type        = bool
+  default     = false
+}
+
+variable "postgres_storage_class" {
+  description = "Storage class for the PostgreSQL PVC (iSCSI). Used by the module-managed PVC in static-bind mode, or passed to the AWX CR for dynamic provisioning."
+  type        = string
+  default     = "synology-csi-nl-nas01-iscsi-retain"
+}
+
+variable "postgres_volume_name" {
+  description = "Pre-existing PV name to statically bind the PostgreSQL PVC to. Empty (default) = dynamic provisioning via postgres_storage_class. NL passes its imported volume pvc-096c2a77-83f8-4472-9c6a-d05354db188b."
+  type        = string
+  default     = ""
 }
 
 variable "awx_postgres_storage_size" {
@@ -30,7 +54,13 @@ variable "awx_postgres_storage_size" {
 }
 
 variable "awx_projects_storage_size" {
-  description = "Projects storage size"
+  description = "Projects storage size (NFS RWX)"
   type        = string
   default     = "50Gi"
+}
+
+variable "awx_operator_installed" {
+  description = "Set to true after AWX Operator CRD is installed on the cluster"
+  type        = bool
+  default     = true
 }
