@@ -160,12 +160,15 @@ module "awx" {
   source = "./namespaces/awx"
 
   common_labels = local.common_labels
-  domain        = var.domain
 
   nfs_server                = var.nfs_server
   nfs_path                  = var.nfs_path
   awx_postgres_storage_size = var.awx_postgres_storage_size
   awx_projects_storage_size = var.awx_projects_storage_size
+
+  # Static/imported postgres PV (CSI migration 2024-11-27) — pins the claim
+  # to the existing Synology-CSI PV. Empty on GR (operator provisions).
+  postgres_volume_name = "pvc-096c2a77-83f8-4472-9c6a-d05354db188b"
 }
 
 

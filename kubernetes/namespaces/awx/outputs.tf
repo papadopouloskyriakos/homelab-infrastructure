@@ -8,8 +8,8 @@ output "namespace" {
 }
 
 output "postgres_pvc" {
-  description = "PostgreSQL PVC name"
-  value       = kubernetes_persistent_volume_claim.awx_postgres.metadata[0].name
+  description = "PostgreSQL PVC name (static-bind mode only; null when dynamically provisioned by the operator)"
+  value       = try(kubernetes_persistent_volume_claim.awx_postgres[0].metadata[0].name, null)
 }
 
 output "projects_pv" {
@@ -18,11 +18,11 @@ output "projects_pv" {
 }
 
 output "storage_class" {
-  description = "AWX storage class name"
+  description = "AWX NFS storage class name"
   value       = kubernetes_storage_class.nfs_sc.metadata[0].name
 }
 
 output "awx_url" {
   description = "AWX web interface URL"
-  value       = "https://awx.${var.domain}"
+  value       = "https://${var.awx_hostname}"
 }
