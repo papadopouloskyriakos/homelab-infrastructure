@@ -6,6 +6,15 @@
 # Events flow to Loki via Promtail for alerting in Grafana
 # ========================================================================
 
+locals {
+  policy_labels = {
+    "app.kubernetes.io/name"       = "tetragon-policy"
+    "app.kubernetes.io/component"  = "security-observability"
+    "app.kubernetes.io/managed-by" = "opentofu"
+    "policy.tetragon.io/type"      = "observe-only"
+  }
+}
+
 # ========================================================================
 # Policy 1: Process Execution Monitoring
 # ========================================================================
@@ -21,13 +30,8 @@ resource "kubernetes_manifest" "tetragon_policy_process_exec" {
     apiVersion = "cilium.io/v1alpha1"
     kind       = "TracingPolicy"
     metadata = {
-      name = "process-execution-monitor"
-      labels = {
-        "app.kubernetes.io/name"       = "tetragon-policy"
-        "app.kubernetes.io/component"  = "security-observability"
-        "app.kubernetes.io/managed-by" = "opentofu"
-        "policy.tetragon.io/type"      = "observe-only"
-      }
+      name   = "process-execution-monitor"
+      labels = local.policy_labels
     }
     spec = {
       # Monitor process executions via tracepoint
@@ -73,13 +77,8 @@ resource "kubernetes_manifest" "tetragon_policy_sensitive_files" {
     apiVersion = "cilium.io/v1alpha1"
     kind       = "TracingPolicy"
     metadata = {
-      name = "sensitive-file-access-monitor"
-      labels = {
-        "app.kubernetes.io/name"       = "tetragon-policy"
-        "app.kubernetes.io/component"  = "security-observability"
-        "app.kubernetes.io/managed-by" = "opentofu"
-        "policy.tetragon.io/type"      = "observe-only"
-      }
+      name   = "sensitive-file-access-monitor"
+      labels = local.policy_labels
     }
     spec = {
       kprobes = [
@@ -195,13 +194,8 @@ resource "kubernetes_manifest" "tetragon_policy_privilege_escalation" {
     apiVersion = "cilium.io/v1alpha1"
     kind       = "TracingPolicy"
     metadata = {
-      name = "privilege-escalation-monitor"
-      labels = {
-        "app.kubernetes.io/name"       = "tetragon-policy"
-        "app.kubernetes.io/component"  = "security-observability"
-        "app.kubernetes.io/managed-by" = "opentofu"
-        "policy.tetragon.io/type"      = "observe-only"
-      }
+      name   = "privilege-escalation-monitor"
+      labels = local.policy_labels
     }
     spec = {
       kprobes = [
@@ -251,11 +245,13 @@ resource "kubernetes_manifest" "tetragon_policy_privilege_escalation" {
                 {
                   index    = 2
                   operator = "Equal"
+                  # Tetragon supports max 4 values per selector
+                  # Monitoring most security-critical capabilities:
                   values = [
-                    "21", # CAP_SYS_ADMIN
-                    "24", # CAP_SYS_CHROOT
-                    "25", # CAP_SYS_PTRACE
-                    "38", # CAP_SETFCAP
+                    "21", # CAP_SYS_ADMIN - most privileged capability
+                    "24", # CAP_SYS_RESOURCE - resource limits bypass
+                    "25", # CAP_SYS_TIME - system time manipulation
+                    "38", # CAP_PERFMON - performance monitoring (can leak info)
                   ]
                 }
               ]
@@ -282,13 +278,8 @@ resource "kubernetes_manifest" "tetragon_policy_kubectl_exec" {
     apiVersion = "cilium.io/v1alpha1"
     kind       = "TracingPolicy"
     metadata = {
-      name = "kubectl-exec-monitor"
-      labels = {
-        "app.kubernetes.io/name"       = "tetragon-policy"
-        "app.kubernetes.io/component"  = "security-observability"
-        "app.kubernetes.io/managed-by" = "opentofu"
-        "policy.tetragon.io/type"      = "observe-only"
-      }
+      name   = "kubectl-exec-monitor"
+      labels = local.policy_labels
     }
     spec = {
       kprobes = [
@@ -342,6 +333,7 @@ resource "kubernetes_manifest" "tetragon_policy_kubectl_exec" {
 # Monitors outbound network connections from pods
 # Useful for: detecting C2 communication, data exfiltration
 # NOTE: Can be noisy - disabled by default
+# Excludes kube-system/cilium namespaces to cut infrastructure noise
 # ========================================================================
 resource "kubernetes_manifest" "tetragon_policy_network_monitor" {
   count = var.enable_network_monitor_policy ? 1 : 0
@@ -352,13 +344,8 @@ resource "kubernetes_manifest" "tetragon_policy_network_monitor" {
     apiVersion = "cilium.io/v1alpha1"
     kind       = "TracingPolicy"
     metadata = {
-      name = "network-connection-monitor"
-      labels = {
-        "app.kubernetes.io/name"       = "tetragon-policy"
-        "app.kubernetes.io/component"  = "security-observability"
-        "app.kubernetes.io/managed-by" = "opentofu"
-        "policy.tetragon.io/type"      = "observe-only"
-      }
+      name   = "network-connection-monitor"
+      labels = local.policy_labels
     }
     spec = {
       kprobes = [
@@ -369,6 +356,17 @@ resource "kubernetes_manifest" "tetragon_policy_network_monitor" {
             {
               index = 0
               type  = "sock"
+            }
+          ]
+          selectors = [
+            {
+              matchNamespaces = [
+                {
+                  namespace = ""
+                  operator  = "NotIn"
+                  values    = ["kube-system", "cilium"]
+                }
+              ]
             }
           ]
         }

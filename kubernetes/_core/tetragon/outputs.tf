@@ -14,7 +14,7 @@ output "tetragon_namespace" {
 
 output "tetragon_export_directory" {
   description = "Directory where Tetragon exports JSON logs"
-  value       = "/var/run/cilium/tetragon"
+  value       = var.export_base_path
 }
 
 output "tetragon_metrics_port" {
@@ -36,9 +36,4 @@ output "enabled_policies" {
     var.enable_kubectl_exec_policy ? "kubectl-exec-monitor" : "",
     var.enable_network_monitor_policy ? "network-connection-monitor" : "",
   ])
-}
-
-output "grafana_dashboard_enabled" {
-  description = "Whether Grafana dashboard is deployed"
-  value       = var.enable_grafana_dashboard
 }
