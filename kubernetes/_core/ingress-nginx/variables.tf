@@ -1,6 +1,9 @@
 # =============================================================================
 # Variables for Ingress NGINX Controller
 # =============================================================================
-# Currently using hardcoded values for security configuration.
-# Variables can be added here if customization is needed per-environment.
-# =============================================================================
+
+variable "default_ssl_certificate" {
+  description = "Default SSL certificate for ingress (namespace/secret-name)"
+  type        = string
+  default     = "cert-manager/wildcard-nuclearlighters-net-tls"
+}
