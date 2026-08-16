@@ -129,7 +129,9 @@ module "argocd" {
   source = "./namespaces/argocd"
 
   common_labels = local.common_labels
-  domain        = var.domain
+
+  site            = "nl"
+  argocd_hostname = "argocd.${var.domain}"
 
   argocd_chart_version         = var.argocd_chart_version
   argocd_nodeport              = var.argocd_nodeport
@@ -141,7 +143,15 @@ module "argocd" {
   argocd_ssh_known_hosts       = var.argocd_ssh_known_hosts
   argocd_matrix_token          = var.argocd_matrix_token
 
-  depends_on = [module.ingress_nginx]
+  # server/repo-server replicas + notification prefix: module defaults (2/2, "[ArgoCD]")
+
+  argocd_repo_credentials = {
+    "gitlab-repo-creds" = {
+      openbao_path = "k8s/argocd/gitlab-repo-creds"
+    }
+  }
+
+  depends_on = [module.external_secrets, module.ingress_nginx]
 }
 
 module "awx" {
