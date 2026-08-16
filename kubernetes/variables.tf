@@ -39,11 +39,6 @@ variable "nfs_path" {
 # Monitoring
 # =============================================================================
 
-variable "prometheus_retention" {
-  description = "Prometheus data retention period"
-  type        = string
-  default     = "1095d"
-}
 
 variable "prometheus_storage_size" {
   description = "Prometheus PVC size"
