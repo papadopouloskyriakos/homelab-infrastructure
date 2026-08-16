@@ -27,6 +27,7 @@ locals {
     environment = "production"
     managed-by  = "opentofu"
     repository  = "infrastructure-nl-production"
+    site        = "nl"
   }
 }
 
@@ -104,6 +105,8 @@ module "nl-nas01_csi" {
 
 module "cert_manager" {
   source = "./_core/cert-manager"
+
+  depends_on = [module.external_secrets]
 }
 
 # ========================================================================
@@ -115,7 +118,6 @@ module "monitoring" {
 
   common_labels = local.common_labels
 
-  prometheus_retention    = var.prometheus_retention
   prometheus_storage_size = var.prometheus_storage_size
   grafana_storage_size    = var.grafana_storage_size
 

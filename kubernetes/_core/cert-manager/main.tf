@@ -1,6 +1,14 @@
 # =============================================================================
 # cert-manager
 # =============================================================================
+# Role-gated module (NL<->GR mirror campaign, 2026-08-16):
+#   - var.acme_issuer_enabled = true  (NL): this cluster RUNS the ACME issuer
+#     stack — ClusterIssuer, Cloudflare ExternalSecret, all Certificates, the
+#     PushSecret that publishes the wildcard cert to OpenBao, and the AWX RBAC.
+#   - var.acme_issuer_enabled = false (GR): this cluster CONSUMES the wildcard
+#     cert from OpenBao via an ExternalSecret (pushed by the NL PushSecret).
+# CRD ownership is asymmetric-by-history — see var.install_crds.
+# =============================================================================
 resource "kubernetes_namespace" "cert_manager" {
   metadata {
     name = "cert-manager"
@@ -9,41 +17,83 @@ resource "kubernetes_namespace" "cert_manager" {
     }
   }
 }
+
+locals {
+  # dns01 recursive-nameserver pinning only matters where the ACME issuer runs
+  # (self-check of DNS-01 propagation). Helm values cannot be count-gated, so
+  # the keys are merged in conditionally. List-expansion form (not an inline
+  # `? {..} : {}` conditional) is deliberate: the inline conditional unifies
+  # both branches to map(string) and silently stringifies the bool ("true"),
+  # while `[{..}] : []` preserves types.
+  acme_dns01_values = var.acme_issuer_enabled ? [{
+    dns01RecursiveNameservers     = "1.1.1.1:53,1.0.0.1:53"
+    dns01RecursiveNameserversOnly = true
+  }] : []
+}
+
 resource "helm_release" "cert_manager" {
   name       = "cert-manager"
   namespace  = kubernetes_namespace.cert_manager.metadata[0].name
   repository = "https://charts.jetstack.io"
   chart      = "cert-manager"
   version    = var.chart_version
-  values = [yamlencode({
-    installCRDs                   = false
-    dns01RecursiveNameservers     = "1.1.1.1:53,1.0.0.1:53"
-    dns01RecursiveNameserversOnly = true
-    prometheus = {
-      enabled = true
-      servicemonitor = {
-        enabled   = var.service_monitor_enabled
-        namespace = "monitoring"
-        labels = {
-          release = "monitoring"
+  values = [yamlencode(merge(
+    {
+      # Modern chart keys (1.15+). `installCRDs` is the deprecated alias and the
+      # chart FAILS if it is combined with any crds.* key — never reintroduce it.
+      # keep=true is the chart default, pinned explicitly: it stamps
+      # `helm.sh/resource-policy: keep` on rendered CRDs, so even a mistaken
+      # flip of install_crds true->false cannot make a helm upgrade delete the
+      # CRDs (and with them every Certificate/Issuer in the cluster).
+      crds = {
+        enabled = var.install_crds
+        keep    = true
+      }
+      prometheus = {
+        enabled = true
+        servicemonitor = {
+          enabled   = var.service_monitor_enabled
+          namespace = "monitoring"
+          labels = {
+            release = "monitoring"
+          }
         }
       }
-    }
-    resources = {
-      requests = {
-        cpu    = "50m"
-        memory = "128Mi"
+      resources = {
+        requests = {
+          cpu    = "50m"
+          memory = "128Mi"
+        }
+        limits = {
+          memory = "256Mi"
+        }
       }
-      limits = {
-        memory = "256Mi"
+      webhook = {
+        resources = {
+          requests = {
+            cpu    = "25m"
+            memory = "32Mi"
+          }
+        }
       }
-    }
-  })]
+      cainjector = {
+        resources = {
+          requests = {
+            cpu    = "25m"
+            memory = "64Mi"
+          }
+        }
+      }
+    },
+    local.acme_dns01_values...
+  ))]
 }
+
 # =============================================================================
-# Cloudflare API Token (via External Secrets)
+# Cloudflare API Token (via External Secrets) — ACME issuer role only
 # =============================================================================
 resource "kubernetes_manifest" "cloudflare_external_secret" {
+  count      = var.acme_issuer_enabled ? 1 : 0
   depends_on = [kubernetes_namespace.cert_manager]
   manifest = {
     apiVersion = "external-secrets.io/v1"
@@ -73,10 +123,12 @@ resource "kubernetes_manifest" "cloudflare_external_secret" {
     }
   }
 }
+
 # =============================================================================
-# ClusterIssuer - Let's Encrypt Production
+# ClusterIssuer - Let's Encrypt Production — ACME issuer role only
 # =============================================================================
 resource "kubernetes_manifest" "letsencrypt_prod" {
+  count      = var.acme_issuer_enabled ? 1 : 0
   depends_on = [helm_release.cert_manager]
   manifest = {
     apiVersion = "cert-manager.io/v1"
@@ -107,10 +159,12 @@ resource "kubernetes_manifest" "letsencrypt_prod" {
     }
   }
 }
+
 # =============================================================================
 # Wildcard Certificate
 # =============================================================================
 resource "kubernetes_manifest" "wildcard_cert" {
+  count      = var.acme_issuer_enabled ? 1 : 0
   depends_on = [kubernetes_manifest.letsencrypt_prod]
   manifest = {
     apiVersion = "cert-manager.io/v1"
@@ -137,6 +191,7 @@ resource "kubernetes_manifest" "wildcard_cert" {
 # Wildcard Certificate - papadopoulos.tech
 # =============================================================================
 resource "kubernetes_manifest" "wildcard_cert_papadopoulos_tech" {
+  count      = var.acme_issuer_enabled ? 1 : 0
   depends_on = [kubernetes_manifest.letsencrypt_prod]
   manifest = {
     apiVersion = "cert-manager.io/v1"
@@ -163,6 +218,7 @@ resource "kubernetes_manifest" "wildcard_cert_papadopoulos_tech" {
 # Wildcard Certificate - mulecube.com
 # =============================================================================
 resource "kubernetes_manifest" "wildcard_cert_mulecube_com" {
+  count      = var.acme_issuer_enabled ? 1 : 0
   depends_on = [kubernetes_manifest.letsencrypt_prod]
   manifest = {
     apiVersion = "cert-manager.io/v1"
@@ -189,6 +245,7 @@ resource "kubernetes_manifest" "wildcard_cert_mulecube_com" {
 # Wildcard Certificate - cubeos.app
 # =============================================================================
 resource "kubernetes_manifest" "wildcard_cert_cubeos_app" {
+  count      = var.acme_issuer_enabled ? 1 : 0
   depends_on = [kubernetes_manifest.letsencrypt_prod]
   manifest = {
     apiVersion = "cert-manager.io/v1"
@@ -215,6 +272,7 @@ resource "kubernetes_manifest" "wildcard_cert_cubeos_app" {
 # Wildcard Certificate - meshsat.net
 # =============================================================================
 resource "kubernetes_manifest" "wildcard_cert_meshsat_net" {
+  count      = var.acme_issuer_enabled ? 1 : 0
   depends_on = [kubernetes_manifest.letsencrypt_prod]
   manifest = {
     apiVersion = "cert-manager.io/v1"
@@ -241,6 +299,7 @@ resource "kubernetes_manifest" "wildcard_cert_meshsat_net" {
 # Wildcard Certificate - meshsat.org
 # =============================================================================
 resource "kubernetes_manifest" "wildcard_cert_meshsat_org" {
+  count      = var.acme_issuer_enabled ? 1 : 0
   depends_on = [kubernetes_manifest.letsencrypt_prod]
   manifest = {
     apiVersion = "cert-manager.io/v1"
@@ -267,6 +326,7 @@ resource "kubernetes_manifest" "wildcard_cert_meshsat_org" {
 # Wildcard Certificate - mulecube.net
 # =============================================================================
 resource "kubernetes_manifest" "wildcard_cert_mulecube_net" {
+  count      = var.acme_issuer_enabled ? 1 : 0
   depends_on = [kubernetes_manifest.letsencrypt_prod]
   manifest = {
     apiVersion = "cert-manager.io/v1"
@@ -293,6 +353,7 @@ resource "kubernetes_manifest" "wildcard_cert_mulecube_net" {
 # Wildcard Certificate - mulecube.org
 # =============================================================================
 resource "kubernetes_manifest" "wildcard_cert_mulecube_org" {
+  count      = var.acme_issuer_enabled ? 1 : 0
   depends_on = [kubernetes_manifest.letsencrypt_prod]
   manifest = {
     apiVersion = "cert-manager.io/v1"
@@ -319,6 +380,7 @@ resource "kubernetes_manifest" "wildcard_cert_mulecube_org" {
 # Wildcard Certificate - mail.example.net
 # =============================================================================
 resource "kubernetes_manifest" "wildcard_cert_mxmx_email" {
+  count      = var.acme_issuer_enabled ? 1 : 0
   depends_on = [kubernetes_manifest.letsencrypt_prod]
   manifest = {
     apiVersion = "cert-manager.io/v1"
@@ -345,6 +407,7 @@ resource "kubernetes_manifest" "wildcard_cert_mxmx_email" {
 # Wildcard Certificate - withelli.com
 # =============================================================================
 resource "kubernetes_manifest" "wildcard_cert_withelli_com" {
+  count      = var.acme_issuer_enabled ? 1 : 0
   depends_on = [kubernetes_manifest.letsencrypt_prod]
   manifest = {
     apiVersion = "cert-manager.io/v1"
@@ -371,6 +434,7 @@ resource "kubernetes_manifest" "wildcard_cert_withelli_com" {
 # Wildcard Certificate - omoikane.coach
 # =============================================================================
 resource "kubernetes_manifest" "wildcard_cert_omoikane_coach" {
+  count      = var.acme_issuer_enabled ? 1 : 0
   depends_on = [kubernetes_manifest.letsencrypt_prod]
   manifest = {
     apiVersion = "cert-manager.io/v1"
@@ -397,6 +461,7 @@ resource "kubernetes_manifest" "wildcard_cert_omoikane_coach" {
 # Wildcard Certificate - omoikane.careers
 # =============================================================================
 resource "kubernetes_manifest" "wildcard_cert_omoikane_careers" {
+  count      = var.acme_issuer_enabled ? 1 : 0
   depends_on = [kubernetes_manifest.letsencrypt_prod]
   manifest = {
     apiVersion = "cert-manager.io/v1"
@@ -423,6 +488,7 @@ resource "kubernetes_manifest" "wildcard_cert_omoikane_careers" {
 # Wildcard Certificate - omoikane.nl
 # =============================================================================
 resource "kubernetes_manifest" "wildcard_cert_omoikane_nl" {
+  count      = var.acme_issuer_enabled ? 1 : 0
   depends_on = [kubernetes_manifest.letsencrypt_prod]
   manifest = {
     apiVersion = "cert-manager.io/v1"
@@ -449,6 +515,7 @@ resource "kubernetes_manifest" "wildcard_cert_omoikane_nl" {
 # Wildcard Certificate - omoikane.tech
 # =============================================================================
 resource "kubernetes_manifest" "wildcard_cert_omoikane_tech" {
+  count      = var.acme_issuer_enabled ? 1 : 0
   depends_on = [kubernetes_manifest.letsencrypt_prod]
   manifest = {
     apiVersion = "cert-manager.io/v1"
@@ -475,6 +542,7 @@ resource "kubernetes_manifest" "wildcard_cert_omoikane_tech" {
 # Wildcard Certificate - omoikane.gr
 # =============================================================================
 resource "kubernetes_manifest" "wildcard_cert_omoikane_gr" {
+  count      = var.acme_issuer_enabled ? 1 : 0
   depends_on = [kubernetes_manifest.letsencrypt_prod]
   manifest = {
     apiVersion = "cert-manager.io/v1"
@@ -498,9 +566,10 @@ resource "kubernetes_manifest" "wildcard_cert_omoikane_gr" {
 }
 
 # =============================================================================
-# RBAC for AWX to read TLS secrets
+# RBAC for AWX to read TLS secrets — ACME issuer role only
 # =============================================================================
 resource "kubernetes_role" "awx_cert_reader" {
+  count = var.acme_issuer_enabled ? 1 : 0
   metadata {
     name      = "awx-cert-reader"
     namespace = kubernetes_namespace.cert_manager.metadata[0].name
@@ -514,6 +583,7 @@ resource "kubernetes_role" "awx_cert_reader" {
 }
 
 resource "kubernetes_role_binding" "awx_cert_reader" {
+  count = var.acme_issuer_enabled ? 1 : 0
   metadata {
     name      = "awx-cert-reader"
     namespace = kubernetes_namespace.cert_manager.metadata[0].name
@@ -522,7 +592,7 @@ resource "kubernetes_role_binding" "awx_cert_reader" {
   role_ref {
     api_group = "rbac.authorization.k8s.io"
     kind      = "Role"
-    name      = kubernetes_role.awx_cert_reader.metadata[0].name
+    name      = kubernetes_role.awx_cert_reader[0].metadata[0].name
   }
 
   subject {
@@ -548,6 +618,7 @@ resource "kubernetes_role_binding" "awx_cert_reader" {
 # =============================================================================
 
 resource "kubernetes_manifest" "pushsecret_wildcard_nuclearlighters" {
+  count      = var.acme_issuer_enabled ? 1 : 0
   depends_on = [kubernetes_manifest.wildcard_cert]
 
   manifest = {
@@ -599,6 +670,7 @@ resource "kubernetes_manifest" "pushsecret_wildcard_nuclearlighters" {
 }
 
 resource "kubernetes_manifest" "cert_territorygrounder_aliases" {
+  count      = var.acme_issuer_enabled ? 1 : 0
   depends_on = [kubernetes_manifest.letsencrypt_prod]
   manifest = {
     apiVersion = "cert-manager.io/v1"
@@ -624,6 +696,7 @@ resource "kubernetes_manifest" "cert_territorygrounder_aliases" {
 }
 
 resource "kubernetes_manifest" "wildcard_cert_territorygrounder_com" {
+  count      = var.acme_issuer_enabled ? 1 : 0
   depends_on = [kubernetes_manifest.letsencrypt_prod]
   manifest = {
     apiVersion = "cert-manager.io/v1"
@@ -648,6 +721,7 @@ resource "kubernetes_manifest" "wildcard_cert_territorygrounder_com" {
 
 # Wildcard Certificate - groundnet.net
 resource "kubernetes_manifest" "wildcard_cert_groundnet_net" {
+  count      = var.acme_issuer_enabled ? 1 : 0
   depends_on = [kubernetes_manifest.letsencrypt_prod]
   manifest = {
     apiVersion = "cert-manager.io/v1"
@@ -668,4 +742,61 @@ resource "kubernetes_manifest" "wildcard_cert_groundnet_net" {
       ]
     }
   }
+}
+
+# =============================================================================
+# ExternalSecret - consume wildcard cert from OpenBao — CONSUMER role only
+# =============================================================================
+# The issuer cluster's PushSecret (above) publishes the renewed wildcard
+# cert+key to OpenBao; the consumer cluster materialises it here as a
+# kubernetes.io/tls secret under the same name the issuer cluster uses, so
+# every downstream reference (ingress default cert, AWX cert sync, ...) is
+# site-agnostic. deletionPolicy Retain: the cert must survive ESO restarts.
+# =============================================================================
+resource "kubernetes_manifest" "wildcard_external_secret" {
+  count = var.acme_issuer_enabled ? 0 : 1
+  manifest = {
+    apiVersion = "external-secrets.io/v1"
+    kind       = "ExternalSecret"
+    metadata = {
+      name      = "wildcard-cert"
+      namespace = kubernetes_namespace.cert_manager.metadata[0].name
+    }
+    spec = {
+      refreshInterval = "1h"
+      secretStoreRef = {
+        kind = "ClusterSecretStore"
+        name = "openbao"
+      }
+      target = {
+        name = "wildcard-nuclearlighters-net-tls"
+        template = {
+          type = "kubernetes.io/tls"
+          data = {
+            "tls.crt" = "{{ .tlscrt }}"
+            "tls.key" = "{{ .tlskey }}"
+          }
+        }
+        deletionPolicy = "Retain"
+      }
+      data = [
+        {
+          secretKey = "tlscrt"
+          remoteRef = {
+            key      = var.wildcard_cert_path
+            property = "tls.crt"
+          }
+        },
+        {
+          secretKey = "tlskey"
+          remoteRef = {
+            key      = var.wildcard_cert_path
+            property = "tls.key"
+          }
+        }
+      ]
+    }
+  }
+
+  depends_on = [helm_release.cert_manager]
 }
