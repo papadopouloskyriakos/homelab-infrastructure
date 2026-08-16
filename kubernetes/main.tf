@@ -186,13 +186,12 @@ module "seaweedfs" {
 
   common_labels = local.common_labels
 
-  storage_class                 = "synology-csi-nl-nas01-iscsi-retain"
+  storage_class_retain          = "synology-csi-nl-nas01-iscsi-retain"
   seaweedfs_chart_version       = var.seaweedfs_chart_version
   volume_storage_size           = var.seaweedfs_volume_storage_size
   volume_min_free_space_percent = var.seaweedfs_volume_min_free_space_percent
   master_storage_size           = var.seaweedfs_master_storage_size
   filer_storage_size            = var.seaweedfs_filer_storage_size
-  cluster_name                  = "nlcl01k8s"
   node_region                   = "nl-lei"
 
   # Cross-site replication settings
