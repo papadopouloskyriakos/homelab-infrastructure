@@ -4,12 +4,24 @@
 # Scrapes BGP and IPsec metrics from the LOCAL site's ASA firewall via SNMP v2c
 # Target: var.snmp_asa_target / var.snmp_asa_device (each cluster scrapes only
 # its own ASA — NL: 10.0.X.X/nlfw01, GR: 10.0.X.X/grfw01)
+#
+# Every resource here is gated on var.asa_snmp_enabled (count) — a site
+# without an ASA deploys none of it (the matching snmp-asa scrape job in
+# main.tf is gated on the same var). moved{} blocks map the historical
+# unindexed state addresses onto [0].
 # =============================================================================
 
 # -----------------------------------------------------------------------------
 # ConfigMap - SNMP Exporter Configuration for Cisco ASA
 # -----------------------------------------------------------------------------
+moved {
+  from = kubernetes_config_map_v1.snmp_exporter_config
+  to   = kubernetes_config_map_v1.snmp_exporter_config[0]
+}
+
 resource "kubernetes_config_map_v1" "snmp_exporter_config" {
+  count = var.asa_snmp_enabled ? 1 : 0
+
   metadata {
     name      = "snmp-exporter-config"
     namespace = "monitoring"
@@ -168,7 +180,14 @@ EOT
 # -----------------------------------------------------------------------------
 # Deployment - SNMP Exporter
 # -----------------------------------------------------------------------------
+moved {
+  from = kubernetes_deployment_v1.snmp_exporter
+  to   = kubernetes_deployment_v1.snmp_exporter[0]
+}
+
 resource "kubernetes_deployment_v1" "snmp_exporter" {
+  count = var.asa_snmp_enabled ? 1 : 0
+
   metadata {
     name      = "snmp-exporter"
     namespace = "monitoring"
@@ -195,7 +214,7 @@ resource "kubernetes_deployment_v1" "snmp_exporter" {
           "app.kubernetes.io/component" = "exporter"
         })
         annotations = {
-          "checksum/config" = sha256(kubernetes_config_map_v1.snmp_exporter_config.data["snmp.yml"])
+          "checksum/config" = sha256(kubernetes_config_map_v1.snmp_exporter_config[0].data["snmp.yml"])
         }
       }
 
@@ -277,7 +296,7 @@ resource "kubernetes_deployment_v1" "snmp_exporter" {
         volume {
           name = "config"
           config_map {
-            name = kubernetes_config_map_v1.snmp_exporter_config.metadata[0].name
+            name = kubernetes_config_map_v1.snmp_exporter_config[0].metadata[0].name
           }
         }
       }
@@ -290,7 +309,14 @@ resource "kubernetes_deployment_v1" "snmp_exporter" {
 # -----------------------------------------------------------------------------
 # Service - SNMP Exporter
 # -----------------------------------------------------------------------------
+moved {
+  from = kubernetes_service_v1.snmp_exporter
+  to   = kubernetes_service_v1.snmp_exporter[0]
+}
+
 resource "kubernetes_service_v1" "snmp_exporter" {
+  count = var.asa_snmp_enabled ? 1 : 0
+
   metadata {
     name      = "snmp-exporter"
     namespace = "monitoring"
@@ -320,7 +346,14 @@ resource "kubernetes_service_v1" "snmp_exporter" {
 # -----------------------------------------------------------------------------
 # ServiceMonitor - SNMP Exporter self-metrics
 # -----------------------------------------------------------------------------
+moved {
+  from = kubernetes_manifest.snmp_exporter_servicemonitor
+  to   = kubernetes_manifest.snmp_exporter_servicemonitor[0]
+}
+
 resource "kubernetes_manifest" "snmp_exporter_servicemonitor" {
+  count = var.asa_snmp_enabled ? 1 : 0
+
   manifest = {
     apiVersion = "monitoring.coreos.com/v1"
     kind       = "ServiceMonitor"

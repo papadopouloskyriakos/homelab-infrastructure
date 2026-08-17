@@ -147,7 +147,10 @@ resource "kubernetes_deployment_v1" "thanos_query" {
           name  = "thanos-query"
           image = "quay.io/thanos/thanos:${var.thanos_version}"
 
-          args = [
+          # Remote-site endpoints are gated on var.thanos_remote_enabled
+          # (value-level concat — no resource churn). true renders the
+          # historical arg list byte-identically; false queries local only.
+          args = concat([
             "query",
             "--log.level=info",
             "--log.format=logfmt",
@@ -159,12 +162,14 @@ resource "kubernetes_deployment_v1" "thanos_query" {
             "--endpoint=dnssrv+_grpc._tcp.monitoring-thanos-sidecar.monitoring.svc.cluster.local",
             # Local Store Gateway
             "--endpoint=dnssrv+_grpc._tcp.thanos-store.monitoring.svc.cluster.local",
+            ], var.thanos_remote_enabled ? [
             # Remote site Store Gateway (via Cluster Mesh)
             "--endpoint=${var.thanos_remote_store_endpoint}",
             # Remote site Sidecar (via Cluster Mesh) - real-time metrics from remote Prometheus
             "--endpoint=${var.thanos_remote_sidecar_endpoint}",
+            ] : [], [
             "--query.auto-downsampling",
-          ]
+          ])
 
           port {
             name           = "http"
