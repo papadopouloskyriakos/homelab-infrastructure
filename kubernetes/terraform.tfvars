@@ -192,3 +192,7 @@ haproxy_stats_auth = "YWRtaW46REDACTED"
 prometheus_storage_size = "200Gi"
 grafana_storage_size    = "20Gi"
 loki_storage_size       = "100Gi"
+
+# --- cilium device overrides (loopback-node-IP sites only; "" = auto) ---
+cilium_devices               = ""
+cilium_direct_routing_device = ""

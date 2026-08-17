@@ -950,3 +950,15 @@ variable "openebs_localpv_base_path" {
   type        = string
   default     = "/var/openebs/local"
 }
+
+variable "cilium_devices" {
+  description = "Cilium devices override for loopback-node-IP sites (\"\" = auto-detect)"
+  type        = string
+  default     = ""
+}
+
+variable "cilium_direct_routing_device" {
+  description = "Cilium directRoutingDevice override (\"\" = auto)"
+  type        = string
+  default     = ""
+}
