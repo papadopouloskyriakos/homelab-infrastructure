@@ -117,6 +117,7 @@ module "ingress_nginx" {
   source = "./_core/ingress-nginx"
 
   default_ssl_certificate = var.ingress_default_ssl_certificate
+  csp_header              = var.ingress_csp_header
 
   depends_on = [module.cilium_bgp]
 }
