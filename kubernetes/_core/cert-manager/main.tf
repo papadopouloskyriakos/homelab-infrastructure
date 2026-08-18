@@ -669,6 +669,63 @@ resource "kubernetes_manifest" "pushsecret_wildcard_nuclearlighters" {
   }
 }
 
+# OMOIKANE-1623 (2026-08-18): the omoikane platform now runs on the notrf01 k8s
+# cluster; its ingress-nginx consumes *.omoikane.coach via an ExternalSecret
+# reading k8s/shared/wildcard-omoikane-coach-tls. This PushSecret closes the
+# renewal loop: NL cert-manager renews -> OpenBao -> notrf01 ESO -> ingress.
+# (The AWX daily cert distribution still feeds the edge VPS HAProxy files.)
+resource "kubernetes_manifest" "pushsecret_wildcard_omoikane_coach" {
+  count      = var.acme_issuer_enabled ? 1 : 0
+  depends_on = [kubernetes_manifest.wildcard_cert]
+
+  manifest = {
+    apiVersion = "external-secrets.io/v1alpha1"
+    kind       = "PushSecret"
+    metadata = {
+      name      = "push-wildcard-omoikane-coach"
+      namespace = kubernetes_namespace.cert_manager.metadata[0].name
+      labels = {
+        "app.kubernetes.io/component"  = "cert-sync"
+        "app.kubernetes.io/managed-by" = "opentofu"
+      }
+    }
+    spec = {
+      refreshInterval = "1h"
+      secretStoreRefs = [
+        {
+          name = "openbao"
+          kind = "ClusterSecretStore"
+        }
+      ]
+      selector = {
+        secret = {
+          name = "wildcard-omoikane-coach-tls"
+        }
+      }
+      data = [
+        {
+          match = {
+            secretKey = "tls.crt"
+            remoteRef = {
+              remoteKey = "k8s/shared/wildcard-omoikane-coach-tls"
+              property  = "tls.crt"
+            }
+          }
+        },
+        {
+          match = {
+            secretKey = "tls.key"
+            remoteRef = {
+              remoteKey = "k8s/shared/wildcard-omoikane-coach-tls"
+              property  = "tls.key"
+            }
+          }
+        }
+      ]
+    }
+  }
+}
+
 resource "kubernetes_manifest" "cert_territorygrounder_aliases" {
   count      = var.acme_issuer_enabled ? 1 : 0
   depends_on = [kubernetes_manifest.letsencrypt_prod]
