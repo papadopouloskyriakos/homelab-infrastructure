@@ -182,7 +182,7 @@ resource "kubernetes_config_map_v1" "gatus_config" {
           {
             name     = "NO Kubernetes API"
             group    = "🔧 Core Platform"
-            enabled  = false
+            enabled  = true
             url      = "https://no-api-k8s.example.net:6443/healthz"
             client   = { insecure = true }
             interval = "30s"
