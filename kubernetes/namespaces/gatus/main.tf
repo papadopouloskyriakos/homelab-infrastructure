@@ -765,6 +765,10 @@ resource "kubernetes_config_map_v1" "gatus_config" {
 # PersistentVolumeClaim - SQLite storage for history
 # -----------------------------------------------------------------------------
 resource "kubernetes_persistent_volume_claim_v1" "gatus_data" {
+  # WaitForFirstConsumer storage (local-PV sites) binds only when the pod
+  # schedules — waiting for Bound here deadlocks the greenfield apply.
+  wait_until_bound = false
+
   metadata {
     name      = "gatus-data"
     namespace = kubernetes_namespace_v1.gatus.metadata[0].name
