@@ -143,10 +143,12 @@ argocd_repo_credentials = {
 }
 
 # --- awx ---
-awx_enabled                = true
-awx_projects_nfs_subpath   = "projects" # asymmetric by history — live NFS dir name
-awx_ingress_enabled        = false      # NL reaches AWX via NodePort/NPM
-awx_postgres_storage_class = "synology-csi-nl-nas01-iscsi-retain"
+awx_enabled                  = true
+cnpg_enabled                 = false
+cnpg_service_monitor_enabled = true
+awx_projects_nfs_subpath     = "projects" # asymmetric by history — live NFS dir name
+awx_ingress_enabled          = false      # NL reaches AWX via NodePort/NPM
+awx_postgres_storage_class   = "synology-csi-nl-nas01-iscsi-retain"
 # Static/imported postgres PV (CSI migration 2024-11-27) — pins the claim
 # to the existing Synology-CSI PV. Empty on GR (operator provisions).
 awx_postgres_volume_name = "pvc-096c2a77-83f8-4472-9c6a-d05354db188b"
