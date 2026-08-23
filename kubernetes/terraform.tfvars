@@ -147,7 +147,7 @@ argocd_repo_credentials = {
 
 # --- awx ---
 awx_enabled                  = true
-cnpg_enabled                 = false
+cnpg_enabled                 = true
 cnpg_service_monitor_enabled = true
 awx_projects_nfs_subpath     = "projects" # asymmetric by history — live NFS dir name
 awx_ingress_enabled          = false      # NL reaches AWX via NodePort/NPM
