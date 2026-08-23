@@ -585,6 +585,12 @@ variable "seaweedfs_chart_version" {
   default     = "4.0.401"
 }
 
+variable "seaweedfs_image_version" {
+  description = "SeaweedFS container image version (filer.sync; keep in lockstep with seaweedfs_chart_version)"
+  type        = string
+  default     = "4.01"
+}
+
 variable "seaweedfs_volume_storage_size" {
   description = "Storage size per volume server (NL 1000Gi, GR 500Gi)"
   type        = string

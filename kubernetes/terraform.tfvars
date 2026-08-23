@@ -125,6 +125,9 @@ promtail_syslog_lb_ip = "10.0.X.X"
 
 # --- seaweedfs ---
 seaweedfs_volume_storage_size = "1000Gi"
+# Staged 4.44 rollout (IFRNLLEI01PRD-2605): NO first, then NL, then GR.
+seaweedfs_chart_version       = "4.0.401"
+seaweedfs_image_version       = "4.01"
 enable_cross_site_replication = true # NL runs the single bidirectional filer.sync
 # Stale-checkpoint recovery floors (2026-05-05 incident) — see the flag-semantics
 # comment block on the seaweedfs module call in main.tf.
