@@ -95,6 +95,7 @@ resource "helm_release" "seaweedfs" {
       volume_min_free_space_percent = var.volume_min_free_space_percent
       filer_storage_size            = var.filer_storage_size
       node_region                   = var.node_region
+      filer_store                   = var.filer_store
     })
   ]
 

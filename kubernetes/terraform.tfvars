@@ -126,9 +126,16 @@ promtail_syslog_lb_ip = "10.0.X.X"
 # --- seaweedfs ---
 seaweedfs_volume_storage_size = "1000Gi"
 # Staged 4.44 rollout (IFRNLLEI01PRD-2605): NO first, then NL, then GR.
-seaweedfs_chart_version       = "4.0.401"
-seaweedfs_image_version       = "4.01"
-enable_cross_site_replication = true # NL runs the single bidirectional filer.sync
+seaweedfs_chart_version = "4.0.401"
+seaweedfs_image_version = "4.01"
+# Filer metadata store (IFRNLLEI01PRD-2605): flip to "postgres2" at this
+# site's cutover, AFTER filer_meta_db_enabled has applied and the CNPG
+# cluster is healthy. Barman goes CROSS-SITE (never into the S3 it serves).
+seaweedfs_filer_store                = "leveldb2"
+seaweedfs_filer_meta_db_enabled      = false
+seaweedfs_filer_meta_backup_endpoint = "https://gr-s3.example.net"
+seaweedfs_filer_meta_backup_bucket   = "filer-meta-nl"
+enable_cross_site_replication        = true # NL runs the single bidirectional filer.sync
 # Stale-checkpoint recovery floors (2026-05-05 incident) — see the flag-semantics
 # comment block on the seaweedfs module call in main.tf.
 filer_sync_a_from_ts_ms = 1777991510258 # b->a recovery floor (GR->NL)
