@@ -126,8 +126,8 @@ promtail_syslog_lb_ip = "10.0.X.X"
 # --- seaweedfs ---
 seaweedfs_volume_storage_size = "1000Gi"
 # Staged 4.44 rollout (IFRNLLEI01PRD-2605): NO first, then NL, then GR.
-seaweedfs_chart_version = "4.0.401"
-seaweedfs_image_version = "4.01"
+seaweedfs_chart_version = "4.44.0"
+seaweedfs_image_version = "4.44"
 # Filer metadata store (IFRNLLEI01PRD-2605): flip to "postgres2" at this
 # site's cutover, AFTER filer_meta_db_enabled has applied and the CNPG
 # cluster is healthy. Barman goes CROSS-SITE (never into the S3 it serves).
