@@ -336,6 +336,7 @@ module "seaweedfs" {
   filer_meta_db_enabled         = var.seaweedfs_filer_meta_db_enabled
   filer_meta_backup_endpoint    = var.seaweedfs_filer_meta_backup_endpoint
   filer_meta_backup_bucket      = var.seaweedfs_filer_meta_backup_bucket
+  canary_s3_endpoint            = var.seaweedfs_canary_s3_endpoint
   volume_storage_size           = var.seaweedfs_volume_storage_size
   volume_min_free_space_percent = var.seaweedfs_volume_min_free_space_percent
   master_storage_size           = var.seaweedfs_master_storage_size

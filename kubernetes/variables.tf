@@ -609,6 +609,12 @@ variable "seaweedfs_filer_meta_backup_endpoint" {
   default     = ""
 }
 
+variable "seaweedfs_canary_s3_endpoint" {
+  description = "S3 endpoint the seaweedfs read canary exercises (site consumer path) — IFRNLLEI01PRD-2605"
+  type        = string
+  default     = "http://seaweedfs-s3.seaweedfs.svc.cluster.local:8333"
+}
+
 variable "seaweedfs_filer_meta_backup_bucket" {
   description = "Bucket for filer-meta barman base+WAL on the cross-site endpoint"
   type        = string

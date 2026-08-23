@@ -132,9 +132,10 @@ seaweedfs_image_version = "4.44"
 # site's cutover, AFTER filer_meta_db_enabled has applied and the CNPG
 # cluster is healthy. Barman goes CROSS-SITE (never into the S3 it serves).
 seaweedfs_filer_store                = "leveldb2"
-seaweedfs_filer_meta_db_enabled      = false
+seaweedfs_filer_meta_db_enabled      = true
 seaweedfs_filer_meta_backup_endpoint = "https://gr-s3.example.net"
 seaweedfs_filer_meta_backup_bucket   = "filer-meta-nl"
+seaweedfs_canary_s3_endpoint         = "https://nl-s3.example.net"
 enable_cross_site_replication        = true # NL runs the single bidirectional filer.sync
 # Stale-checkpoint recovery floors (2026-05-05 incident) — see the flag-semantics
 # comment block on the seaweedfs module call in main.tf.
