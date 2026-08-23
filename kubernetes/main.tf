@@ -331,6 +331,7 @@ module "seaweedfs" {
 
   storage_class_retain          = var.storage_class_retain
   seaweedfs_chart_version       = var.seaweedfs_chart_version
+  seaweedfs_image_version       = var.seaweedfs_image_version
   volume_storage_size           = var.seaweedfs_volume_storage_size
   volume_min_free_space_percent = var.seaweedfs_volume_min_free_space_percent
   master_storage_size           = var.seaweedfs_master_storage_size
