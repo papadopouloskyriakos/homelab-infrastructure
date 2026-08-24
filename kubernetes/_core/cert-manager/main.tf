@@ -801,6 +801,31 @@ resource "kubernetes_manifest" "wildcard_cert_groundnet_net" {
   }
 }
 
+# Wildcard Certificate - zafeiridis.com (george.zafeiridis.com portfolio)
+resource "kubernetes_manifest" "wildcard_cert_zafeiridis_com" {
+  count      = var.acme_issuer_enabled ? 1 : 0
+  depends_on = [kubernetes_manifest.letsencrypt_prod]
+  manifest = {
+    apiVersion = "cert-manager.io/v1"
+    kind       = "Certificate"
+    metadata = {
+      name      = "wildcard-zafeiridis-com"
+      namespace = kubernetes_namespace.cert_manager.metadata[0].name
+    }
+    spec = {
+      secretName = "wildcard-zafeiridis-com-tls"
+      issuerRef = {
+        name = "letsencrypt-prod"
+        kind = "ClusterIssuer"
+      }
+      dnsNames = [
+        "*.zafeiridis.com",
+        "zafeiridis.com"
+      ]
+    }
+  }
+}
+
 # =============================================================================
 # ExternalSecret - consume wildcard cert from OpenBao — CONSUMER role only
 # =============================================================================
