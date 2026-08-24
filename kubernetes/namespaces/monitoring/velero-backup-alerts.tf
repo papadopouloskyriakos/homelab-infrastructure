@@ -247,7 +247,7 @@ resource "kubernetes_manifest" "velero_backup_alert_rules" {
               # {cluster=""} = local series only (remote-written twins carry a
               # cluster label; without the guard this would double-evaluate).
               alert = "VeleroScheduledBackupAttemptsMissing"
-              expr  = "increase(velero_backup_attempt_total{schedule!=\"\",cluster=\"\"}[26h]) == 0"
+              expr  = "sum by (schedule) (increase(velero_backup_attempt_total{schedule!=\"\",cluster=\"\"}[26h])) == 0"
               for   = "30m"
               labels = {
                 severity = "critical"
