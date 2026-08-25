@@ -224,3 +224,19 @@ resource "kubernetes_config_map" "grafana_dashboard_agora" {
     "agora.json" = file("${path.module}/dashboards/agora.json")
   }
 }
+
+# Proxmox via Prometheus (grafana.com 10347 rev5, adapted 2026-08-25): nodes /
+# guests / storage from the pve-exporter job (scrape-estate.tf). Datasource
+# pinned to uid "prometheus" like the other dashboards.
+resource "kubernetes_config_map" "grafana_dashboard_proxmox_via_prometheus" {
+  metadata {
+    name      = "grafana-dashboard-proxmox-via-prometheus"
+    namespace = "monitoring"
+    labels = {
+      grafana_dashboard = "1"
+    }
+  }
+  data = {
+    "proxmox-via-prometheus.json" = file("${path.module}/dashboards/proxmox-via-prometheus.json")
+  }
+}
