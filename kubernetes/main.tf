@@ -169,6 +169,7 @@ module "monitoring" {
   alertmanager_storage_size     = var.alertmanager_storage_size
   thanos_store_storage_size     = var.thanos_store_storage_size
   thanos_compactor_storage_size = var.thanos_compactor_storage_size
+  thanos_compactor_replicas     = var.thanos_compactor_replicas
   snmp_community                = var.snmp_community
 
   # --- site identity ---

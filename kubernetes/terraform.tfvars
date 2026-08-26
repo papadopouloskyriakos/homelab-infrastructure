@@ -112,6 +112,7 @@ thanos_remote_sidecar_endpoint = "dnssrv+_grpc._tcp.thanos-sidecar-gr.monitoring
 alertmanager_storage_size     = "10Gi"
 thanos_store_storage_size     = "20Gi"
 thanos_compactor_storage_size = "50Gi"
+thanos_compactor_replicas     = 1
 
 # --- prometheus remote-write (IFRNLLEI01PRD-2403 hub/satellite) ---
 prometheus_remote_write_url = "" # NL is a hub, not a satellite
