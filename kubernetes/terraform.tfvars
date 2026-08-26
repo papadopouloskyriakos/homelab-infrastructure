@@ -126,6 +126,7 @@ promtail_syslog_lb_ip = "10.0.X.X"
 
 # --- seaweedfs ---
 seaweedfs_volume_storage_size = "1000Gi"
+seaweedfs_volume_max_volumes  = 1400 # auto (-max 0) froze at 1028 slots (computed during the July near-full crisis); disks now ~55% used - minFreeSpacePercent=5 is the true guard (IFRNLLEI01PRD-2605)
 # Staged 4.44 rollout (IFRNLLEI01PRD-2605): NO first, then NL, then GR.
 seaweedfs_chart_version = "4.44.0"
 seaweedfs_image_version = "4.44"
