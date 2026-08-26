@@ -531,7 +531,7 @@ resource "kubernetes_stateful_set_v1" "thanos_compactor" {
   }
 
   spec {
-    replicas     = 1 # Must be 1 - no HA for compactor
+    replicas     = var.thanos_compactor_replicas # 0 (parked) or 1 - the compactor cannot run HA
     service_name = "thanos-compactor"
 
     selector {
