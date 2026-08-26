@@ -343,6 +343,7 @@ module "seaweedfs" {
   canary_s3_endpoint            = var.seaweedfs_canary_s3_endpoint
   volume_storage_size           = var.seaweedfs_volume_storage_size
   volume_min_free_space_percent = var.seaweedfs_volume_min_free_space_percent
+  volume_max_volumes            = var.seaweedfs_volume_max_volumes
   master_storage_size           = var.seaweedfs_master_storage_size
   filer_storage_size            = var.seaweedfs_filer_storage_size
   node_region                   = var.node_region
