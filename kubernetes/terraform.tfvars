@@ -116,6 +116,7 @@ thanos_compactor_storage_size = "50Gi"
 thanos_retention_raw      = "30d"
 thanos_retention_5m       = "120d"
 thanos_retention_1h       = "365d"
+thanos_delete_delay       = "48h"
 thanos_compactor_replicas = 1
 
 # --- prometheus remote-write (IFRNLLEI01PRD-2403 hub/satellite) ---
