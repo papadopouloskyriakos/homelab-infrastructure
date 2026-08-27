@@ -170,6 +170,9 @@ module "monitoring" {
   thanos_store_storage_size     = var.thanos_store_storage_size
   thanos_compactor_storage_size = var.thanos_compactor_storage_size
   thanos_compactor_replicas     = var.thanos_compactor_replicas
+  thanos_retention_raw          = var.thanos_retention_raw
+  thanos_retention_5m           = var.thanos_retention_5m
+  thanos_retention_1h           = var.thanos_retention_1h
   snmp_community                = var.snmp_community
 
   # --- site identity ---
