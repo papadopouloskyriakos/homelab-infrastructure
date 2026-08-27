@@ -112,7 +112,11 @@ thanos_remote_sidecar_endpoint = "dnssrv+_grpc._tcp.thanos-sidecar-gr.monitoring
 alertmanager_storage_size     = "10Gi"
 thanos_store_storage_size     = "20Gi"
 thanos_compactor_storage_size = "50Gi"
-thanos_compactor_replicas     = 1
+# NL: dedicated Synology CSI volumes - unchanged, these are the historical defaults.
+thanos_retention_raw      = "30d"
+thanos_retention_5m       = "120d"
+thanos_retention_1h       = "365d"
+thanos_compactor_replicas = 1
 
 # --- prometheus remote-write (IFRNLLEI01PRD-2403 hub/satellite) ---
 prometheus_remote_write_url = "" # NL is a hub, not a satellite
@@ -125,8 +129,9 @@ loki_s3_bucket        = "loki"
 promtail_syslog_lb_ip = "10.0.X.X"
 
 # --- seaweedfs ---
-seaweedfs_volume_storage_size = "1000Gi"
-seaweedfs_volume_max_volumes  = 1400 # auto (-max 0) froze at 1028 slots (computed during the July near-full crisis); disks now ~55% used - minFreeSpacePercent=5 is the true guard (IFRNLLEI01PRD-2605)
+seaweedfs_volume_storage_size           = "1000Gi"
+seaweedfs_volume_max_volumes            = 1400 # auto (-max 0) froze at 1028 slots (computed during the July near-full crisis); disks now ~55% used - minFreeSpacePercent=5 is the true guard (IFRNLLEI01PRD-2605)
+seaweedfs_volume_min_free_space_percent = 5
 # Staged 4.44 rollout (IFRNLLEI01PRD-2605): NO first, then NL, then GR.
 seaweedfs_chart_version = "4.44.0"
 seaweedfs_image_version = "4.44"
