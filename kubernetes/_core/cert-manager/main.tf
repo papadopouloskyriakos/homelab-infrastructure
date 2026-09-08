@@ -882,3 +882,64 @@ resource "kubernetes_manifest" "wildcard_external_secret" {
 
   depends_on = [helm_release.cert_manager]
 }
+
+# =============================================================================
+# PushSecret: *.meshsat.net wildcard -> OpenBao (MESHSAT-865)
+# The MeshSat Hub runs on notrf01cl01k8s; its ingress, the NATS websocket TLS
+# listener and the Reticulum stunnel consume *.meshsat.net through an
+# ExternalSecret reading k8s/shared/wildcard-meshsat-net-tls. This closes the
+# renewal loop like the omoikane wildcard (LE -> NL cert-manager -> OpenBao ->
+# ESO). The AWX daily cert distribution to /srv/certs stays for the edge VPS
+# and the DMZ hosts.
+# =============================================================================
+resource "kubernetes_manifest" "pushsecret_wildcard_meshsat_net" {
+  count      = var.acme_issuer_enabled ? 1 : 0
+  depends_on = [kubernetes_manifest.wildcard_cert_meshsat_net]
+
+  manifest = {
+    apiVersion = "external-secrets.io/v1alpha1"
+    kind       = "PushSecret"
+    metadata = {
+      name      = "push-wildcard-meshsat-net"
+      namespace = kubernetes_namespace.cert_manager.metadata[0].name
+      labels = {
+        "app.kubernetes.io/component"  = "cert-sync"
+        "app.kubernetes.io/managed-by" = "opentofu"
+      }
+    }
+    spec = {
+      refreshInterval = "1h"
+      secretStoreRefs = [
+        {
+          name = "openbao"
+          kind = "ClusterSecretStore"
+        }
+      ]
+      selector = {
+        secret = {
+          name = "wildcard-meshsat-net-tls"
+        }
+      }
+      data = [
+        {
+          match = {
+            secretKey = "tls.crt"
+            remoteRef = {
+              remoteKey = "k8s/shared/wildcard-meshsat-net-tls"
+              property  = "tls.crt"
+            }
+          }
+        },
+        {
+          match = {
+            secretKey = "tls.key"
+            remoteRef = {
+              remoteKey = "k8s/shared/wildcard-meshsat-net-tls"
+              property  = "tls.key"
+            }
+          }
+        }
+      ]
+    }
+  }
+}
