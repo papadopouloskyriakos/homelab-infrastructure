@@ -1,6 +1,6 @@
 # K8s Cluster Snapshot
 
-**Date:** 2026-09-08 03:00:01 UTC | **Host:** nlk8s-ctrl01 | **Version:** 3.1.0
+**Date:** 2026-09-09 03:00:01 UTC | **Host:** nlk8s-ctrl01 | **Version:** 3.1.0
 
 > 📖 Full documentation: [Nuclear Lighters Infrastructure README](https://gitlab.example.net/infrastructure/nl/production/-/blob/main/README.md)
 
@@ -10,7 +10,7 @@
 |-------|--------|
 | Unhealthy Pods | 14 |
 | Pending PVCs | 0 |
-| Warning Events (last 1h) | 59 |
+| Warning Events (last 1h) | 37 |
 
 ## Overview
 
@@ -34,157 +34,157 @@
 ## Nodes
 ```
 NAME                 STATUS     ROLES           AGE    VERSION   INTERNAL-IP     EXTERNAL-IP   OS-IMAGE             KERNEL-VERSION             CONTAINER-RUNTIME
-nlk8s-ctrl01   Ready      control-plane   308d   v1.36.3   10.0.X.X   <none>        Ubuntu 24.04.4 LTS   7.0.0-28-generic (amd64)   containerd://2.1.5
-nlk8s-ctrl02   Ready      control-plane   306d   v1.36.3   10.0.X.X   <none>        Ubuntu 24.04.4 LTS   6.17.13-3-pve (amd64)      containerd://2.1.5
-nlk8s-ctrl03   Ready      control-plane   308d   v1.36.3   10.0.X.X   <none>        Ubuntu 24.04.4 LTS   7.0.0-28-generic (amd64)   containerd://2.1.5
-nlk8s-node01    NotReady   worker          307d   v1.36.3   10.0.X.X   <none>        Ubuntu 24.04.4 LTS   7.0.0-30-generic (amd64)   containerd://2.1.5
-nlk8s-node02    Ready      worker          307d   v1.36.3   10.0.X.X   <none>        Ubuntu 24.04.4 LTS   7.0.0-30-generic (amd64)   containerd://2.1.5
-nlk8s-node03    Ready      worker          307d   v1.36.3   10.0.X.X   <none>        Ubuntu 24.04.4 LTS   7.0.0-30-generic (amd64)   containerd://2.1.5
-nlk8s-node04    Ready      worker          307d   v1.36.3   10.0.X.X   <none>        Ubuntu 24.04.4 LTS   7.0.0-30-generic (amd64)   containerd://2.1.5
+nlk8s-ctrl01   Ready      control-plane   309d   v1.36.3   10.0.X.X   <none>        Ubuntu 24.04.4 LTS   7.0.0-28-generic (amd64)   containerd://2.1.5
+nlk8s-ctrl02   Ready      control-plane   307d   v1.36.3   10.0.X.X   <none>        Ubuntu 24.04.4 LTS   6.17.13-3-pve (amd64)      containerd://2.1.5
+nlk8s-ctrl03   Ready      control-plane   309d   v1.36.3   10.0.X.X   <none>        Ubuntu 24.04.4 LTS   7.0.0-28-generic (amd64)   containerd://2.1.5
+nlk8s-node01    NotReady   worker          308d   v1.36.3   10.0.X.X   <none>        Ubuntu 24.04.4 LTS   7.0.0-30-generic (amd64)   containerd://2.1.5
+nlk8s-node02    Ready      worker          308d   v1.36.3   10.0.X.X   <none>        Ubuntu 24.04.4 LTS   7.0.0-30-generic (amd64)   containerd://2.1.5
+nlk8s-node03    Ready      worker          308d   v1.36.3   10.0.X.X   <none>        Ubuntu 24.04.4 LTS   7.0.0-30-generic (amd64)   containerd://2.1.5
+nlk8s-node04    Ready      worker          308d   v1.36.3   10.0.X.X   <none>        Ubuntu 24.04.4 LTS   7.0.0-30-generic (amd64)   containerd://2.1.5
 ```
 
 ## Unhealthy Pods
 ```
-awx                      awx-operator-controller-manager-6ffdf98f6-m9gvc                   2/2   Terminating        2 (13d ago)        14d
-cnpg-system              cnpg-cloudnative-pg-6d8bdc546d-xtt94                              1/1   Terminating        1 (13d ago)        14d
-kube-system              kube-proxy-qn8md                                                  0/1   CrashLoopBackOff   4102 (4m37s ago)   22d
-nfs-provisioner          nfs-provisioner-nfs-subdir-external-provisioner-75b84759cfskglb   1/1   Terminating        2 (13d ago)        14d
-velero                   awx-default-kopia-maintain-job-1788835596318-6z2jd                0/1   Error              0                  14m
-velero                   awx-default-kopia-maintain-job-1788835900343-2t44b                0/1   Error              0                  8m57s
-velero                   awx-default-kopia-maintain-job-1788836197306-trt8n                0/1   Error              0                  4m
-velero                   monitoring-default-kopia-maintain-job-1788835600346-vf8bn         0/1   Error              0                  13m
-velero                   monitoring-default-kopia-maintain-job-1788835892278-njhng         0/1   Error              0                  9m5s
-velero                   monitoring-default-kopia-maintain-job-1788836202341-gxcm2         0/1   Error              0                  3m55s
-velero                   node-agent-55hgg                                                  1/1   Terminating        1 (14d ago)        14d
-velero                   pihole-default-kopia-maintain-job-1788835592277-4rgrq             0/1   Error              0                  14m
-velero                   pihole-default-kopia-maintain-job-1788835896306-gfrfr             0/1   Error              0                  9m1s
-velero                   pihole-default-kopia-maintain-job-1788836192279-nbsfz             0/1   Error              0                  4m5s
+awx                      awx-operator-controller-manager-6ffdf98f6-m9gvc                   2/2   Terminating        2 (14d ago)        15d
+cnpg-system              cnpg-cloudnative-pg-6d8bdc546d-xtt94                              1/1   Terminating        1 (14d ago)        15d
+kube-system              kube-proxy-qn8md                                                  0/1   CrashLoopBackOff   4381 (2m39s ago)   23d
+nfs-provisioner          nfs-provisioner-nfs-subdir-external-provisioner-75b84759cfskglb   1/1   Terminating        2 (14d ago)        15d
+velero                   awx-default-kopia-maintain-job-1788921992491-vrtjq                0/1   Error              0                  14m
+velero                   awx-default-kopia-maintain-job-1788922292491-h2lnh                0/1   Error              0                  9m5s
+velero                   awx-default-kopia-maintain-job-1788922596542-zzvmr                0/1   Error              0                  4m1s
+velero                   monitoring-default-kopia-maintain-job-1788921997523-72lnc         0/1   Error              0                  14m
+velero                   monitoring-default-kopia-maintain-job-1788922296538-7pnx6         0/1   Error              0                  9m1s
+velero                   monitoring-default-kopia-maintain-job-1788922600586-d8fhb         0/1   Error              0                  3m57s
+velero                   node-agent-55hgg                                                  1/1   Terminating        1 (15d ago)        15d
+velero                   pihole-default-kopia-maintain-job-1788922001547-zv8hd             0/1   Error              0                  13m
+velero                   pihole-default-kopia-maintain-job-1788922300567-4wzdr             0/1   Error              0                  8m57s
+velero                   pihole-default-kopia-maintain-job-1788922592492-j6gnh             0/1   Error              0                  4m5s
 ```
 
 ## Deployments
 ```
 NAMESPACE                NAME                                              READY   UP-TO-DATE   AVAILABLE   AGE
-argocd                   argocd-applicationset-controller                  1/1     1            1           286d
-argocd                   argocd-notifications-controller                   1/1     1            1           177d
-argocd                   argocd-redis                                      1/1     1            1           286d
-argocd                   argocd-repo-server                                2/2     2            2           286d
-argocd                   argocd-server                                     2/2     2            2           286d
-awx                      awx-operator-controller-manager                   1/1     1            1           307d
-awx                      my-awx-task                                       1/1     1            1           307d
-awx                      my-awx-web                                        1/1     1            1           307d
-bentopdf                 bentopdf                                          1/1     1            1           282d
-cert-manager             cert-manager                                      1/1     1            1           281d
-cert-manager             cert-manager-cainjector                           1/1     1            1           281d
-cert-manager             cert-manager-webhook                              1/1     1            1           281d
-cnpg-system              cnpg-cloudnative-pg                               2/2     2            2           15d
-echo-server              echo-server                                       1/1     1            1           176d
-external-secrets         external-secrets                                  1/1     1            1           282d
-external-secrets         external-secrets-cert-controller                  1/1     1            1           282d
-external-secrets         external-secrets-webhook                          1/1     1            1           282d
-gatus                    gatus                                             1/1     1            1           265d
-gitlab-agent-k8s-agent   k8s-agent-gitlab-agent-v2                         2/2     2            2           287d
-ingress-nginx            ingress-nginx-controller                          2/2     2            2           306d
-kube-system              cilium-operator                                   1/1     1            1           283d
-kube-system              clustermesh-apiserver                             1/1     1            1           275d
-kube-system              coredns                                           2/2     2            2           308d
-kube-system              hubble-relay                                      1/1     1            1           283d
-kube-system              hubble-ui                                         1/1     1            1           283d
-kube-system              metrics-server                                    1/1     1            1           307d
-kube-system              tetragon-operator                                 1/1     1            1           262d
-kubernetes-dashboard     kubernetes-dashboard-api                          1/1     1            1           269d
-kubernetes-dashboard     kubernetes-dashboard-auth                         1/1     1            1           269d
-kubernetes-dashboard     kubernetes-dashboard-kong                         1/1     1            1           269d
-kubernetes-dashboard     kubernetes-dashboard-metrics-scraper              1/1     1            1           269d
-kubernetes-dashboard     kubernetes-dashboard-web                          1/1     1            1           269d
-monitoring               bgpalerter                                        1/1     1            1           267d
-monitoring               monitoring-grafana                                2/2     2            2           149d
-monitoring               monitoring-kube-prometheus-operator               1/1     1            1           149d
-monitoring               monitoring-kube-state-metrics                     1/1     1            1           149d
-monitoring               snmp-exporter                                     1/1     1            1           269d
-monitoring               thanos-query                                      2/2     2            2           270d
-nfs-provisioner          nfs-provisioner-nfs-subdir-external-provisioner   1/1     1            1           306d
-pihole                   pihole                                            1/1     1            1           282d
-seaweedfs                seaweedfs-filer-sync                              1/1     1            1           270d
-velero                   velero                                            1/1     1            1           286d
-velero                   velero-ui                                         1/1     1            1           286d
-well-known               well-known                                        1/1     1            1           264d
+argocd                   argocd-applicationset-controller                  1/1     1            1           287d
+argocd                   argocd-notifications-controller                   1/1     1            1           178d
+argocd                   argocd-redis                                      1/1     1            1           287d
+argocd                   argocd-repo-server                                2/2     2            2           287d
+argocd                   argocd-server                                     2/2     2            2           287d
+awx                      awx-operator-controller-manager                   1/1     1            1           308d
+awx                      my-awx-task                                       1/1     1            1           308d
+awx                      my-awx-web                                        1/1     1            1           308d
+bentopdf                 bentopdf                                          1/1     1            1           283d
+cert-manager             cert-manager                                      1/1     1            1           282d
+cert-manager             cert-manager-cainjector                           1/1     1            1           282d
+cert-manager             cert-manager-webhook                              1/1     1            1           282d
+cnpg-system              cnpg-cloudnative-pg                               2/2     2            2           16d
+echo-server              echo-server                                       1/1     1            1           177d
+external-secrets         external-secrets                                  1/1     1            1           283d
+external-secrets         external-secrets-cert-controller                  1/1     1            1           283d
+external-secrets         external-secrets-webhook                          1/1     1            1           283d
+gatus                    gatus                                             1/1     1            1           266d
+gitlab-agent-k8s-agent   k8s-agent-gitlab-agent-v2                         2/2     2            2           288d
+ingress-nginx            ingress-nginx-controller                          2/2     2            2           307d
+kube-system              cilium-operator                                   1/1     1            1           284d
+kube-system              clustermesh-apiserver                             1/1     1            1           276d
+kube-system              coredns                                           2/2     2            2           309d
+kube-system              hubble-relay                                      1/1     1            1           284d
+kube-system              hubble-ui                                         1/1     1            1           284d
+kube-system              metrics-server                                    1/1     1            1           308d
+kube-system              tetragon-operator                                 1/1     1            1           263d
+kubernetes-dashboard     kubernetes-dashboard-api                          1/1     1            1           270d
+kubernetes-dashboard     kubernetes-dashboard-auth                         1/1     1            1           270d
+kubernetes-dashboard     kubernetes-dashboard-kong                         1/1     1            1           270d
+kubernetes-dashboard     kubernetes-dashboard-metrics-scraper              1/1     1            1           270d
+kubernetes-dashboard     kubernetes-dashboard-web                          1/1     1            1           270d
+monitoring               bgpalerter                                        1/1     1            1           268d
+monitoring               monitoring-grafana                                2/2     2            2           150d
+monitoring               monitoring-kube-prometheus-operator               1/1     1            1           150d
+monitoring               monitoring-kube-state-metrics                     1/1     1            1           150d
+monitoring               snmp-exporter                                     1/1     1            1           270d
+monitoring               thanos-query                                      2/2     2            2           271d
+nfs-provisioner          nfs-provisioner-nfs-subdir-external-provisioner   1/1     1            1           307d
+pihole                   pihole                                            1/1     1            1           283d
+seaweedfs                seaweedfs-filer-sync                              1/1     1            1           271d
+velero                   velero                                            1/1     1            1           287d
+velero                   velero-ui                                         1/1     1            1           287d
+well-known               well-known                                        1/1     1            1           265d
 ```
 
 ## StatefulSets
 ```
 NAMESPACE      NAME                                                   READY   AGE
-argocd         argocd-application-controller                          1/1     286d
-awx            my-awx-postgres-15                                     1/1     307d
-cilium-spire   spire-server                                           1/1     283d
-logging        loki                                                   1/1     262d
-monitoring     alertmanager-monitoring-kube-prometheus-alertmanager   2/2     149d
-monitoring     prometheus-monitoring-kube-prometheus-prometheus       2/2     149d
-monitoring     thanos-compactor                                       1/1     270d
-monitoring     thanos-store                                           2/2     270d
-seaweedfs      seaweedfs-filer                                        2/2     271d
-seaweedfs      seaweedfs-master                                       3/3     271d
-seaweedfs      seaweedfs-volume                                       2/2     39d
-synology-csi   synology-csi-controller                                1/1     284d
+argocd         argocd-application-controller                          1/1     287d
+awx            my-awx-postgres-15                                     1/1     308d
+cilium-spire   spire-server                                           1/1     284d
+logging        loki                                                   1/1     263d
+monitoring     alertmanager-monitoring-kube-prometheus-alertmanager   2/2     150d
+monitoring     prometheus-monitoring-kube-prometheus-prometheus       2/2     150d
+monitoring     thanos-compactor                                       1/1     271d
+monitoring     thanos-store                                           2/2     271d
+seaweedfs      seaweedfs-filer                                        2/2     272d
+seaweedfs      seaweedfs-master                                       3/3     272d
+seaweedfs      seaweedfs-volume                                       2/2     40d
+synology-csi   synology-csi-controller                                1/1     285d
 ```
 
 ## Services (LoadBalancer)
 ```
 NAMESPACE       NAME                       TYPE           CLUSTER-IP       EXTERNAL-IP     PORT(S)                      AGE
-ingress-nginx   ingress-nginx-controller   LoadBalancer   10.103.32.106    10.0.X.X   80:31689/TCP,443:30327/TCP   306d
-kube-system     clustermesh-apiserver      LoadBalancer   10.102.123.248   10.0.X.X   2379:30462/TCP               275d
-kube-system     hubble-relay-lb            LoadBalancer   10.110.32.130    10.0.X.X   80:30629/TCP                 283d
-logging         promtail-syslog            LoadBalancer   10.105.64.19     10.0.X.X   514:30623/TCP                281d
-pihole          pihole-dns-lb              LoadBalancer   10.99.196.72     10.0.X.X   53:31803/UDP                 283d
-pihole          pihole-dns-tcp-lb          LoadBalancer   10.106.199.199   10.0.X.X   53:30438/TCP                 283d
+ingress-nginx   ingress-nginx-controller   LoadBalancer   10.103.32.106    10.0.X.X   80:31689/TCP,443:30327/TCP   307d
+kube-system     clustermesh-apiserver      LoadBalancer   10.102.123.248   10.0.X.X   2379:30462/TCP               276d
+kube-system     hubble-relay-lb            LoadBalancer   10.110.32.130    10.0.X.X   80:30629/TCP                 284d
+logging         promtail-syslog            LoadBalancer   10.105.64.19     10.0.X.X   514:30623/TCP                282d
+pihole          pihole-dns-lb              LoadBalancer   10.99.196.72     10.0.X.X   53:31803/UDP                 284d
+pihole          pihole-dns-tcp-lb          LoadBalancer   10.106.199.199   10.0.X.X   53:30438/TCP                 284d
 ```
 
 ## Ingresses
 ```
 NAMESPACE              NAME                   CLASS    HOSTS                                                   ADDRESS         PORTS     AGE
-argocd                 argocd-server          nginx    argocd.example.net                              10.0.X.X   80, 443   286d
-awx                    awx                    nginx    awx.example.net                                 10.0.X.X   80        285d
-bentopdf               bentopdf               nginx    bentopdf.example.net                            10.0.X.X   80        282d
-echo-server            echo-server            nginx    echo.example.net                                10.0.X.X   80        176d
-gatus                  gatus                  nginx    nl-gatus.example.net                            10.0.X.X   80, 443   265d
-kube-system            hubble-ui              nginx    nl-hubble.example.net                           10.0.X.X   80        270d
-kubernetes-dashboard   kubernetes-dashboard   nginx    nl-k8s.example.net                              10.0.X.X   80        269d
-monitoring             goldpinger             nginx    goldpinger.example.net                          10.0.X.X   80        274d
-monitoring             grafana                nginx    grafana.example.net                             10.0.X.X   80        285d
-monitoring             prometheus             nginx    nl-prometheus.example.net                       10.0.X.X   80        269d
-monitoring             thanos-query           nginx    nl-thanos.example.net                           10.0.X.X   80        270d
-pihole                 pihole-ingress         nginx    pihole.example.net                              10.0.X.X   80        287d
-seaweedfs              seaweedfs-master       <none>   nl-seaweedfs.example.net                        10.0.X.X   80        271d
-seaweedfs              seaweedfs-s3           <none>   nl-s3.example.net                               10.0.X.X   80        271d
-velero                 velero-ui              nginx    velero.example.net                              10.0.X.X   80        286d
-well-known             well-known             nginx    status.example.net,kyriakos.papadopoulos.tech   10.0.X.X   80, 443   264d
+argocd                 argocd-server          nginx    argocd.example.net                              10.0.X.X   80, 443   287d
+awx                    awx                    nginx    awx.example.net                                 10.0.X.X   80        286d
+bentopdf               bentopdf               nginx    bentopdf.example.net                            10.0.X.X   80        283d
+echo-server            echo-server            nginx    echo.example.net                                10.0.X.X   80        177d
+gatus                  gatus                  nginx    nl-gatus.example.net                            10.0.X.X   80, 443   266d
+kube-system            hubble-ui              nginx    nl-hubble.example.net                           10.0.X.X   80        271d
+kubernetes-dashboard   kubernetes-dashboard   nginx    nl-k8s.example.net                              10.0.X.X   80        270d
+monitoring             goldpinger             nginx    goldpinger.example.net                          10.0.X.X   80        275d
+monitoring             grafana                nginx    grafana.example.net                             10.0.X.X   80        286d
+monitoring             prometheus             nginx    nl-prometheus.example.net                       10.0.X.X   80        270d
+monitoring             thanos-query           nginx    nl-thanos.example.net                           10.0.X.X   80        271d
+pihole                 pihole-ingress         nginx    pihole.example.net                              10.0.X.X   80        288d
+seaweedfs              seaweedfs-master       <none>   nl-seaweedfs.example.net                        10.0.X.X   80        272d
+seaweedfs              seaweedfs-s3           <none>   nl-s3.example.net                               10.0.X.X   80        272d
+velero                 velero-ui              nginx    velero.example.net                              10.0.X.X   80        287d
+well-known             well-known             nginx    status.example.net,kyriakos.papadopoulos.tech   10.0.X.X   80, 443   265d
 ```
 
 ## PVCs
 ```
 NAMESPACE      NAME                                                                                                             STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS                              VOLUMEATTRIBUTESCLASS   AGE
-awx            my-awx-projects                                                                                                  Bound    awx-projects-pv                            50Gi       RWX            nfs-sc                                    <unset>                 307d
-awx            postgres-15-my-awx-postgres-15-0                                                                                 Bound    pvc-096c2a77-83f8-4472-9c6a-d05354db188b   50Gi       RWO            synology-csi-nl-nas01-iscsi-retain   <unset>                 284d
-cilium-spire   spire-data-spire-server-0                                                                                        Bound    pvc-6f3da11a-d6a0-4cd0-8f14-d35dfd334075   1Gi        RWO            nfs-client                                <unset>                 283d
-gatus          gatus-data                                                                                                       Bound    pvc-27e7fb57-1824-4691-8bdf-d6fe8cf4308e   1Gi        RWO            synology-csi-nl-nas01-iscsi-delete   <unset>                 265d
-logging        storage-loki-0                                                                                                   Bound    pvc-6ed8d5cf-de3a-4647-b708-4d1c536b65a3   100Gi      RWO            synology-csi-nl-nas01-iscsi-delete   <unset>                 262d
-monitoring     alertmanager-monitoring-kube-prometheus-alertmanager-db-alertmanager-monitoring-kube-prometheus-alertmanager-0   Bound    pvc-3b708d56-3b79-49ea-a25e-826f93a27762   10Gi       RWO            synology-csi-nl-nas01-iscsi-delete   <unset>                 284d
-monitoring     alertmanager-monitoring-kube-prometheus-alertmanager-db-alertmanager-monitoring-kube-prometheus-alertmanager-1   Bound    pvc-43ae5296-9b04-4c14-9289-732302125f42   10Gi       RWO            synology-csi-nl-nas01-iscsi-delete   <unset>                 284d
-monitoring     data-thanos-compactor-0                                                                                          Bound    pvc-084b276c-cd96-418b-b812-8ab544f266e0   50Gi       RWO            synology-csi-nl-nas01-iscsi-delete   <unset>                 270d
-monitoring     data-thanos-store-0                                                                                              Bound    pvc-4626b504-0d0e-400f-bcad-11bac07a620e   20Gi       RWO            synology-csi-nl-nas01-iscsi-delete   <unset>                 270d
-monitoring     data-thanos-store-1                                                                                              Bound    pvc-8131f71b-9d24-4dff-9921-a7c29f7e685f   20Gi       RWO            synology-csi-nl-nas01-iscsi-delete   <unset>                 270d
-monitoring     monitoring-grafana                                                                                               Bound    pvc-26b180d1-3238-4a65-8fda-46fdf173d4ee   20Gi       RWO            nfs-client                                <unset>                 149d
-monitoring     prometheus-monitoring-kube-prometheus-prometheus-db-prometheus-monitoring-kube-prometheus-prometheus-0           Bound    pvc-30059af5-533d-4b55-ad69-9484a5b33146   200Gi      RWO            synology-csi-nl-nas01-iscsi-delete   <unset>                 284d
-monitoring     prometheus-monitoring-kube-prometheus-prometheus-db-prometheus-monitoring-kube-prometheus-prometheus-1           Bound    pvc-29a9cde0-87a3-44c2-a736-847004b99a2e   200Gi      RWO            synology-csi-nl-nas01-iscsi-delete   <unset>                 284d
-pihole         pihole-data                                                                                                      Bound    pvc-b45463d9-aa5b-483e-92b8-54fee6635219   1Gi        RWO            nfs-client                                <unset>                 287d
-seaweedfs      data-filer-seaweedfs-filer-0                                                                                     Bound    pvc-e574729a-4132-468f-b4af-d88ce08468f0   20Gi       RWO            synology-csi-nl-nas01-iscsi-retain   <unset>                 271d
-seaweedfs      data-filer-seaweedfs-filer-1                                                                                     Bound    pvc-42bee4bd-ab46-42be-8ccd-642ec74221ee   20Gi       RWO            synology-csi-nl-nas01-iscsi-retain   <unset>                 271d
-seaweedfs      data-seaweedfs-seaweedfs-master-0                                                                                Bound    pvc-39f3167b-3e0e-42e3-a75d-72873e0a7bfd   10Gi       RWO            synology-csi-nl-nas01-iscsi-retain   <unset>                 271d
-seaweedfs      data-seaweedfs-seaweedfs-master-1                                                                                Bound    pvc-4a8dfc7c-b16a-44b5-9cc4-333d0a1701a4   10Gi       RWO            synology-csi-nl-nas01-iscsi-retain   <unset>                 271d
-seaweedfs      data-seaweedfs-seaweedfs-master-2                                                                                Bound    pvc-f0189cfc-c9df-4767-b6e5-8aa6b18c86e2   10Gi       RWO            synology-csi-nl-nas01-iscsi-retain   <unset>                 271d
-seaweedfs      data-seaweedfs-volume-0                                                                                          Bound    pvc-07566600-8138-491c-81cc-91980c3e6439   1000Gi     RWO            synology-csi-nl-nas01-iscsi-retain   <unset>                 271d
-seaweedfs      data-seaweedfs-volume-1                                                                                          Bound    pvc-0aae4175-8eae-4b7b-bede-f4567046720c   1000Gi     RWO            synology-csi-nl-nas01-iscsi-retain   <unset>                 271d
-seaweedfs      seaweedfs-filer-meta-1                                                                                           Bound    pvc-b3e80722-e28b-4906-a645-171727590129   10Gi       RWO            synology-csi-nl-nas01-iscsi-retain   <unset>                 14d
-seaweedfs      seaweedfs-filer-meta-2                                                                                           Bound    pvc-2b2bd706-89a6-4a50-a197-29c1f5f8c22d   10Gi       RWO            synology-csi-nl-nas01-iscsi-retain   <unset>                 15d
+awx            my-awx-projects                                                                                                  Bound    awx-projects-pv                            50Gi       RWX            nfs-sc                                    <unset>                 308d
+awx            postgres-15-my-awx-postgres-15-0                                                                                 Bound    pvc-096c2a77-83f8-4472-9c6a-d05354db188b   50Gi       RWO            synology-csi-nl-nas01-iscsi-retain   <unset>                 285d
+cilium-spire   spire-data-spire-server-0                                                                                        Bound    pvc-6f3da11a-d6a0-4cd0-8f14-d35dfd334075   1Gi        RWO            nfs-client                                <unset>                 284d
+gatus          gatus-data                                                                                                       Bound    pvc-27e7fb57-1824-4691-8bdf-d6fe8cf4308e   1Gi        RWO            synology-csi-nl-nas01-iscsi-delete   <unset>                 266d
+logging        storage-loki-0                                                                                                   Bound    pvc-6ed8d5cf-de3a-4647-b708-4d1c536b65a3   100Gi      RWO            synology-csi-nl-nas01-iscsi-delete   <unset>                 263d
+monitoring     alertmanager-monitoring-kube-prometheus-alertmanager-db-alertmanager-monitoring-kube-prometheus-alertmanager-0   Bound    pvc-3b708d56-3b79-49ea-a25e-826f93a27762   10Gi       RWO            synology-csi-nl-nas01-iscsi-delete   <unset>                 285d
+monitoring     alertmanager-monitoring-kube-prometheus-alertmanager-db-alertmanager-monitoring-kube-prometheus-alertmanager-1   Bound    pvc-43ae5296-9b04-4c14-9289-732302125f42   10Gi       RWO            synology-csi-nl-nas01-iscsi-delete   <unset>                 285d
+monitoring     data-thanos-compactor-0                                                                                          Bound    pvc-084b276c-cd96-418b-b812-8ab544f266e0   50Gi       RWO            synology-csi-nl-nas01-iscsi-delete   <unset>                 271d
+monitoring     data-thanos-store-0                                                                                              Bound    pvc-4626b504-0d0e-400f-bcad-11bac07a620e   20Gi       RWO            synology-csi-nl-nas01-iscsi-delete   <unset>                 271d
+monitoring     data-thanos-store-1                                                                                              Bound    pvc-8131f71b-9d24-4dff-9921-a7c29f7e685f   20Gi       RWO            synology-csi-nl-nas01-iscsi-delete   <unset>                 271d
+monitoring     monitoring-grafana                                                                                               Bound    pvc-26b180d1-3238-4a65-8fda-46fdf173d4ee   20Gi       RWO            nfs-client                                <unset>                 150d
+monitoring     prometheus-monitoring-kube-prometheus-prometheus-db-prometheus-monitoring-kube-prometheus-prometheus-0           Bound    pvc-30059af5-533d-4b55-ad69-9484a5b33146   200Gi      RWO            synology-csi-nl-nas01-iscsi-delete   <unset>                 285d
+monitoring     prometheus-monitoring-kube-prometheus-prometheus-db-prometheus-monitoring-kube-prometheus-prometheus-1           Bound    pvc-29a9cde0-87a3-44c2-a736-847004b99a2e   200Gi      RWO            synology-csi-nl-nas01-iscsi-delete   <unset>                 285d
+pihole         pihole-data                                                                                                      Bound    pvc-b45463d9-aa5b-483e-92b8-54fee6635219   1Gi        RWO            nfs-client                                <unset>                 288d
+seaweedfs      data-filer-seaweedfs-filer-0                                                                                     Bound    pvc-e574729a-4132-468f-b4af-d88ce08468f0   20Gi       RWO            synology-csi-nl-nas01-iscsi-retain   <unset>                 272d
+seaweedfs      data-filer-seaweedfs-filer-1                                                                                     Bound    pvc-42bee4bd-ab46-42be-8ccd-642ec74221ee   20Gi       RWO            synology-csi-nl-nas01-iscsi-retain   <unset>                 272d
+seaweedfs      data-seaweedfs-seaweedfs-master-0                                                                                Bound    pvc-39f3167b-3e0e-42e3-a75d-72873e0a7bfd   10Gi       RWO            synology-csi-nl-nas01-iscsi-retain   <unset>                 272d
+seaweedfs      data-seaweedfs-seaweedfs-master-1                                                                                Bound    pvc-4a8dfc7c-b16a-44b5-9cc4-333d0a1701a4   10Gi       RWO            synology-csi-nl-nas01-iscsi-retain   <unset>                 272d
+seaweedfs      data-seaweedfs-seaweedfs-master-2                                                                                Bound    pvc-f0189cfc-c9df-4767-b6e5-8aa6b18c86e2   10Gi       RWO            synology-csi-nl-nas01-iscsi-retain   <unset>                 272d
+seaweedfs      data-seaweedfs-volume-0                                                                                          Bound    pvc-07566600-8138-491c-81cc-91980c3e6439   1000Gi     RWO            synology-csi-nl-nas01-iscsi-retain   <unset>                 272d
+seaweedfs      data-seaweedfs-volume-1                                                                                          Bound    pvc-0aae4175-8eae-4b7b-bede-f4567046720c   1000Gi     RWO            synology-csi-nl-nas01-iscsi-retain   <unset>                 272d
+seaweedfs      seaweedfs-filer-meta-1                                                                                           Bound    pvc-b3e80722-e28b-4906-a645-171727590129   10Gi       RWO            synology-csi-nl-nas01-iscsi-retain   <unset>                 15d
+seaweedfs      seaweedfs-filer-meta-2                                                                                           Bound    pvc-2b2bd706-89a6-4a50-a197-29c1f5f8c22d   10Gi       RWO            synology-csi-nl-nas01-iscsi-retain   <unset>                 16d
 ```
 
 ## Helm Releases
@@ -219,27 +219,27 @@ argocd      velero        Synced        Progressing
 ## Velero Schedules
 ```
 NAME            STATUS    SCHEDULE    LASTBACKUP   AGE    PAUSED
-daily-backup    Enabled   0 2 * * *   59m          286d   false
-weekly-backup   Enabled   0 3 * * 0   47h          286d   false
+daily-backup    Enabled   0 2 * * *   59m          287d   false
+weekly-backup   Enabled   0 3 * * 0   3d           287d   false
 ```
 
 ## Warning Events (Recent)
 ```
 NAMESPACE     LAST SEEN   TYPE      REASON                 OBJECT                                                    MESSAGE
-velero        94m         Warning   BackoffLimitExceeded   job/pihole-default-kopia-maintain-job-1788830792266       Job has reached the specified backoff limit
-velero        94m         Warning   BackoffLimitExceeded   job/awx-default-kopia-maintain-job-1788830796285          Job has reached the specified backoff limit
-velero        93m         Warning   BackoffLimitExceeded   job/monitoring-default-kopia-maintain-job-1788830801310   Job has reached the specified backoff limit
-velero        89m         Warning   BackoffLimitExceeded   job/pihole-default-kopia-maintain-job-1788831092267       Job has reached the specified backoff limit
-velero        89m         Warning   BackoffLimitExceeded   job/awx-default-kopia-maintain-job-1788831096291          Job has reached the specified backoff limit
-velero        88m         Warning   BackoffLimitExceeded   job/monitoring-default-kopia-maintain-job-1788831100313   Job has reached the specified backoff limit
-velero        84m         Warning   BackoffLimitExceeded   job/monitoring-default-kopia-maintain-job-1788831392268   Job has reached the specified backoff limit
-velero        84m         Warning   BackoffLimitExceeded   job/pihole-default-kopia-maintain-job-1788831397440       Job has reached the specified backoff limit
-velero        83m         Warning   BackoffLimitExceeded   job/awx-default-kopia-maintain-job-1788831401472          Job has reached the specified backoff limit
-velero        79m         Warning   BackoffLimitExceeded   job/pihole-default-kopia-maintain-job-1788831692268       Job has reached the specified backoff limit
-velero        79m         Warning   BackoffLimitExceeded   job/awx-default-kopia-maintain-job-1788831696289          Job has reached the specified backoff limit
-velero        78m         Warning   BackoffLimitExceeded   job/monitoring-default-kopia-maintain-job-1788831700312   Job has reached the specified backoff limit
-velero        74m         Warning   BackoffLimitExceeded   job/pihole-default-kopia-maintain-job-1788831992269       Job has reached the specified backoff limit
-velero        74m         Warning   BackoffLimitExceeded   job/awx-default-kopia-maintain-job-1788831996289          Job has reached the specified backoff limit
+velero        59m         Warning   BackoffLimitExceeded   job/pihole-default-kopia-maintain-job-1788919292484       Job has reached the specified backoff limit
+velero        59m         Warning   BackoffLimitExceeded   job/awx-default-kopia-maintain-job-1788919296513          Job has reached the specified backoff limit
+velero        58m         Warning   BackoffLimitExceeded   job/monitoring-default-kopia-maintain-job-1788919301552   Job has reached the specified backoff limit
+velero        54m         Warning   BackoffLimitExceeded   job/awx-default-kopia-maintain-job-1788919592485          Job has reached the specified backoff limit
+velero        54m         Warning   BackoffLimitExceeded   job/monitoring-default-kopia-maintain-job-1788919596525   Job has reached the specified backoff limit
+velero        53m         Warning   BackoffLimitExceeded   job/pihole-default-kopia-maintain-job-1788919600560       Job has reached the specified backoff limit
+velero        49m         Warning   BackoffLimitExceeded   job/pihole-default-kopia-maintain-job-1788919892485       Job has reached the specified backoff limit
+velero        49m         Warning   BackoffLimitExceeded   job/awx-default-kopia-maintain-job-1788919896515          Job has reached the specified backoff limit
+velero        48m         Warning   BackoffLimitExceeded   job/monitoring-default-kopia-maintain-job-1788919900543   Job has reached the specified backoff limit
+velero        44m         Warning   BackoffLimitExceeded   job/pihole-default-kopia-maintain-job-1788920192486       Job has reached the specified backoff limit
+velero        44m         Warning   BackoffLimitExceeded   job/awx-default-kopia-maintain-job-1788920196746          Job has reached the specified backoff limit
+velero        43m         Warning   BackoffLimitExceeded   job/monitoring-default-kopia-maintain-job-1788920201774   Job has reached the specified backoff limit
+velero        39m         Warning   BackoffLimitExceeded   job/monitoring-default-kopia-maintain-job-1788920492487   Job has reached the specified backoff limit
+velero        39m         Warning   BackoffLimitExceeded   job/pihole-default-kopia-maintain-job-1788920497604       Job has reached the specified backoff limit
 ```
 
 ---
