@@ -139,7 +139,7 @@ seaweedfs_volume_max_volumes  = 1400 # auto (-max 0) froze at 1028 slots (comput
 # RAISE BACK to 5 (then 7, variables.tf:47) once kubelet_volume_stats_available_bytes on both
 # data-seaweedfs-volume-* PVs is comfortably above 10 % (~110 GB) — SeaweedFSFreeSpaceForecast
 # and the weekly seaweedfs-vacuum CronJob are the guards in the meantime.
-seaweedfs_volume_min_free_space_percent = 3
+seaweedfs_volume_min_free_space_percent = 2 # 3 -> 2 at 21:35 UTC same day: volume-0 re-locked at exactly the 3% line while vacuum reclaimed 298 GB of garbage; 2% = 21 GB still leaves ~20x the 1 GB a single-volume compaction needs
 # Staged 4.44 rollout (IFRNLLEI01PRD-2605): NO first, then NL, then GR.
 seaweedfs_chart_version = "4.44.0"
 seaweedfs_image_version = "4.44"
