@@ -691,6 +691,12 @@ variable "seaweedfs_volume_size_limit_mb" {
   default     = 1000
 }
 
+variable "seaweedfs_volume_compaction_mbps" {
+  description = "SeaweedFS volume server -compactionMBps (vacuum throttle; default 50, NL 200, IFRNLLEI01PRD-2850)"
+  type        = number
+  default     = 50
+}
+
 variable "seaweedfs_volume_max_volumes" {
   description = "SeaweedFS volume server -max volume slots per dataDir (0 = auto from disk space; NL pins 1400 - auto froze at 1028 while the disk had 441G free, IFRNLLEI01PRD-2605)"
   type        = number
