@@ -685,6 +685,12 @@ variable "seaweedfs_volume_min_free_space_percent" {
   default     = 5
 }
 
+variable "seaweedfs_volume_size_limit_mb" {
+  description = "SeaweedFS master -volumeSizeLimitMB (chart default 1000; NL 8000 so slots stop being the ceiling, IFRNLLEI01PRD-2850)"
+  type        = number
+  default     = 1000
+}
+
 variable "seaweedfs_volume_max_volumes" {
   description = "SeaweedFS volume server -max volume slots per dataDir (0 = auto from disk space; NL pins 1400 - auto froze at 1028 while the disk had 441G free, IFRNLLEI01PRD-2605)"
   type        = number
