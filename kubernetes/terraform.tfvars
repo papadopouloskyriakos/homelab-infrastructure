@@ -256,3 +256,8 @@ pve_hosts = [
   { instance = "nl-pve03", ip = "10.0.X.X" },
   { instance = "nlpve04", ip = "10.0.X.X" },
 ]
+
+# --- seaweedfs reclaim + storage-pinning (site values, 2026-09-20) ---
+seaweedfs_vacuum_garbage_threshold = "0.10" # measured: 142/1558 volumes already clear it
+seaweedfs_vacuum_schedule          = "10 4 * * 0"
+seaweedfs_tolerate_disk_pressure   = false # network-attached iSCSI: pods reschedule
