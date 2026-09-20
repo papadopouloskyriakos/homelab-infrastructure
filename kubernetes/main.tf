@@ -130,6 +130,8 @@ module "ingress_nginx" {
 
   default_ssl_certificate = var.ingress_default_ssl_certificate
   csp_header              = var.ingress_csp_header
+  modsecurity_rule_engine = var.modsecurity_rule_engine
+  modsecurity_extra_rules = var.modsecurity_extra_rules
 
   depends_on = [module.cilium_bgp]
 }
@@ -160,6 +162,7 @@ module "cert_manager" {
 
   acme_issuer_enabled = var.acme_issuer_enabled
   install_crds        = var.install_crds
+  internal_ca_enabled = var.internal_ca_enabled
 
   depends_on = [module.external_secrets]
 }

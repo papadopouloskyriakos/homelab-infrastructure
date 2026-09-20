@@ -266,3 +266,8 @@ seaweedfs_tolerate_disk_pressure   = false # network-attached iSCSI: pods resche
 loki_ruler_enabled            = true  # NL is the estate alerting hub; had none before
 node_root_floor_alert_enabled = false # gpu01 already at 19.8% free: 0.22 would fire at birth
 node_root_floor_threshold     = "0.22"
+
+# --- ingress WAF + internal CA (site values, 2026-09-20) ---
+modsecurity_rule_engine = "DetectionOnly" # backend-only ingress; ModSecurity already truncated a 2 GB restore here
+modsecurity_extra_rules = ""
+internal_ca_enabled     = false # no meshsat-hub NATS consumer
