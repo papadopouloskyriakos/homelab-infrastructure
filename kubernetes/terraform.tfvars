@@ -261,3 +261,8 @@ pve_hosts = [
 seaweedfs_vacuum_garbage_threshold = "0.10" # measured: 142/1558 volumes already clear it
 seaweedfs_vacuum_schedule          = "10 4 * * 0"
 seaweedfs_tolerate_disk_pressure   = false # network-attached iSCSI: pods reschedule
+
+# --- log-based alerting + node floor (site values, 2026-09-20) ---
+loki_ruler_enabled            = true  # NL is the estate alerting hub; had none before
+node_root_floor_alert_enabled = false # gpu01 already at 19.8% free: 0.22 would fire at birth
+node_root_floor_threshold     = "0.22"
