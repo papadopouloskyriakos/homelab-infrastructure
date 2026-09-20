@@ -363,6 +363,9 @@ module "seaweedfs" {
   volume_max_volumes            = var.seaweedfs_volume_max_volumes
   volume_size_limit_mb          = var.seaweedfs_volume_size_limit_mb
   volume_compaction_mbps        = var.seaweedfs_volume_compaction_mbps
+  vacuum_garbage_threshold      = var.seaweedfs_vacuum_garbage_threshold
+  vacuum_schedule               = var.seaweedfs_vacuum_schedule
+  tolerate_disk_pressure        = var.seaweedfs_tolerate_disk_pressure
   master_storage_size           = var.seaweedfs_master_storage_size
   filer_storage_size            = var.seaweedfs_filer_storage_size
   node_region                   = var.node_region
