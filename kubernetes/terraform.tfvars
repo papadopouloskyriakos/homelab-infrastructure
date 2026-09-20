@@ -271,3 +271,7 @@ node_root_floor_threshold     = "0.22"
 modsecurity_rule_engine = "DetectionOnly" # backend-only ingress; ModSecurity already truncated a 2 GB restore here
 modsecurity_extra_rules = ""
 internal_ca_enabled     = false # no meshsat-hub NATS consumer
+
+# --- kyverno admission policy (site values, 2026-09-20) ---
+kyverno_enabled               = true  # AUDIT-ONLY here
+kyverno_verify_images_enabled = false # cosign policy is notrf01-only (Enforce)
