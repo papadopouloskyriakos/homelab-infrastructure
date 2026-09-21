@@ -206,6 +206,7 @@ module "monitoring" {
   thanos_compactor_storage_size = var.thanos_compactor_storage_size
   thanos_compactor_replicas     = var.thanos_compactor_replicas
   seaweedfs_floor_percent       = var.seaweedfs_volume_min_free_space_percent
+  temporary_overrides           = var.temporary_overrides
   thanos_retention_raw          = var.thanos_retention_raw
   thanos_retention_5m           = var.thanos_retention_5m
   thanos_retention_1h           = var.thanos_retention_1h
@@ -401,6 +402,8 @@ module "seaweedfs" {
   volume_compaction_mbps        = var.seaweedfs_volume_compaction_mbps
   vacuum_garbage_threshold      = var.seaweedfs_vacuum_garbage_threshold
   vacuum_schedule               = var.seaweedfs_vacuum_schedule
+  expected_compactor_replicas   = var.thanos_compactor_replicas
+  bucket_quotas_mb              = var.seaweedfs_bucket_quotas_mb
   tolerate_disk_pressure        = var.seaweedfs_tolerate_disk_pressure
   master_storage_size           = var.seaweedfs_master_storage_size
   filer_storage_size            = var.seaweedfs_filer_storage_size
