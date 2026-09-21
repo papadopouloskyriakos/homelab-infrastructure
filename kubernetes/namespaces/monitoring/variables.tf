@@ -310,6 +310,16 @@ variable "thanos_compactor_memory_limit" {
   default     = "2Gi"
 }
 
+variable "temporary_overrides" {
+  description = "Below-standard settings registered as temporary, {name = \"YYYY-MM-DD\"}; TemporaryOverrideExpired pages after the date (temporary-overrides-alerts.tf)."
+  type        = map(string)
+  default     = {}
+  validation {
+    condition     = alltrue([for d in values(var.temporary_overrides) : can(regex("^\\d{4}-\\d{2}-\\d{2}$", d))])
+    error_message = "temporary_overrides values must be YYYY-MM-DD dates."
+  }
+}
+
 variable "seaweedfs_floor_percent" {
   description = "The site's SeaweedFS volume -minFreeSpacePercent (root var seaweedfs_volume_min_free_space_percent). SeaweedFSWillFillSoon forecasts the time to THIS line, not to zero, because below it every volume goes read-only."
   type        = number
