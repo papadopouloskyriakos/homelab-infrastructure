@@ -147,7 +147,7 @@ resource "kubernetes_manifest" "reconciler_cronjob" {
                     { name = "GARBAGE_THRESHOLD", value = var.vacuum_garbage_threshold },
                     # one full volume of headroom on top of the volume being compacted
                     { name = "MARGIN_GIB", value = tostring(var.volume_size_limit_mb / 1024) },
-                    { name = "VACUUM_BUDGET_SECONDS", value = "2400" },
+                    { name = "VACUUM_BUDGET_SECONDS", value = "1800" }, # leaves the verify pass room inside activeDeadlineSeconds
                     { name = "EXPECTED_FLOOR", value = tostring(var.volume_min_free_space_percent) },
                     { name = "EXPECTED_COMPACTOR_REPLICAS", value = tostring(var.expected_compactor_replicas) },
                   ]
