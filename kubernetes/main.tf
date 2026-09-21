@@ -402,6 +402,7 @@ module "seaweedfs" {
   vacuum_garbage_threshold      = var.seaweedfs_vacuum_garbage_threshold
   vacuum_schedule               = var.seaweedfs_vacuum_schedule
   expected_compactor_replicas   = var.thanos_compactor_replicas
+  bucket_quotas_mb              = var.seaweedfs_bucket_quotas_mb
   tolerate_disk_pressure        = var.seaweedfs_tolerate_disk_pressure
   master_storage_size           = var.seaweedfs_master_storage_size
   filer_storage_size            = var.seaweedfs_filer_storage_size

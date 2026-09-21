@@ -152,6 +152,7 @@ resource "kubernetes_manifest" "reconciler_cronjob" {
                     { name = "VACUUM_BUDGET_SECONDS", value = "1800" }, # leaves the verify pass room inside activeDeadlineSeconds
                     { name = "EXPECTED_FLOOR", value = tostring(var.volume_min_free_space_percent) },
                     { name = "EXPECTED_COMPACTOR_REPLICAS", value = tostring(var.expected_compactor_replicas) },
+                    { name = "QUOTAS_MB", value = jsonencode(var.bucket_quotas_mb) },
                   ]
                   securityContext = {
                     allowPrivilegeEscalation = false
