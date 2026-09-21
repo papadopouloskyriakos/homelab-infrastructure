@@ -256,9 +256,9 @@ pve_hosts = [
 ]
 
 # --- seaweedfs reclaim + storage-pinning (site values, 2026-09-20) ---
-seaweedfs_vacuum_garbage_threshold = "0.10" # measured: 142/1558 volumes already clear it
-seaweedfs_vacuum_schedule          = "10 4 * * 0"
-seaweedfs_tolerate_disk_pressure   = false # network-attached iSCSI: pods reschedule
+seaweedfs_vacuum_garbage_threshold = "0.10"       # measured: 142/1558 volumes already clear it
+seaweedfs_vacuum_schedule          = "17 * * * *" # hourly seaweedfs-reconciler (IFRNLLEI01PRD-2850)
+seaweedfs_tolerate_disk_pressure   = false        # network-attached iSCSI: pods reschedule
 
 # --- log-based alerting + node floor (site values, 2026-09-20) ---
 loki_ruler_enabled            = true  # NL is the estate alerting hub; had none before
