@@ -205,6 +205,7 @@ module "monitoring" {
   thanos_store_storage_size     = var.thanos_store_storage_size
   thanos_compactor_storage_size = var.thanos_compactor_storage_size
   thanos_compactor_replicas     = var.thanos_compactor_replicas
+  seaweedfs_floor_percent       = var.seaweedfs_volume_min_free_space_percent
   thanos_retention_raw          = var.thanos_retention_raw
   thanos_retention_5m           = var.thanos_retention_5m
   thanos_retention_1h           = var.thanos_retention_1h
