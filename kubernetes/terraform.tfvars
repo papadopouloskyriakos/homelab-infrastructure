@@ -282,3 +282,9 @@ internal_ca_enabled     = false # no meshsat-hub NATS consumer
 # --- kyverno admission policy (site values, 2026-09-20) ---
 kyverno_enabled               = true  # AUDIT-ONLY here
 kyverno_verify_images_enabled = false # cosign policy is notrf01-only (Enforce)
+
+# --- backup gateway: rclone crypt -> Hetzner Object Storage fsn1 (site values, 2026-09-23, IFRNLLEI01PRD-2850) ---
+backup_gateway_enabled            = true # NL hub: velero/thanos/loki/filer-meta consumers
+backup_gateway_replicas           = 2
+backup_gateway_allowed_namespaces = ["velero", "monitoring", "logging", "seaweedfs"]
+
