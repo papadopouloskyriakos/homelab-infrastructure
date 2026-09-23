@@ -158,7 +158,7 @@ seaweedfs_image_version = "4.44"
 # cluster is healthy. Barman goes CROSS-SITE (never into the S3 it serves).
 seaweedfs_filer_store                = "postgres2"
 seaweedfs_filer_meta_db_enabled      = true
-seaweedfs_filer_meta_backup_endpoint = "https://gr-s3.example.net"
+seaweedfs_filer_meta_backup_endpoint = "http://backup-gateway.backup-gateway.svc.cluster.local:8080" # crypt gateway -> Hetzner since 2026-09-23 (IFRNLLEI01PRD-2850); was the other site's SeaweedFS
 seaweedfs_filer_meta_backup_bucket   = "filer-meta-nl"
 seaweedfs_canary_s3_endpoint         = "https://nl-s3.example.net"
 enable_cross_site_replication        = true # NL runs the single bidirectional filer.sync
@@ -287,4 +287,14 @@ kyverno_verify_images_enabled = false # cosign policy is notrf01-only (Enforce)
 backup_gateway_enabled            = true # NL hub: velero/thanos/loki/filer-meta consumers
 backup_gateway_replicas           = 2
 backup_gateway_allowed_namespaces = ["velero", "monitoring", "logging", "seaweedfs"]
+
+# --- off-estate object storage cut-over (site values, 2026-09-23, IFRNLLEI01PRD-2850) ---
+thanos_s3_endpoint                 = "backup-gateway.backup-gateway.svc.cluster.local:8080" # was seaweedfs-s3:8333; history NOT copied (3-week hole already, dashboards only)
+thanos_s3_secret_path              = "k8s/backup-gateway/auth"
+loki_s3_endpoint                   = "backup-gateway.backup-gateway.svc.cluster.local:8080" # `s3` store = gateway from the cut-over day
+loki_s3_secret_path                = "k8s/backup-gateway/auth"
+loki_s3_secret_access_key_property = "access_key"
+loki_s3_secret_secret_key_property = "secret_key"
+loki_s3_legacy_endpoint            = "seaweedfs-s3.seaweedfs.svc.cluster.local:8333" # `legacy` store, read-only in practice; repoint at the gateway after retention + 1 d
+loki_s3_cutover_date               = "2026-09-24"
 
