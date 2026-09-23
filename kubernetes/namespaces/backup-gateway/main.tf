@@ -562,7 +562,7 @@ resource "kubernetes_manifest" "canary_cronjob" {
 # -----------------------------------------------------------------------------
 # The rule's enforcement: what does Hetzner actually hold? Runs in the only
 # namespace that may hold the Hetzner key. Fails on any bucket other than ours
-# or any object/directory name that is not crypt-shaped (unpadded base32).
+# or any object/directory name that is not crypt-shaped (unpadded base32hex, 0-9a-v).
 # -----------------------------------------------------------------------------
 resource "kubernetes_config_map_v1" "layout_assert_script" {
   metadata {
