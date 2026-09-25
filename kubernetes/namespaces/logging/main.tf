@@ -58,15 +58,15 @@ resource "kubernetes_manifest" "loki_s3_external_secret" {
         {
           secretKey = "LEGACY_ACCESS_KEY_ID"
           remoteRef = {
-            key      = "ci/loki"
-            property = "s3_access_key"
+            key      = var.s3_legacy_secret_path
+            property = var.s3_legacy_secret_access_key_property
           }
         },
         {
           secretKey = "LEGACY_SECRET_ACCESS_KEY"
           remoteRef = {
-            key      = "ci/loki"
-            property = "s3_secret_key"
+            key      = var.s3_legacy_secret_path
+            property = var.s3_legacy_secret_secret_key_property
           }
         }
       ]

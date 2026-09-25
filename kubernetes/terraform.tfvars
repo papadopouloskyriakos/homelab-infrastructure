@@ -290,12 +290,15 @@ backup_gateway_allowed_namespaces = ["velero", "monitoring", "logging", "seaweed
 backup_gateway_allow_host_ingress = false                                                   # no host-level consumer on NL
 
 # --- off-estate object storage cut-over (site values, 2026-09-23, IFRNLLEI01PRD-2850) ---
-thanos_s3_endpoint                 = "backup-gateway.backup-gateway.svc.cluster.local:8080" # was seaweedfs-s3:8333; history NOT copied (3-week hole already, dashboards only)
-thanos_s3_secret_path              = "k8s/backup-gateway/auth"
-loki_s3_endpoint                   = "backup-gateway.backup-gateway.svc.cluster.local:8080" # `s3` store = gateway from the cut-over day
-loki_s3_secret_path                = "k8s/backup-gateway/auth"
-loki_s3_secret_access_key_property = "access_key"
-loki_s3_secret_secret_key_property = "secret_key"
-loki_s3_legacy_endpoint            = "seaweedfs-s3.seaweedfs.svc.cluster.local:8333" # `legacy` store, read-only in practice; repoint at the gateway after retention + 1 d
-loki_s3_cutover_date               = "2026-09-24"
+thanos_s3_endpoint                        = "backup-gateway.backup-gateway.svc.cluster.local:8080" # was seaweedfs-s3:8333; history NOT copied (3-week hole already, dashboards only)
+thanos_s3_secret_path                     = "k8s/backup-gateway/auth"
+loki_s3_endpoint                          = "backup-gateway.backup-gateway.svc.cluster.local:8080" # `s3` store = gateway from the cut-over day
+loki_s3_secret_path                       = "k8s/backup-gateway/auth"
+loki_s3_secret_access_key_property        = "access_key"
+loki_s3_secret_secret_key_property        = "secret_key"
+loki_s3_legacy_endpoint                   = "backup-gateway.backup-gateway.svc.cluster.local:8080" # `legacy` store repointed at the gateway 2026-09-25 (operator: pre-cut-over chunks on SeaweedFS not needed); the first schema period is never removed
+loki_s3_legacy_secret_path                = "k8s/backup-gateway/auth"
+loki_s3_legacy_secret_access_key_property = "access_key"
+loki_s3_legacy_secret_secret_key_property = "secret_key"
+loki_s3_cutover_date                      = "2026-09-24"
 

@@ -1251,6 +1251,24 @@ variable "loki_s3_secret_secret_key_property" {
   default = "s3_secret_key"
 }
 
+variable "loki_s3_legacy_secret_path" {
+  description = "OpenBao path of the key pair Loki's `legacy` store uses (ci/loki for the old SeaweedFS; k8s/backup-gateway/auth once loki_s3_legacy_endpoint is the gateway)"
+  type        = string
+  default     = "ci/loki"
+}
+
+variable "loki_s3_legacy_secret_access_key_property" {
+  description = "Property of loki_s3_legacy_secret_path holding the access key"
+  type        = string
+  default     = "s3_access_key"
+}
+
+variable "loki_s3_legacy_secret_secret_key_property" {
+  description = "Property of loki_s3_legacy_secret_path holding the secret key"
+  type        = string
+  default     = "s3_secret_key"
+}
+
 variable "loki_s3_legacy_endpoint" {
   description = "Endpoint of Loki's `legacy` named store (chunks written before loki_s3_cutover_date)"
   type        = string

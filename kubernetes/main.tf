@@ -387,20 +387,23 @@ module "cnpg_janitor" {
 module "logging" {
   source = "./namespaces/logging"
 
-  common_labels                 = local.common_labels
-  loki_storage_size             = var.loki_storage_size
-  loki_storage_class            = var.loki_storage_class
-  loki_retention_days           = var.loki_retention_days
-  s3_endpoint                   = var.loki_s3_endpoint
-  s3_bucket                     = var.loki_s3_bucket
-  s3_secret_path                = var.loki_s3_secret_path
-  s3_secret_access_key_property = var.loki_s3_secret_access_key_property
-  s3_secret_secret_key_property = var.loki_s3_secret_secret_key_property
-  s3_legacy_endpoint            = var.loki_s3_legacy_endpoint
-  s3_cutover_date               = var.loki_s3_cutover_date
-  promtail_syslog_port          = var.promtail_syslog_port
-  promtail_syslog_lb_ip         = var.promtail_syslog_lb_ip
-  loki_ruler_enabled            = var.loki_ruler_enabled
+  common_labels                        = local.common_labels
+  loki_storage_size                    = var.loki_storage_size
+  loki_storage_class                   = var.loki_storage_class
+  loki_retention_days                  = var.loki_retention_days
+  s3_endpoint                          = var.loki_s3_endpoint
+  s3_bucket                            = var.loki_s3_bucket
+  s3_secret_path                       = var.loki_s3_secret_path
+  s3_secret_access_key_property        = var.loki_s3_secret_access_key_property
+  s3_secret_secret_key_property        = var.loki_s3_secret_secret_key_property
+  s3_legacy_endpoint                   = var.loki_s3_legacy_endpoint
+  s3_legacy_secret_path                = var.loki_s3_legacy_secret_path
+  s3_legacy_secret_access_key_property = var.loki_s3_legacy_secret_access_key_property
+  s3_legacy_secret_secret_key_property = var.loki_s3_legacy_secret_secret_key_property
+  s3_cutover_date                      = var.loki_s3_cutover_date
+  promtail_syslog_port                 = var.promtail_syslog_port
+  promtail_syslog_lb_ip                = var.promtail_syslog_lb_ip
+  loki_ruler_enabled                   = var.loki_ruler_enabled
 
   depends_on = [module.seaweedfs, module.external_secrets]
 }
