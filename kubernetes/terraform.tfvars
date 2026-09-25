@@ -302,3 +302,4 @@ loki_s3_legacy_secret_access_key_property = "access_key"
 loki_s3_legacy_secret_secret_key_property = "secret_key"
 loki_s3_cutover_date                      = "2026-09-24"
 
+# 2026-09-25 (2): no-op line so Atlantis applies the Velero cadence rule merged before its apply (IFRNLLEI01PRD-2887)
