@@ -311,8 +311,3 @@ resource "kubernetes_manifest" "seaweedfs_write_path_alert_rules" {
     }
   }
 }
-
-moved {
-  from = kubernetes_manifest.seaweedfs_write_path_alert_rules
-  to   = kubernetes_manifest.seaweedfs_write_path_alert_rules[0]
-}
