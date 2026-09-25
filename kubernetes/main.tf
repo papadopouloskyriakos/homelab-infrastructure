@@ -352,6 +352,7 @@ module "backup_gateway" {
   common_labels       = local.common_labels
   replicas            = var.backup_gateway_replicas
   allowed_namespaces  = var.backup_gateway_allowed_namespaces
+  allow_host_ingress  = var.backup_gateway_allow_host_ingress
   openbao_address     = var.openbao_address
   openbao_ca_cert     = var.openbao_ca_cert
   eso_auth_mount_path = var.eso_auth_mount_path
