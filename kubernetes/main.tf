@@ -207,6 +207,7 @@ module "monitoring" {
   thanos_compactor_replicas     = var.thanos_compactor_replicas
   seaweedfs_floor_percent       = var.seaweedfs_volume_min_free_space_percent
   seaweedfs_enabled             = var.seaweedfs_enabled
+  cnpg_clusters_expected        = var.cnpg_clusters_expected
   temporary_overrides           = var.temporary_overrides
   thanos_retention_raw          = var.thanos_retention_raw
   thanos_retention_5m           = var.thanos_retention_5m
