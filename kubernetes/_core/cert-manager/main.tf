@@ -445,6 +445,10 @@ resource "kubernetes_manifest" "wildcard_cert_omoikane_coach" {
     }
     spec = {
       secretName = "wildcard-omoikane-coach-tls"
+      # New key at every issuance: these keys sat on the US edge (IFRNLLEI01PRD-2242).
+      privateKey = {
+        rotationPolicy = "Always"
+      }
       issuerRef = {
         name = "letsencrypt-prod"
         kind = "ClusterIssuer"
@@ -472,6 +476,10 @@ resource "kubernetes_manifest" "wildcard_cert_omoikane_careers" {
     }
     spec = {
       secretName = "wildcard-omoikane-careers-tls"
+      # New key at every issuance: these keys sat on the US edge (IFRNLLEI01PRD-2242).
+      privateKey = {
+        rotationPolicy = "Always"
+      }
       issuerRef = {
         name = "letsencrypt-prod"
         kind = "ClusterIssuer"
@@ -499,6 +507,10 @@ resource "kubernetes_manifest" "wildcard_cert_omoikane_nl" {
     }
     spec = {
       secretName = "wildcard-omoikane-nl-tls"
+      # New key at every issuance: these keys sat on the US edge (IFRNLLEI01PRD-2242).
+      privateKey = {
+        rotationPolicy = "Always"
+      }
       issuerRef = {
         name = "letsencrypt-prod"
         kind = "ClusterIssuer"
@@ -526,6 +538,10 @@ resource "kubernetes_manifest" "wildcard_cert_omoikane_tech" {
     }
     spec = {
       secretName = "wildcard-omoikane-tech-tls"
+      # New key at every issuance: these keys sat on the US edge (IFRNLLEI01PRD-2242).
+      privateKey = {
+        rotationPolicy = "Always"
+      }
       issuerRef = {
         name = "letsencrypt-prod"
         kind = "ClusterIssuer"
@@ -553,6 +569,10 @@ resource "kubernetes_manifest" "wildcard_cert_omoikane_gr" {
     }
     spec = {
       secretName = "wildcard-omoikane-gr-tls"
+      # New key at every issuance: these keys sat on the US edge (IFRNLLEI01PRD-2242).
+      privateKey = {
+        rotationPolicy = "Always"
+      }
       issuerRef = {
         name = "letsencrypt-prod"
         kind = "ClusterIssuer"
@@ -841,6 +861,10 @@ resource "kubernetes_manifest" "wildcard_cert_safertogether_eu" {
     }
     spec = {
       secretName = "wildcard-safertogether-eu-tls"
+      # New key at every issuance: these keys sat on the US edge (IFRNLLEI01PRD-2242).
+      privateKey = {
+        rotationPolicy = "Always"
+      }
       issuerRef = {
         name = "letsencrypt-prod"
         kind = "ClusterIssuer"
