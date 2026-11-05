@@ -175,6 +175,10 @@ resource "kubernetes_manifest" "wildcard_cert" {
     }
     spec = {
       secretName = "wildcard-nuclearlighters-net-tls"
+      # New key at every issuance: cert-manager 1.17 defaults to Never, which re-signs the old key.
+      privateKey = {
+        rotationPolicy = "Always"
+      }
       issuerRef = {
         name = "letsencrypt-prod"
         kind = "ClusterIssuer"
@@ -202,6 +206,10 @@ resource "kubernetes_manifest" "wildcard_cert_papadopoulos_tech" {
     }
     spec = {
       secretName = "wildcard-papadopoulos-tech-tls"
+      # New key at every issuance: cert-manager 1.17 defaults to Never, which re-signs the old key.
+      privateKey = {
+        rotationPolicy = "Always"
+      }
       issuerRef = {
         name = "letsencrypt-prod"
         kind = "ClusterIssuer"
@@ -229,6 +237,10 @@ resource "kubernetes_manifest" "wildcard_cert_mulecube_com" {
     }
     spec = {
       secretName = "wildcard-mulecube-com-tls"
+      # New key at every issuance: cert-manager 1.17 defaults to Never, which re-signs the old key.
+      privateKey = {
+        rotationPolicy = "Always"
+      }
       issuerRef = {
         name = "letsencrypt-prod"
         kind = "ClusterIssuer"
@@ -256,6 +268,10 @@ resource "kubernetes_manifest" "wildcard_cert_cubeos_app" {
     }
     spec = {
       secretName = "wildcard-cubeos-app-tls"
+      # New key at every issuance: cert-manager 1.17 defaults to Never, which re-signs the old key.
+      privateKey = {
+        rotationPolicy = "Always"
+      }
       issuerRef = {
         name = "letsencrypt-prod"
         kind = "ClusterIssuer"
@@ -283,6 +299,10 @@ resource "kubernetes_manifest" "wildcard_cert_meshsat_net" {
     }
     spec = {
       secretName = "wildcard-meshsat-net-tls"
+      # New key at every issuance: cert-manager 1.17 defaults to Never, which re-signs the old key.
+      privateKey = {
+        rotationPolicy = "Always"
+      }
       issuerRef = {
         name = "letsencrypt-prod"
         kind = "ClusterIssuer"
@@ -310,6 +330,10 @@ resource "kubernetes_manifest" "wildcard_cert_meshsat_org" {
     }
     spec = {
       secretName = "wildcard-meshsat-org-tls"
+      # New key at every issuance: cert-manager 1.17 defaults to Never, which re-signs the old key.
+      privateKey = {
+        rotationPolicy = "Always"
+      }
       issuerRef = {
         name = "letsencrypt-prod"
         kind = "ClusterIssuer"
@@ -337,6 +361,10 @@ resource "kubernetes_manifest" "wildcard_cert_mulecube_net" {
     }
     spec = {
       secretName = "wildcard-mulecube-net-tls"
+      # New key at every issuance: cert-manager 1.17 defaults to Never, which re-signs the old key.
+      privateKey = {
+        rotationPolicy = "Always"
+      }
       issuerRef = {
         name = "letsencrypt-prod"
         kind = "ClusterIssuer"
@@ -364,6 +392,10 @@ resource "kubernetes_manifest" "wildcard_cert_mulecube_org" {
     }
     spec = {
       secretName = "wildcard-mulecube-org-tls"
+      # New key at every issuance: cert-manager 1.17 defaults to Never, which re-signs the old key.
+      privateKey = {
+        rotationPolicy = "Always"
+      }
       issuerRef = {
         name = "letsencrypt-prod"
         kind = "ClusterIssuer"
@@ -391,6 +423,10 @@ resource "kubernetes_manifest" "wildcard_cert_mxmx_email" {
     }
     spec = {
       secretName = "wildcard-mxmx-email-tls"
+      # New key at every issuance: cert-manager 1.17 defaults to Never, which re-signs the old key.
+      privateKey = {
+        rotationPolicy = "Always"
+      }
       issuerRef = {
         name = "letsencrypt-prod"
         kind = "ClusterIssuer"
@@ -418,6 +454,10 @@ resource "kubernetes_manifest" "wildcard_cert_withelli_com" {
     }
     spec = {
       secretName = "wildcard-withelli-com-tls"
+      # New key at every issuance: cert-manager 1.17 defaults to Never, which re-signs the old key.
+      privateKey = {
+        rotationPolicy = "Always"
+      }
       issuerRef = {
         name = "letsencrypt-prod"
         kind = "ClusterIssuer"
@@ -758,6 +798,10 @@ resource "kubernetes_manifest" "cert_territorygrounder_aliases" {
     }
     spec = {
       secretName = "territorygrounder-aliases-tls"
+      # New key at every issuance: cert-manager 1.17 defaults to Never, which re-signs the old key.
+      privateKey = {
+        rotationPolicy = "Always"
+      }
       issuerRef = {
         name = "letsencrypt-prod"
         kind = "ClusterIssuer"
@@ -784,6 +828,10 @@ resource "kubernetes_manifest" "wildcard_cert_territorygrounder_com" {
     }
     spec = {
       secretName = "wildcard-territorygrounder-com-tls"
+      # New key at every issuance: cert-manager 1.17 defaults to Never, which re-signs the old key.
+      privateKey = {
+        rotationPolicy = "Always"
+      }
       issuerRef = {
         name = "letsencrypt-prod"
         kind = "ClusterIssuer"
@@ -809,6 +857,10 @@ resource "kubernetes_manifest" "wildcard_cert_groundnet_net" {
     }
     spec = {
       secretName = "wildcard-groundnet-net-tls"
+      # New key at every issuance: cert-manager 1.17 defaults to Never, which re-signs the old key.
+      privateKey = {
+        rotationPolicy = "Always"
+      }
       issuerRef = {
         name = "letsencrypt-prod"
         kind = "ClusterIssuer"
@@ -834,6 +886,10 @@ resource "kubernetes_manifest" "wildcard_cert_zafeiridis_com" {
     }
     spec = {
       secretName = "wildcard-zafeiridis-com-tls"
+      # New key at every issuance: cert-manager 1.17 defaults to Never, which re-signs the old key.
+      privateKey = {
+        rotationPolicy = "Always"
+      }
       issuerRef = {
         name = "letsencrypt-prod"
         kind = "ClusterIssuer"
@@ -897,6 +953,10 @@ resource "kubernetes_manifest" "wildcard_cert_ellizg_com" {
     }
     spec = {
       secretName = "wildcard-ellizg-com-tls"
+      # New key at every issuance: cert-manager 1.17 defaults to Never, which re-signs the old key.
+      privateKey = {
+        rotationPolicy = "Always"
+      }
       issuerRef = {
         name = "letsencrypt-prod"
         kind = "ClusterIssuer"
