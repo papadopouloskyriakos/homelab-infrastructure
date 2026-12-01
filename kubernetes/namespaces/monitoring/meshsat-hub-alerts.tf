@@ -377,8 +377,9 @@ locals {
   # http_auth_edge were added for this; tls_sni_mqtt_hub already pinned the SNI
   # so it works unchanged against an address.
   meshsat_edge_legs = {
-    hub        = { module = "http_hub_edge", target = "https://%s/healthz" }
-    auth       = { module = "http_auth_edge", target = "https://%s/-/health/live/" }
+    # hub and auth moved to meshsat_eu_edge_legs on 1 December 2026 (MESHSAT-1948):
+    # txhou01vps01 refuses both names before TLS from that day, so a probe of them
+    # there would only ever fire. mqtt-hub and rns are passthrough and stay on all three.
     "mqtt-hub" = { module = "tls_sni_mqtt_hub", target = "%s:443" }
 
     # The hosted TAK leg (tak = tcp_connect :8089, MESHSAT-1037) is gone: public
@@ -411,8 +412,12 @@ locals {
   # Names served from the EU edges only (txhou01vps01 refuses them before TLS, the
   # omoikane GDPR rule): probed on notrf01 and chzrh, never on txhou, where a failure
   # is the design. twenty.meshsat.net = the MeshSat Support desk (MESHSAT-1533).
+  # hub.meshsat.net and auth.meshsat.net (the Hub's website and sign-in) joined on
+  # 1 December 2026 (MESHSAT-1948): customer traffic is not decrypted in the US.
   meshsat_eu_edges = { for edge_name, edge_ip in local.meshsat_edges : edge_name => edge_ip if edge_name != "txhou" }
   meshsat_eu_edge_legs = {
+    hub    = { module = "http_hub_edge", target = "https://%s/healthz", service = "meshsat-hub" }
+    auth   = { module = "http_auth_edge", target = "https://%s/-/health/live/", service = "meshsat-hub" }
     twenty = { module = "http_twenty_edge", target = "https://%s/healthz", service = "meshsat-twenty" }
   }
 
