@@ -344,7 +344,10 @@ resource "kubernetes_manifest" "meshsat_hub_alert_rules" {
 #
 # WHY THIS EXISTS, and why the rules above were not enough.
 #
-# hub/auth/mqtt-hub.meshsat.net each resolve to ALL THREE VPS edges. The probes
+# (History, 2026-09-11.) hub/auth/mqtt-hub.meshsat.net each resolved to ALL THREE
+# VPS edges at the time. Since 1 December 2026 (MESHSAT-1948) hub and auth resolve
+# to the two EU edges only and txhou01vps01 refuses them before TLS, so their legs
+# are in meshsat_eu_edge_legs below; mqtt-hub and rns are still on all three. The probes
 # above target the HOSTNAME, so each scrape lands on one edge at random. When
 # txhou01vps01 lost its IPsec tunnels to notrf01 on 2026-09-11 05:55, its
 # haproxy began silent-dropping every request for those three names
@@ -526,7 +529,7 @@ resource "kubernetes_manifest" "meshsat_edge_alert_rules" {
               annotations = {
                 summary     = "MeshSat {{ $labels.leg }} is down on EVERY edge: the Norway backend, not a VPS (3m)"
                 description = <<-EOT
-                  The {{ $labels.leg }} probe fails through all of chzrh, notrf01 and txhou at the same time. The edges share only the Norway backend, so do not start at a VPS: start at notrf01cl01k8s.
+                  The {{ $labels.leg }} probe fails through every edge that serves this leg at the same time (chzrh and notrf01, plus txhou for the legs mqtt-hub and rns). The edges share only the Norway backend, so do not start at a VPS: start at notrf01cl01k8s.
 
                   Check, in this order: `kubectl --context notrf01 get nodes` (NotReady nodes = the control plane is losing its peers); `kubectl --context notrf01 -n meshsat-hub get pods` and `kubectl --context notrf01 get cluster -A` (hub crash-looping on "postgres connection failed" = the CNPG primary restarted); the Prometheus series `etcd_network_peer_sent_failures_total{cluster="notrf01"}` and `etcd_server_leader_changes_seen_total{cluster="notrf01"}` (a burst = the etcd peer link between the control-plane nodes, which rides per-pair xfrm tunnels over Terrahost); `rate(node_netstat_Tcp_RetransSegs{cluster="notrf01"}[1m])` per node (a spike on several nodes = the Terrahost network, not us). The relays (`meshsat-edge-relay` DaemonSet, hostPort 8443) and ingress-nginx come after that.
 
