@@ -933,6 +933,48 @@ resource "kubernetes_manifest" "wildcard_cert_safertogether_eu" {
   }
 }
 
+# Certificate for the US edge only - the meshsat.net names it still serves
+# (MESHSAT-1948, 1 Dec 2026). txhou01vps01 refuses hub, auth, twenty and bridge
+# before TLS, but it held the *.meshsat.net wildcard key, which is valid for
+# those names too. This certificate lists ONLY the public names that edge
+# terminates, with a key of its own, so the wildcard no longer has to be there:
+# AWX keeps meshsat.net.pem off the non-EU edge (eu_only_cert_patterns) and its
+# HAProxy loads meshsat.net.us.edge.pem instead. mqtt-hub and reticulum are TLS
+# passthrough there and need no certificate. A name added here must NOT be an
+# EU-only one; a name that becomes EU-only is removed here.
+resource "kubernetes_manifest" "cert_meshsat_net_us_edge" {
+  count      = var.acme_issuer_enabled ? 1 : 0
+  depends_on = [kubernetes_manifest.letsencrypt_prod]
+  manifest = {
+    apiVersion = "cert-manager.io/v1"
+    kind       = "Certificate"
+    metadata = {
+      name      = "meshsat-net-us-edge"
+      namespace = kubernetes_namespace.cert_manager.metadata[0].name
+    }
+    spec = {
+      secretName = "meshsat-net-us-edge-tls"
+      privateKey = {
+        rotationPolicy = "Always"
+      }
+      issuerRef = {
+        name = "letsencrypt-prod"
+        kind = "ClusterIssuer"
+      }
+      dnsNames = [
+        "meshsat.net",
+        "www.meshsat.net",
+        "docs.meshsat.net",
+        "get.meshsat.net",
+        "status.meshsat.net",
+        "shop.meshsat.net",
+        "order.meshsat.net",
+        "list.meshsat.net"
+      ]
+    }
+  }
+}
+
 # Wildcard Certificate - ellizg.com (portfolio.ellizg.com + card.ellizg.com)
 #
 # ADOPTED, not created: this Certificate has existed in the cluster since
