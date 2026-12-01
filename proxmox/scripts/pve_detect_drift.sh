@@ -12,12 +12,14 @@ set -euo pipefail
 # Configuration
 # ---------------------------------------------------------------------------
 
-PVE_HOSTS="nl-pve01 nl-pve02 nl-pve03"
+# Host list and the expected-offline list: pve_hosts.sh (shared with the sibling script).
 CONFIG_TYPES="lxc qemu"
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 # shellcheck source=pve_normalize_config.sh
 source "${SCRIPT_DIR}/pve_normalize_config.sh"
+# shellcheck source=pve_hosts.sh
+source "${SCRIPT_DIR}/pve_hosts.sh"
 
 # Find Git repo root (walk up from script dir)
 GIT_ROOT="$(cd "${SCRIPT_DIR}" && git rev-parse --show-toplevel 2>/dev/null || echo "")"
@@ -49,6 +51,7 @@ COUNT_DRIFT=0
 COUNT_NEW=0
 COUNT_REMOVED=0
 COUNT_ERROR=0
+COUNT_OFFLINE=0
 
 # Output file
 REPORT_FILE="${PWD}/drift_report.txt"
@@ -130,10 +133,18 @@ for host in ${PVE_HOSTS}; do
 
   # Open ControlMaster
   if ! ssh_cm_start "$host"; then
-    echo "  [ERROR]    Cannot connect to ${host}"
-    COUNT_ERROR=$((COUNT_ERROR + 1))
+    if pve_host_expected_offline "$host"; then
+      echo "  [OFFLINE]  ${host} is powered off on purpose (pve_hosts.sh): skipped, Git left as it is"
+      COUNT_OFFLINE=$((COUNT_OFFLINE + 1))
+    else
+      echo "  [ERROR]    Cannot connect to ${host}"
+      COUNT_ERROR=$((COUNT_ERROR + 1))
+    fi
     echo ""
     continue
+  fi
+  if pve_host_expected_offline "$host"; then
+    echo "  [STALE-LIST] ${host} answers but is listed as powered off: remove it from PVE_HOSTS_EXPECTED_OFFLINE in pve_hosts.sh"
   fi
 
   for ctype in ${CONFIG_TYPES}; do
@@ -212,7 +223,7 @@ for host in ${PVE_HOSTS}; do
 done
 
 echo "======================================================================"
-echo "Summary: ${COUNT_OK} OK, ${COUNT_DRIFT} DRIFT, ${COUNT_NEW} NEW, ${COUNT_REMOVED} REMOVED, ${COUNT_ERROR} ERROR"
+echo "Summary: ${COUNT_OK} OK, ${COUNT_DRIFT} DRIFT, ${COUNT_NEW} NEW, ${COUNT_REMOVED} REMOVED, ${COUNT_ERROR} ERROR, ${COUNT_OFFLINE} OFFLINE (expected)"
 
 if [[ $COUNT_ERROR -gt 0 ]]; then
   echo "Exit code: 2 (error)"

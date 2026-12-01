@@ -25,7 +25,7 @@ set -euo pipefail
 # Configuration
 # ---------------------------------------------------------------------------
 
-PVE_HOSTS="nl-pve01 nl-pve02 nl-pve03"
+# Host list and the expected-offline list: pve_hosts.sh (shared with the sibling script).
 CONFIG_TYPES="lxc qemu"
 
 # Sanity cap on bulk deletions per host/ctype block. PVE API can briefly
@@ -40,6 +40,8 @@ MAX_DELETIONS_PER_RUN="${MAX_DELETIONS_PER_RUN:-5}"
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 # shellcheck source=pve_normalize_config.sh
 source "${SCRIPT_DIR}/pve_normalize_config.sh"
+# shellcheck source=pve_hosts.sh
+source "${SCRIPT_DIR}/pve_hosts.sh"
 
 GIT_ROOT="$(cd "${SCRIPT_DIR}" && git rev-parse --show-toplevel 2>/dev/null || echo "")"
 if [[ -z "$GIT_ROOT" ]]; then
@@ -66,6 +68,7 @@ COUNT_ADDED=0
 COUNT_DELETED=0
 COUNT_UNCHANGED=0
 COUNT_ERROR=0
+COUNT_OFFLINE=0
 
 CHANGES_MADE=false
 CAP_TRIPPED=false
@@ -127,10 +130,18 @@ for host in ${PVE_HOSTS}; do
   echo "--- ${host} ---"
 
   if ! ssh_cm_start "$host"; then
-    echo "  [ERROR]    Cannot connect to ${host}"
-    COUNT_ERROR=$((COUNT_ERROR + 1))
+    if pve_host_expected_offline "$host"; then
+      echo "  [OFFLINE]  ${host} is powered off on purpose (pve_hosts.sh): skipped, Git left as it is"
+      COUNT_OFFLINE=$((COUNT_OFFLINE + 1))
+    else
+      echo "  [ERROR]    Cannot connect to ${host}"
+      COUNT_ERROR=$((COUNT_ERROR + 1))
+    fi
     echo ""
     continue
+  fi
+  if pve_host_expected_offline "$host"; then
+    echo "  [STALE-LIST] ${host} answers but is listed as powered off: remove it from PVE_HOSTS_EXPECTED_OFFLINE in pve_hosts.sh"
   fi
 
   for ctype in ${CONFIG_TYPES}; do
@@ -212,7 +223,7 @@ for host in ${PVE_HOSTS}; do
 done
 
 echo "======================================================================"
-echo "Summary: ${COUNT_UNCHANGED} unchanged, ${COUNT_SYNCED} synced, ${COUNT_ADDED} added, ${COUNT_DELETED} deleted, ${COUNT_ERROR} errors"
+echo "Summary: ${COUNT_UNCHANGED} unchanged, ${COUNT_SYNCED} synced, ${COUNT_ADDED} added, ${COUNT_DELETED} deleted, ${COUNT_ERROR} errors, ${COUNT_OFFLINE} offline (expected)"
 echo "======================================================================"
 
 # Cap-trip path: refuse to commit + push when the deletion sanity cap
