@@ -421,6 +421,7 @@ and the true node in one shot.
 **Check NFS exports:** `ssh -i ~/.ssh/one_key root@nlcl01file01 "exportfs -v"`
 **Check Pacemaker:** `ssh -i ~/.ssh/one_key root@nlcl01file01 "crm status"`
 **NFS VIP:** 10.0.X.X runs on whichever of file01/file02 Pacemaker chose (file02 as of 2026-09-18); either is normal. If both are down or file02 has lost DRBD quorum, NFS is down for every client, and afterwards the Nextcloud recovery checklist above applies.
+**Unplanned NFS restarts from package updates:** unattended-upgrades + needrestart restart file02's Pacemaker-controlled `nfs-server` (14 and 27 November 2026, each corrupting the HA recorder DB); the cluster override in `native/fisha/README.md` § needrestart does not cover the NFS units. Check `/var/log/apt/history.log` on the NFS node for any unexplained NFS blip. IFRNLLEI01PRD-3020.
 
 ### Collabora not loading documents
 **Check:** `docker logs collabora` on code02 (nl-pve03, VMID 103101008, haproxy02's primary) or code01 (nl-pve01, VMID 101101205, backup)
