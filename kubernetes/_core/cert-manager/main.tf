@@ -177,37 +177,6 @@ resource "kubernetes_manifest" "wildcard_cert" {
       secretName = "REDACTED_0d82b4df-tls"
       # New key at every issuance: cert-manager 1.17 defaults to Never, which re-signs the old key.
       privateKey = {
-        rotationPolicy = "Always"
-      }
-      issuerRef = {
-        name = "letsencrypt-prod"
-        kind = "ClusterIssuer"
-      }
-      dnsNames = [
-        "*.example.net",
-        "example.net"
-      ]
-    }
-  }
-}
-
-# TEMPORARY (IFRNLLEI01PRD-3024): the same names as REDACTED_0d82b4df with an ECDSA
-# P-384 key, for the Proxmox / Synology / Pi-hole pre-flight before the shared wildcard changes
-# key type. Nothing consumes it unless pointed at it by hand. Removed in Stage 2.
-resource "kubernetes_manifest" "wildcard_cert_p384_preflight" {
-  count      = var.acme_issuer_enabled ? 1 : 0
-  depends_on = [kubernetes_manifest.letsencrypt_prod]
-  manifest = {
-    apiVersion = "cert-manager.io/v1"
-    kind       = "Certificate"
-    metadata = {
-      name      = "REDACTED_0d82b4df-p384-preflight"
-      namespace = kubernetes_namespace.cert_manager.metadata[0].name
-    }
-    spec = {
-      secretName = "REDACTED_0d82b4df-p384-preflight-tls"
-      # New key at every issuance: cert-manager 1.17 defaults to Never, which re-signs the old key.
-      privateKey = {
         algorithm      = "ECDSA"
         size           = 384
         rotationPolicy = "Always"
@@ -340,6 +309,8 @@ resource "kubernetes_manifest" "REDACTED_b497be54" {
       secretName = "REDACTED_6b2b1d03-tls"
       # New key at every issuance: cert-manager 1.17 defaults to Never, which re-signs the old key.
       privateKey = {
+        algorithm      = "ECDSA"
+        size           = 384
         rotationPolicy = "Always"
       }
       issuerRef = {
