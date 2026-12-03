@@ -1101,6 +1101,8 @@ resource "kubernetes_manifest" "gatus_certificate" {
       secretName = "gatus-tls"
       # New key at every issuance: cert-manager 1.17 defaults to Never, which re-signs the old key.
       privateKey = {
+        algorithm      = "ECDSA"
+        size           = 384
         rotationPolicy = "Always"
       }
       issuerRef = {

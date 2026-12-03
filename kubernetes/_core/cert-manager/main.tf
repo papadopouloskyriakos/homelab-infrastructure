@@ -191,6 +191,39 @@ resource "kubernetes_manifest" "wildcard_cert" {
   }
 }
 
+# TEMPORARY (IFRNLLEI01PRD-3024): the same names as REDACTED_0d82b4df with an ECDSA
+# P-384 key, for the Proxmox / Synology / Pi-hole pre-flight before the shared wildcard changes
+# key type. Nothing consumes it unless pointed at it by hand. Removed in Stage 2.
+resource "kubernetes_manifest" "wildcard_cert_p384_preflight" {
+  count      = var.acme_issuer_enabled ? 1 : 0
+  depends_on = [kubernetes_manifest.letsencrypt_prod]
+  manifest = {
+    apiVersion = "cert-manager.io/v1"
+    kind       = "Certificate"
+    metadata = {
+      name      = "REDACTED_0d82b4df-p384-preflight"
+      namespace = kubernetes_namespace.cert_manager.metadata[0].name
+    }
+    spec = {
+      secretName = "REDACTED_0d82b4df-p384-preflight-tls"
+      # New key at every issuance: cert-manager 1.17 defaults to Never, which re-signs the old key.
+      privateKey = {
+        algorithm      = "ECDSA"
+        size           = 384
+        rotationPolicy = "Always"
+      }
+      issuerRef = {
+        name = "letsencrypt-prod"
+        kind = "ClusterIssuer"
+      }
+      dnsNames = [
+        "*.example.net",
+        "example.net"
+      ]
+    }
+  }
+}
+
 # =============================================================================
 # Wildcard Certificate - papadopoulos.tech
 # =============================================================================
@@ -208,6 +241,8 @@ resource "kubernetes_manifest" "REDACTED_501d268e" {
       secretName = "REDACTED_e5e9325b-tls"
       # New key at every issuance: cert-manager 1.17 defaults to Never, which re-signs the old key.
       privateKey = {
+        algorithm      = "ECDSA"
+        size           = 384
         rotationPolicy = "Always"
       }
       issuerRef = {
@@ -239,6 +274,8 @@ resource "kubernetes_manifest" "REDACTED_c7e1769b" {
       secretName = "REDACTED_e8f1187c-tls"
       # New key at every issuance: cert-manager 1.17 defaults to Never, which re-signs the old key.
       privateKey = {
+        algorithm      = "ECDSA"
+        size           = 384
         rotationPolicy = "Always"
       }
       issuerRef = {
@@ -270,6 +307,8 @@ resource "kubernetes_manifest" "REDACTED_52b9873f" {
       secretName = "REDACTED_e905fc27"
       # New key at every issuance: cert-manager 1.17 defaults to Never, which re-signs the old key.
       privateKey = {
+        algorithm      = "ECDSA"
+        size           = 384
         rotationPolicy = "Always"
       }
       issuerRef = {
@@ -332,6 +371,8 @@ resource "kubernetes_manifest" "REDACTED_8e7851d8" {
       secretName = "REDACTED_f751a1db-tls"
       # New key at every issuance: cert-manager 1.17 defaults to Never, which re-signs the old key.
       privateKey = {
+        algorithm      = "ECDSA"
+        size           = 384
         rotationPolicy = "Always"
       }
       issuerRef = {
@@ -363,6 +404,8 @@ resource "kubernetes_manifest" "REDACTED_cbe107a9" {
       secretName = "REDACTED_b48b36cd-tls"
       # New key at every issuance: cert-manager 1.17 defaults to Never, which re-signs the old key.
       privateKey = {
+        algorithm      = "ECDSA"
+        size           = 384
         rotationPolicy = "Always"
       }
       issuerRef = {
@@ -394,6 +437,8 @@ resource "kubernetes_manifest" "REDACTED_62f27f39" {
       secretName = "REDACTED_3afb42ed-tls"
       # New key at every issuance: cert-manager 1.17 defaults to Never, which re-signs the old key.
       privateKey = {
+        algorithm      = "ECDSA"
+        size           = 384
         rotationPolicy = "Always"
       }
       issuerRef = {
@@ -425,6 +470,8 @@ resource "kubernetes_manifest" "REDACTED_a6df7556" {
       secretName = "REDACTED_7f4f46e4"
       # New key at every issuance: cert-manager 1.17 defaults to Never, which re-signs the old key.
       privateKey = {
+        algorithm      = "ECDSA"
+        size           = 384
         rotationPolicy = "Always"
       }
       issuerRef = {
@@ -456,6 +503,8 @@ resource "kubernetes_manifest" "REDACTED_56d1f068" {
       secretName = "REDACTED_b2fe5f0b-tls"
       # New key at every issuance: cert-manager 1.17 defaults to Never, which re-signs the old key.
       privateKey = {
+        algorithm      = "ECDSA"
+        size           = 384
         rotationPolicy = "Always"
       }
       issuerRef = {
@@ -487,6 +536,8 @@ resource "kubernetes_manifest" "REDACTED_af7e0fe5" {
       secretName = "REDACTED_eb368cbd-tls"
       # New key at every issuance: these keys sat on the US edge (IFRNLLEI01PRD-2242).
       privateKey = {
+        algorithm      = "ECDSA"
+        size           = 384
         rotationPolicy = "Always"
       }
       issuerRef = {
@@ -518,6 +569,8 @@ resource "kubernetes_manifest" "REDACTED_93434549" {
       secretName = "REDACTED_21a6c4fc-tls"
       # New key at every issuance: these keys sat on the US edge (IFRNLLEI01PRD-2242).
       privateKey = {
+        algorithm      = "ECDSA"
+        size           = 384
         rotationPolicy = "Always"
       }
       issuerRef = {
@@ -549,6 +602,8 @@ resource "kubernetes_manifest" "REDACTED_5e8d96e9" {
       secretName = "REDACTED_b4121ee5-tls"
       # New key at every issuance: these keys sat on the US edge (IFRNLLEI01PRD-2242).
       privateKey = {
+        algorithm      = "ECDSA"
+        size           = 384
         rotationPolicy = "Always"
       }
       issuerRef = {
@@ -580,6 +635,8 @@ resource "kubernetes_manifest" "REDACTED_79a1dc6b" {
       secretName = "REDACTED_d39fbd43-tls"
       # New key at every issuance: these keys sat on the US edge (IFRNLLEI01PRD-2242).
       privateKey = {
+        algorithm      = "ECDSA"
+        size           = 384
         rotationPolicy = "Always"
       }
       issuerRef = {
@@ -611,6 +668,8 @@ resource "kubernetes_manifest" "REDACTED_b082092e" {
       secretName = "REDACTED_983d7ee1-tls"
       # New key at every issuance: these keys sat on the US edge (IFRNLLEI01PRD-2242).
       privateKey = {
+        algorithm      = "ECDSA"
+        size           = 384
         rotationPolicy = "Always"
       }
       issuerRef = {
@@ -800,6 +859,8 @@ resource "kubernetes_manifest" "REDACTED_8ca647ff" {
       secretName = "REDACTED_b21912a4-tls"
       # New key at every issuance: cert-manager 1.17 defaults to Never, which re-signs the old key.
       privateKey = {
+        algorithm      = "ECDSA"
+        size           = 384
         rotationPolicy = "Always"
       }
       issuerRef = {
@@ -830,6 +891,8 @@ resource "kubernetes_manifest" "REDACTED_233e2f0b" {
       secretName = "REDACTED_7dede78a-tls"
       # New key at every issuance: cert-manager 1.17 defaults to Never, which re-signs the old key.
       privateKey = {
+        algorithm      = "ECDSA"
+        size           = 384
         rotationPolicy = "Always"
       }
       issuerRef = {
@@ -859,6 +922,8 @@ resource "kubernetes_manifest" "REDACTED_7a64a702" {
       secretName = "REDACTED_9774d43a-tls"
       # New key at every issuance: cert-manager 1.17 defaults to Never, which re-signs the old key.
       privateKey = {
+        algorithm      = "ECDSA"
+        size           = 384
         rotationPolicy = "Always"
       }
       issuerRef = {
@@ -888,6 +953,8 @@ resource "kubernetes_manifest" "REDACTED_b6fbec6d" {
       secretName = "REDACTED_04774445-tls"
       # New key at every issuance: cert-manager 1.17 defaults to Never, which re-signs the old key.
       privateKey = {
+        algorithm      = "ECDSA"
+        size           = 384
         rotationPolicy = "Always"
       }
       issuerRef = {
@@ -919,6 +986,8 @@ resource "kubernetes_manifest" "REDACTED_8cc8d62a" {
       secretName = "REDACTED_0b56fffb-tls"
       # New key at every issuance: these keys sat on the US edge (IFRNLLEI01PRD-2242).
       privateKey = {
+        algorithm      = "ECDSA"
+        size           = 384
         rotationPolicy = "Always"
       }
       issuerRef = {
@@ -955,6 +1024,8 @@ resource "kubernetes_manifest" "cert_meshsat_net_us_edge" {
     spec = {
       secretName = "meshsat-net-us-edge-tls"
       privateKey = {
+        algorithm      = "ECDSA"
+        size           = 384
         rotationPolicy = "Always"
       }
       issuerRef = {
@@ -997,6 +1068,8 @@ resource "kubernetes_manifest" "REDACTED_1c3fab10" {
       secretName = "REDACTED_cd95cdbc"
       # New key at every issuance: cert-manager 1.17 defaults to Never, which re-signs the old key.
       privateKey = {
+        algorithm      = "ECDSA"
+        size           = 384
         rotationPolicy = "Always"
       }
       issuerRef = {
