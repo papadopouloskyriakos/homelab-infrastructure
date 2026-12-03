@@ -191,6 +191,39 @@ resource "kubernetes_manifest" "wildcard_cert" {
   }
 }
 
+# TEMPORARY (IFRNLLEI01PRD-3024): the same names as wildcard-nuclearlighters-net with an ECDSA
+# P-384 key, for the Proxmox / Synology / Pi-hole pre-flight before the shared wildcard changes
+# key type. Nothing consumes it unless pointed at it by hand. Removed in Stage 2.
+resource "kubernetes_manifest" "wildcard_cert_p384_preflight" {
+  count      = var.acme_issuer_enabled ? 1 : 0
+  depends_on = [kubernetes_manifest.letsencrypt_prod]
+  manifest = {
+    apiVersion = "cert-manager.io/v1"
+    kind       = "Certificate"
+    metadata = {
+      name      = "wildcard-nuclearlighters-net-p384-preflight"
+      namespace = kubernetes_namespace.cert_manager.metadata[0].name
+    }
+    spec = {
+      secretName = "wildcard-nuclearlighters-net-p384-preflight-tls"
+      # New key at every issuance: cert-manager 1.17 defaults to Never, which re-signs the old key.
+      privateKey = {
+        algorithm      = "ECDSA"
+        size           = 384
+        rotationPolicy = "Always"
+      }
+      issuerRef = {
+        name = "letsencrypt-prod"
+        kind = "ClusterIssuer"
+      }
+      dnsNames = [
+        "*.example.net",
+        "example.net"
+      ]
+    }
+  }
+}
+
 # =============================================================================
 # Wildcard Certificate - papadopoulos.tech
 # =============================================================================
@@ -208,6 +241,8 @@ resource "kubernetes_manifest" "wildcard_cert_papadopoulos_tech" {
       secretName = "wildcard-papadopoulos-tech-tls"
       # New key at every issuance: cert-manager 1.17 defaults to Never, which re-signs the old key.
       privateKey = {
+        algorithm      = "ECDSA"
+        size           = 384
         rotationPolicy = "Always"
       }
       issuerRef = {
@@ -239,6 +274,8 @@ resource "kubernetes_manifest" "wildcard_cert_mulecube_com" {
       secretName = "wildcard-mulecube-com-tls"
       # New key at every issuance: cert-manager 1.17 defaults to Never, which re-signs the old key.
       privateKey = {
+        algorithm      = "ECDSA"
+        size           = 384
         rotationPolicy = "Always"
       }
       issuerRef = {
@@ -270,6 +307,8 @@ resource "kubernetes_manifest" "wildcard_cert_cubeos_app" {
       secretName = "wildcard-cubeos-app-tls"
       # New key at every issuance: cert-manager 1.17 defaults to Never, which re-signs the old key.
       privateKey = {
+        algorithm      = "ECDSA"
+        size           = 384
         rotationPolicy = "Always"
       }
       issuerRef = {
@@ -332,6 +371,8 @@ resource "kubernetes_manifest" "wildcard_cert_meshsat_org" {
       secretName = "wildcard-meshsat-org-tls"
       # New key at every issuance: cert-manager 1.17 defaults to Never, which re-signs the old key.
       privateKey = {
+        algorithm      = "ECDSA"
+        size           = 384
         rotationPolicy = "Always"
       }
       issuerRef = {
@@ -363,6 +404,8 @@ resource "kubernetes_manifest" "wildcard_cert_mulecube_net" {
       secretName = "wildcard-mulecube-net-tls"
       # New key at every issuance: cert-manager 1.17 defaults to Never, which re-signs the old key.
       privateKey = {
+        algorithm      = "ECDSA"
+        size           = 384
         rotationPolicy = "Always"
       }
       issuerRef = {
@@ -394,6 +437,8 @@ resource "kubernetes_manifest" "wildcard_cert_mulecube_org" {
       secretName = "wildcard-mulecube-org-tls"
       # New key at every issuance: cert-manager 1.17 defaults to Never, which re-signs the old key.
       privateKey = {
+        algorithm      = "ECDSA"
+        size           = 384
         rotationPolicy = "Always"
       }
       issuerRef = {
@@ -425,6 +470,8 @@ resource "kubernetes_manifest" "wildcard_cert_mxmx_email" {
       secretName = "wildcard-mxmx-email-tls"
       # New key at every issuance: cert-manager 1.17 defaults to Never, which re-signs the old key.
       privateKey = {
+        algorithm      = "ECDSA"
+        size           = 384
         rotationPolicy = "Always"
       }
       issuerRef = {
@@ -456,6 +503,8 @@ resource "kubernetes_manifest" "wildcard_cert_withelli_com" {
       secretName = "wildcard-withelli-com-tls"
       # New key at every issuance: cert-manager 1.17 defaults to Never, which re-signs the old key.
       privateKey = {
+        algorithm      = "ECDSA"
+        size           = 384
         rotationPolicy = "Always"
       }
       issuerRef = {
@@ -487,6 +536,8 @@ resource "kubernetes_manifest" "wildcard_cert_omoikane_coach" {
       secretName = "wildcard-omoikane-coach-tls"
       # New key at every issuance: these keys sat on the US edge (IFRNLLEI01PRD-2242).
       privateKey = {
+        algorithm      = "ECDSA"
+        size           = 384
         rotationPolicy = "Always"
       }
       issuerRef = {
@@ -518,6 +569,8 @@ resource "kubernetes_manifest" "wildcard_cert_omoikane_careers" {
       secretName = "wildcard-omoikane-careers-tls"
       # New key at every issuance: these keys sat on the US edge (IFRNLLEI01PRD-2242).
       privateKey = {
+        algorithm      = "ECDSA"
+        size           = 384
         rotationPolicy = "Always"
       }
       issuerRef = {
@@ -549,6 +602,8 @@ resource "kubernetes_manifest" "wildcard_cert_omoikane_nl" {
       secretName = "wildcard-omoikane-nl-tls"
       # New key at every issuance: these keys sat on the US edge (IFRNLLEI01PRD-2242).
       privateKey = {
+        algorithm      = "ECDSA"
+        size           = 384
         rotationPolicy = "Always"
       }
       issuerRef = {
@@ -580,6 +635,8 @@ resource "kubernetes_manifest" "wildcard_cert_omoikane_tech" {
       secretName = "wildcard-omoikane-tech-tls"
       # New key at every issuance: these keys sat on the US edge (IFRNLLEI01PRD-2242).
       privateKey = {
+        algorithm      = "ECDSA"
+        size           = 384
         rotationPolicy = "Always"
       }
       issuerRef = {
@@ -611,6 +668,8 @@ resource "kubernetes_manifest" "wildcard_cert_omoikane_gr" {
       secretName = "wildcard-omoikane-gr-tls"
       # New key at every issuance: these keys sat on the US edge (IFRNLLEI01PRD-2242).
       privateKey = {
+        algorithm      = "ECDSA"
+        size           = 384
         rotationPolicy = "Always"
       }
       issuerRef = {
@@ -800,6 +859,8 @@ resource "kubernetes_manifest" "cert_territorygrounder_aliases" {
       secretName = "territorygrounder-aliases-tls"
       # New key at every issuance: cert-manager 1.17 defaults to Never, which re-signs the old key.
       privateKey = {
+        algorithm      = "ECDSA"
+        size           = 384
         rotationPolicy = "Always"
       }
       issuerRef = {
@@ -830,6 +891,8 @@ resource "kubernetes_manifest" "wildcard_cert_territorygrounder_com" {
       secretName = "wildcard-territorygrounder-com-tls"
       # New key at every issuance: cert-manager 1.17 defaults to Never, which re-signs the old key.
       privateKey = {
+        algorithm      = "ECDSA"
+        size           = 384
         rotationPolicy = "Always"
       }
       issuerRef = {
@@ -859,6 +922,8 @@ resource "kubernetes_manifest" "wildcard_cert_groundnet_net" {
       secretName = "wildcard-groundnet-net-tls"
       # New key at every issuance: cert-manager 1.17 defaults to Never, which re-signs the old key.
       privateKey = {
+        algorithm      = "ECDSA"
+        size           = 384
         rotationPolicy = "Always"
       }
       issuerRef = {
@@ -888,6 +953,8 @@ resource "kubernetes_manifest" "wildcard_cert_zafeiridis_com" {
       secretName = "wildcard-zafeiridis-com-tls"
       # New key at every issuance: cert-manager 1.17 defaults to Never, which re-signs the old key.
       privateKey = {
+        algorithm      = "ECDSA"
+        size           = 384
         rotationPolicy = "Always"
       }
       issuerRef = {
@@ -919,6 +986,8 @@ resource "kubernetes_manifest" "wildcard_cert_safertogether_eu" {
       secretName = "wildcard-safertogether-eu-tls"
       # New key at every issuance: these keys sat on the US edge (IFRNLLEI01PRD-2242).
       privateKey = {
+        algorithm      = "ECDSA"
+        size           = 384
         rotationPolicy = "Always"
       }
       issuerRef = {
@@ -955,6 +1024,8 @@ resource "kubernetes_manifest" "cert_meshsat_net_us_edge" {
     spec = {
       secretName = "meshsat-net-us-edge-tls"
       privateKey = {
+        algorithm      = "ECDSA"
+        size           = 384
         rotationPolicy = "Always"
       }
       issuerRef = {
@@ -997,6 +1068,8 @@ resource "kubernetes_manifest" "wildcard_cert_ellizg_com" {
       secretName = "wildcard-ellizg-com-tls"
       # New key at every issuance: cert-manager 1.17 defaults to Never, which re-signs the old key.
       privateKey = {
+        algorithm      = "ECDSA"
+        size           = 384
         rotationPolicy = "Always"
       }
       issuerRef = {
