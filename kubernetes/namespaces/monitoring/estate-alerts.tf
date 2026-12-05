@@ -328,6 +328,31 @@ resource "kubernetes_manifest" "estate_alert_rules" {
                 summary     = "systemd unit {{ $labels.name }} is failed on {{ $labels.instance }}"
                 description = "An omoikane timer-driven unit is in the failed state. On 2026-07-27 two such units had been failed for hours on both DMZ hosts with nobody aware, and restic retention died silently for 81 days the same way. Check 'systemctl status {{ $labels.name }}' and 'journalctl -u {{ $labels.name }}'."
               }
+            },
+            {
+              # IFRNLLEI01PRD-3027, 5 December 2026: notrf01's off-site etcd
+              # snapshot (etcd-snapshot-ship on notrf01dmz05) failed silently the
+              # night after the Ubuntu 26.04 reboot, and the Proxenos nightly dump
+              # (proxenos-backup on nlpaops01) had timed out four nights in a
+              # row. Both read failed in node_systemd_unit_state and nothing
+              # consumed it outside the omoikane rule above, which this excludes.
+              #
+              # NL's own scrape only: the notrf01 nodes also arrive by remote-write
+              # (cluster="notrf01", two replicas, sparse), which would fire every
+              # failure three times. max by (instance, name) collapses any other
+              # overlap. LEVEL signal: a backup timer that is disabled, or a host
+              # that exports no systemd state, stays silent here.
+              alert = "BackupUnitFailed"
+              expr  = "max by (instance, name) (node_systemd_unit_state{state=\"failed\",cluster!~\"notrf01|gr\",name=~\"(?i).*(backup|snapshot).*[.]service\",name!~\"omoikane-.*\"}) == 1"
+              for   = "15m"
+              labels = {
+                severity = "critical"
+                tier     = "2"
+              }
+              annotations = {
+                summary     = "backup unit {{ $labels.name }} is failed on {{ $labels.instance }}"
+                description = "A backup or snapshot unit ended its last run in the failed state, so its last good copy is getting older. It stays failed until a run succeeds. Read why with 'journalctl -u {{ $labels.name }}' on {{ $labels.instance }}; once fixed, start the unit by hand rather than waiting for the timer. Covers only hosts that export systemd unit state (edge VPS, notrf01 nodes, chatops, IoT, one PVE node)."
+              }
             }
           ]
         },
