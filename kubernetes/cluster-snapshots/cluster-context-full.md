@@ -9,7 +9,7 @@ LLM INSTRUCTIONS:
 - Network Policies: Zero-trust security posture
 -->
 
-**Generated:** 2026-12-04 03:00:01 UTC  
+**Generated:** 2026-12-05 03:00:01 UTC  
 **Host:** nlk8s-ctrl01  
 **Script Version:** 3.1.0
 
@@ -22,7 +22,7 @@ LLM INSTRUCTIONS:
 | Cluster State | DEGRADED | ⚠️ |
 | Unhealthy Pods | 5 | 🔴 |
 | Pending PVCs | 0 | ✅ |
-| Total Restarts | 22088 | ⚠️ |
+| Total Restarts | 22438 | ⚠️ |
 
 ---
 
@@ -33,7 +33,7 @@ LLM INSTRUCTIONS:
 | Kubernetes Version | v1.36.3 |
 | CNI | Cilium 1.20.0 |
 | Nodes | 7 total (3 control-plane, 4 workers) |
-| Total Pods | 176 |
+| Total Pods | 175 |
 
 ### Node Details (with Taints & Labels)
 
@@ -100,19 +100,14 @@ LLM INSTRUCTIONS:
 
 ### Unhealthy Pods
 ```
-monitoring               meshsat-status-heartbeat-29937989-jsnv9                           0/1   Error              0                   20h
-monitoring               meshsat-status-heartbeat-29938961-hzj5t                           0/1   Error              0                   4h20m
-monitoring               meshsat-status-heartbeat-29938962-srw8k                           0/1   Error              0                   4h19m
-velero                   monitoring-default-kopia-maintain-job-1790197917279-s5f69         0/1   Error              0                   71d
-velero                   velero-ui-687565868b-b9xr7                                        0/1   CrashLoopBackOff   15534 (4m58s ago)   79d
+monitoring               meshsat-status-heartbeat-29938961-hzj5t                           0/1   Error              0                   28h
+monitoring               meshsat-status-heartbeat-29938962-srw8k                           0/1   Error              0                   28h
+monitoring               meshsat-status-heartbeat-29940589-wrrch                           0/1   Error              0                   72m
+velero                   monitoring-default-kopia-maintain-job-1790197917279-s5f69         0/1   Error              0                   72d
+velero                   velero-ui-687565868b-b9xr7                                        0/1   CrashLoopBackOff   15861 (2m28s ago)   80d
 ```
 
 #### Unhealthy Pod Details
-
-**monitoring/meshsat-status-heartbeat-29937989-jsnv9:**
-```
-Events:                      <none>
-```
 
 **monitoring/meshsat-status-heartbeat-29938961-hzj5t:**
 ```
@@ -124,15 +119,20 @@ Events:                      <none>
 Events:                      <none>
 ```
 
+**monitoring/meshsat-status-heartbeat-29940589-wrrch:**
+```
+Events:                      <none>
+```
+
 **velero/monitoring-default-kopia-maintain-job-1790197917279-s5f69:**
 ```
 Events:
   Type     Reason           Age   From          Message
   ----     ------           ----  ----          -------
-  Warning  PolicyViolation  58m   kyverno-scan  policy REDACTED_50d055ab/require-drop-all fail: validation failure: Containers must drop `ALL` capabilities.
-  Warning  PolicyViolation  58m   kyverno-scan  policy require-run-as-nonroot/run-as-non-root fail: validation error: Running as root is not allowed. Either the field spec.securityContext.runAsNonRoot must be set to `true`, or the fields spec.containers[*].securityContext.runAsNonRoot, spec.initContainers[*].securityContext.runAsNonRoot, and spec.ephemeralContainers[*].securityContext.runAsNonRoot must be set to `true`. rule run-as-non-root[0] failed at path /spec/securityContext/runAsNonRoot/ rule run-as-non-root[1] failed at path /spec/containers/0/securityContext/
-  Warning  PolicyViolation  58m   kyverno-scan  policy restrict-seccomp-strict/check-seccomp-strict fail: validation error: Use of custom Seccomp profiles is disallowed. The fields spec.securityContext.seccompProfile.type, spec.containers[*].securityContext.seccompProfile.type, spec.initContainers[*].securityContext.seccompProfile.type, and spec.ephemeralContainers[*].securityContext.seccompProfile.type must be set to `RuntimeDefault` or `Localhost`. rule check-seccomp-strict[0] failed at path /spec/securityContext/seccompProfile/ rule check-seccomp-strict[1] failed at path /spec/containers/0/securityContext/
-  Warning  PolicyViolation  58m   kyverno-scan  policy disallow-privilege-escalation/privilege-escalation fail: validation error: Privilege escalation is disallowed. The fields spec.containers[*].securityContext.allowPrivilegeEscalation, spec.initContainers[*].securityContext.allowPrivilegeEscalation, and spec.ephemeralContainers[*].securityContext.allowPrivilegeEscalation must be set to `false`. rule privilege-escalation failed at path /spec/containers/0/securityContext/
+  Warning  PolicyViolation  52m   kyverno-scan  policy disallow-privilege-escalation/privilege-escalation fail: validation error: Privilege escalation is disallowed. The fields spec.containers[*].securityContext.allowPrivilegeEscalation, spec.initContainers[*].securityContext.allowPrivilegeEscalation, and spec.ephemeralContainers[*].securityContext.allowPrivilegeEscalation must be set to `false`. rule privilege-escalation failed at path /spec/containers/0/securityContext/
+  Warning  PolicyViolation  52m   kyverno-scan  policy require-run-as-nonroot/run-as-non-root fail: validation error: Running as root is not allowed. Either the field spec.securityContext.runAsNonRoot must be set to `true`, or the fields spec.containers[*].securityContext.runAsNonRoot, spec.initContainers[*].securityContext.runAsNonRoot, and spec.ephemeralContainers[*].securityContext.runAsNonRoot must be set to `true`. rule run-as-non-root[0] failed at path /spec/securityContext/runAsNonRoot/ rule run-as-non-root[1] failed at path /spec/containers/0/securityContext/
+  Warning  PolicyViolation  52m   kyverno-scan  policy restrict-seccomp-strict/check-seccomp-strict fail: validation error: Use of custom Seccomp profiles is disallowed. The fields spec.securityContext.seccompProfile.type, spec.containers[*].securityContext.seccompProfile.type, spec.initContainers[*].securityContext.seccompProfile.type, and spec.ephemeralContainers[*].securityContext.seccompProfile.type must be set to `RuntimeDefault` or `Localhost`. rule check-seccomp-strict[0] failed at path /spec/securityContext/seccompProfile/ rule check-seccomp-strict[1] failed at path /spec/containers/0/securityContext/
+  Warning  PolicyViolation  52m   kyverno-scan  policy REDACTED_50d055ab/require-drop-all fail: validation failure: Containers must drop `ALL` capabilities.
 ```
 
 **velero/velero-ui-687565868b-b9xr7:**
@@ -140,22 +140,22 @@ Events:
 Events:
   Type     Reason           Age                      From          Message
   ----     ------           ----                     ----          -------
-  Warning  PolicyViolation  57m                      kyverno-scan  policy require-run-as-nonroot/run-as-non-root fail: validation error: Running as root is not allowed. Either the field spec.securityContext.runAsNonRoot must be set to `true`, or the fields spec.containers[*].securityContext.runAsNonRoot, spec.initContainers[*].securityContext.runAsNonRoot, and spec.ephemeralContainers[*].securityContext.runAsNonRoot must be set to `true`. rule run-as-non-root[0] failed at path /spec/securityContext/runAsNonRoot/ rule run-as-non-root[1] failed at path /spec/containers/0/securityContext/
-  Warning  PolicyViolation  57m                      kyverno-scan  policy restrict-seccomp-strict/check-seccomp-strict fail: validation error: Use of custom Seccomp profiles is disallowed. The fields spec.securityContext.seccompProfile.type, spec.containers[*].securityContext.seccompProfile.type, spec.initContainers[*].securityContext.seccompProfile.type, and spec.ephemeralContainers[*].securityContext.seccompProfile.type must be set to `RuntimeDefault` or `Localhost`. rule check-seccomp-strict[0] failed at path /spec/securityContext/seccompProfile/ rule check-seccomp-strict[1] failed at path /spec/containers/0/securityContext/
-  Warning  PolicyViolation  57m                      kyverno-scan  policy disallow-privilege-escalation/privilege-escalation fail: validation error: Privilege escalation is disallowed. The fields spec.containers[*].securityContext.allowPrivilegeEscalation, spec.initContainers[*].securityContext.allowPrivilegeEscalation, and spec.ephemeralContainers[*].securityContext.allowPrivilegeEscalation must be set to `false`. rule privilege-escalation failed at path /spec/containers/0/securityContext/
-  Warning  PolicyViolation  57m                      kyverno-scan  policy REDACTED_50d055ab/require-drop-all fail: validation failure: Containers must drop `ALL` capabilities.
-  Normal   Pulled           44m (x6473 over 19d)     kubelet       spec.containers{velero-ui}: (combined from similar events): Successfully pulled image "docker.io/otwld/velero-ui:latest" in 1.254s (1.254s including waiting). Image size: 133792847 bytes.
-  Warning  Unhealthy        29m (x47079 over 19d)    kubelet       spec.containers{velero-ui}: Readiness probe failed: Get "http://10.0.6.103:3000/": dial tcp 10.0.6.103:3000: connect: connection refused
-  Warning  Unhealthy        14m (x8183 over 19d)     kubelet       spec.containers{velero-ui}: Liveness probe failed: Get "http://10.0.6.103:3000/": dial tcp 10.0.6.103:3000: connect: connection refused
-  Normal   Killing          14m (x2725 over 19d)     kubelet       spec.containers{velero-ui}: Container velero-ui failed liveness probe, will be restarted
+  Warning  PolicyViolation  52m                      kyverno-scan  policy require-run-as-nonroot/run-as-non-root fail: validation error: Running as root is not allowed. Either the field spec.securityContext.runAsNonRoot must be set to `true`, or the fields spec.containers[*].securityContext.runAsNonRoot, spec.initContainers[*].securityContext.runAsNonRoot, and spec.ephemeralContainers[*].securityContext.runAsNonRoot must be set to `true`. rule run-as-non-root[0] failed at path /spec/securityContext/runAsNonRoot/ rule run-as-non-root[1] failed at path /spec/containers/0/securityContext/
+  Warning  PolicyViolation  52m                      kyverno-scan  policy restrict-seccomp-strict/check-seccomp-strict fail: validation error: Use of custom Seccomp profiles is disallowed. The fields spec.securityContext.seccompProfile.type, spec.containers[*].securityContext.seccompProfile.type, spec.initContainers[*].securityContext.seccompProfile.type, and spec.ephemeralContainers[*].securityContext.seccompProfile.type must be set to `RuntimeDefault` or `Localhost`. rule check-seccomp-strict[0] failed at path /spec/securityContext/seccompProfile/ rule check-seccomp-strict[1] failed at path /spec/containers/0/securityContext/
+  Warning  PolicyViolation  52m                      kyverno-scan  policy REDACTED_50d055ab/require-drop-all fail: validation failure: Containers must drop `ALL` capabilities.
+  Warning  PolicyViolation  52m                      kyverno-scan  policy disallow-privilege-escalation/privilege-escalation fail: validation error: Privilege escalation is disallowed. The fields spec.containers[*].securityContext.allowPrivilegeEscalation, spec.initContainers[*].securityContext.allowPrivilegeEscalation, and spec.ephemeralContainers[*].securityContext.allowPrivilegeEscalation must be set to `false`. rule privilege-escalation failed at path /spec/containers/0/securityContext/
+  Normal   Pulled           23m (x6805 over 20d)     kubelet       spec.containers{velero-ui}: (combined from similar events): Successfully pulled image "docker.io/otwld/velero-ui:latest" in 996ms (996ms including waiting). Image size: 133792847 bytes.
+  Warning  Unhealthy        23m (x49297 over 20d)    kubelet       spec.containers{velero-ui}: Readiness probe failed: Get "http://10.0.6.103:3000/": dial tcp 10.0.6.103:3000: connect: connection refused
+  Warning  Unhealthy        9m22s (x8562 over 20d)   kubelet       spec.containers{velero-ui}: Liveness probe failed: Get "http://10.0.6.103:3000/": dial tcp 10.0.6.103:3000: connect: connection refused
+  Normal   Killing          9m22s (x2851 over 20d)   kubelet       spec.containers{velero-ui}: Container velero-ui failed liveness probe, will be restarted
 ```
 
 ### High Restart Pods (>3 restarts)
-- argocd/argocd-application-controller-0: 158 restarts
+- argocd/argocd-application-controller-0: 161 restarts
 - argocd/argocd-repo-server-7dfc645f84-hqhdh: 56 restarts
 - argocd/argocd-repo-server-7dfc645f84-xklbn: 4 restarts
 - argocd/argocd-server-64dd47d8bf-ntq7c: 29 restarts
-- awx/awx-operator-controller-manager-6ffdf98f6-8jv8s: 337 restarts
+- awx/awx-operator-controller-manager-6ffdf98f6-8jv8s: 340 restarts
 - awx/my-awx-task-756d768868-bslc2: 11 restarts
 - awx/my-awx-web-f9c4bb98d-wcn4j: 10 restarts
 - backup-gateway/backup-gateway-55f78944f6-chbwm: 5 restarts
@@ -170,8 +170,8 @@ Events:
 - cilium-spire/spire-agent-xk8cl: 281 restarts
 - cilium-spire/spire-agent-zqpt4: 288 restarts
 - cilium-spire/spire-server-0: 8 restarts
-- cnpg-system/cnpg-cloudnative-pg-6d8bdc546d-wzdfh: 223 restarts
-- cnpg-system/cnpg-cloudnative-pg-6d8bdc546d-zl8gc: 242 restarts
+- cnpg-system/cnpg-cloudnative-pg-6d8bdc546d-wzdfh: 224 restarts
+- cnpg-system/cnpg-cloudnative-pg-6d8bdc546d-zl8gc: 243 restarts
 - echo-server/echo-server-7b46895b56-bzhct: 4 restarts
 - external-secrets/external-secrets-cert-controller-7b5c8c9659-z4lhs: 4 restarts
 - external-secrets/external-secrets-webhook-57bfc8987-qw62w: 4 restarts
@@ -183,7 +183,7 @@ Events:
 - kube-system/cilium-envoy-nwfj5: 5 restarts
 - kube-system/cilium-envoy-z9854: 7 restarts
 - kube-system/cilium-g5h5t: 10 restarts
-- kube-system/cilium-operator-84c4fb58c7-jlhkp: 341 restarts
+- kube-system/cilium-operator-84c4fb58c7-jlhkp: 344 restarts
 - kube-system/cilium-qw7d6: 7 restarts
 - kube-system/coredns-589f44dc88-t2hc7: 4 restarts
 - kube-system/etcd-nlk8s-ctrl01: 6 restarts
@@ -192,16 +192,16 @@ Events:
 - kube-system/kube-apiserver-nlk8s-ctrl01: 50 restarts
 - kube-system/kube-apiserver-nlk8s-ctrl02: 18 restarts
 - kube-system/kube-apiserver-nlk8s-ctrl03: 126 restarts
-- kube-system/kube-controller-manager-nlk8s-ctrl01: 218 restarts
+- kube-system/kube-controller-manager-nlk8s-ctrl01: 220 restarts
 - kube-system/kube-controller-manager-nlk8s-ctrl02: 20 restarts
-- kube-system/kube-controller-manager-nlk8s-ctrl03: 210 restarts
+- kube-system/kube-controller-manager-nlk8s-ctrl03: 211 restarts
 - kube-system/kube-proxy-7jvns: 12 restarts
 - kube-system/kube-proxy-jvln5: 6 restarts
 - kube-system/kube-proxy-sg86x: 7 restarts
 - kube-system/kube-proxy-xhgkv: 5 restarts
-- kube-system/kube-scheduler-nlk8s-ctrl01: 206 restarts
+- kube-system/kube-scheduler-nlk8s-ctrl01: 207 restarts
 - kube-system/kube-scheduler-nlk8s-ctrl02: 12 restarts
-- kube-system/kube-scheduler-nlk8s-ctrl03: 218 restarts
+- kube-system/kube-scheduler-nlk8s-ctrl03: 219 restarts
 - kube-system/metrics-server-7f76dc54d5-gvlpm: 5 restarts
 - kube-system/tetragon-5gk99: 11 restarts
 - kube-system/tetragon-75hdg: 32 restarts
@@ -212,8 +212,8 @@ Events:
 - kube-system/tetragon-vbs6v: 26 restarts
 - REDACTED_d97cef76/REDACTED_d97cef76-auth-8f5d95bd5-fxp2n: 4 restarts
 - REDACTED_d97cef76/REDACTED_d97cef76-metrics-scraper-7685fd8b77-lvn4g: 4 restarts
-- kyverno/kyverno-admission-controller-584d7f7684-6k9gg: 297 restarts
-- kyverno/kyverno-reports-controller-7bbf4b866b-rq8pt: 304 restarts
+- kyverno/kyverno-admission-controller-584d7f7684-6k9gg: 299 restarts
+- kyverno/kyverno-reports-controller-7bbf4b866b-rq8pt: 306 restarts
 - logging/loki-0: 19 restarts
 - logging/loki-canary-bbplf: 14 restarts
 - logging/loki-canary-n69w2: 4 restarts
@@ -243,11 +243,11 @@ Events:
 - monitoring/monitoring-prometheus-node-exporter-vgp6b: 9 restarts
 - monitoring/monitoring-prometheus-node-exporter-wmcb8: 48 restarts
 - monitoring/prometheus-REDACTED_6dfbe9fc-0: 5 restarts
-- monitoring/prometheus-REDACTED_6dfbe9fc-1: 141 restarts
+- monitoring/prometheus-REDACTED_6dfbe9fc-1: 143 restarts
 - monitoring/thanos-compactor-0: 4 restarts
 - monitoring/thanos-query-5f9b54bf4-cjxr2: 4 restarts
 - monitoring/thanos-store-1: 4 restarts
-- nfs-provisioner/nfs-provisioner-REDACTED_5fef70be-75b84759cfvtflq: 341 restarts
+- nfs-provisioner/nfs-provisioner-REDACTED_5fef70be-75b84759cfvtflq: 344 restarts
 - reloader/reloader-reloader-59cd5bfbd4-kndb5: 4 restarts
 - synology-csi/synology-csi-controller-0: 4 restarts
 - synology-csi/synology-csi-node-4nxcz: 10 restarts
@@ -260,7 +260,7 @@ Events:
 - velero/node-agent-54dn2: 10 restarts
 - velero/node-agent-sm5xl: 6 restarts
 - velero/velero-f7fc5f448-4tcfl: 4 restarts
-- velero/velero-ui-687565868b-b9xr7: 15534 restarts
+- velero/velero-ui-687565868b-b9xr7: 15861 restarts
 - well-known/well-known-7b9498f5f5-sf659: 4 restarts
 
 ### Pending PVCs
@@ -272,20 +272,20 @@ _None - all certificates valid for 14+ days_
 ### Recent Warning Events
 ```
 NAMESPACE                LAST SEEN   TYPE      REASON            OBJECT                                                                  MESSAGE
-default                  57m         Warning   PolicyViolation   clusterpolicy/restrict-seccomp-strict                                   ReplicaSet monitoring/thanos-query-64dfd687dd: [autogen-check-seccomp-strict] fail; validation error: Use of custom Seccomp profiles is disallowed. The fields spec.securityContext.seccompProfile.type, spec.containers[*].securityContext.seccompProfile.type, spec.initContainers[*].securityContext.seccompProfile.type, and spec.ephemeralContainers[*].securityContext.seccompProfile.type must be set to `RuntimeDefault` or `Localhost`. rule autogen-check-seccomp-strict[0] failed at path /spec/template/spec/securityContext/seccompProfile/ rule autogen-check-seccomp-strict[1] failed at path /spec/template/spec/containers/0/securityContext/seccompProfile/
-default                  57m         Warning   PolicyViolation   clusterpolicy/disallow-host-path                                        Pod logging/promtail-lphvc: [host-path] fail; validation error: HostPath volumes are forbidden. The field spec.volumes[*].hostPath must be unset. rule host-path failed at path /spec/volumes/1/hostPath/
-awx                      45m         Warning   PolicyViolation   pod/automation-job-46593-pvjbn                                          policy REDACTED_50d055ab/adding-capabilities-strict pass: rule passed
-awx                      45m         Warning   PolicyViolation   pod/automation-job-46593-pvjbn                                          policy restrict-seccomp-strict/check-seccomp-strict fail: validation error: Use of custom Seccomp profiles is disallowed. The fields spec.securityContext.seccompProfile.type, spec.containers[*].securityContext.seccompProfile.type, spec.initContainers[*].securityContext.seccompProfile.type, and spec.ephemeralContainers[*].securityContext.seccompProfile.type must be set to `RuntimeDefault` or `Localhost`. rule check-seccomp-strict[0] failed at path /spec/securityContext/seccompProfile/ rule check-seccomp-strict[1] failed at path /spec/containers/0/securityContext/
-awx                      45m         Warning   PolicyViolation   pod/automation-job-46593-pvjbn                                          policy require-run-as-nonroot/run-as-non-root fail: validation error: Running as root is not allowed. Either the field spec.securityContext.runAsNonRoot must be set to `true`, or the fields spec.containers[*].securityContext.runAsNonRoot, spec.initContainers[*].securityContext.runAsNonRoot, and spec.ephemeralContainers[*].securityContext.runAsNonRoot must be set to `true`. rule run-as-non-root[0] failed at path /spec/securityContext/runAsNonRoot/ rule run-as-non-root[1] failed at path /spec/containers/0/securityContext/
-awx                      45m         Warning   PolicyViolation   pod/automation-job-46593-pvjbn                                          policy REDACTED_50d055ab/require-drop-all fail: validation failure: Containers must drop `ALL` capabilities.
-awx                      45m         Warning   PolicyViolation   pod/automation-job-46593-pvjbn                                          policy require-run-as-nonroot/run-as-non-root fail: validation error: Running as root is not allowed. Either the field spec.securityContext.runAsNonRoot must be set to `true`, or the fields spec.containers[*].securityContext.runAsNonRoot, spec.initContainers[*].securityContext.runAsNonRoot, and spec.ephemeralContainers[*].securityContext.runAsNonRoot must be set to `true`. rule run-as-non-root[0] failed at path /spec/securityContext/runAsNonRoot/ rule run-as-non-root[1] failed at path /spec/containers/0/securityContext/
-awx                      45m         Warning   PolicyViolation   pod/automation-job-46593-pvjbn                                          policy restrict-seccomp-strict/check-seccomp-strict fail: validation error: Use of custom Seccomp profiles is disallowed. The fields spec.securityContext.seccompProfile.type, spec.containers[*].securityContext.seccompProfile.type, spec.initContainers[*].securityContext.seccompProfile.type, and spec.ephemeralContainers[*].securityContext.seccompProfile.type must be set to `RuntimeDefault` or `Localhost`. rule check-seccomp-strict[0] failed at path /spec/securityContext/seccompProfile/ rule check-seccomp-strict[1] failed at path /spec/containers/0/securityContext/
-awx                      45m         Warning   PolicyViolation   pod/automation-job-46593-pvjbn                                          policy disallow-privilege-escalation/privilege-escalation fail: validation error: Privilege escalation is disallowed. The fields spec.containers[*].securityContext.allowPrivilegeEscalation, spec.initContainers[*].securityContext.allowPrivilegeEscalation, and spec.ephemeralContainers[*].securityContext.allowPrivilegeEscalation must be set to `false`. rule privilege-escalation failed at path /spec/containers/0/securityContext/
-awx                      24m         Warning   PolicyViolation   pod/automation-job-46595-cw99c                                          policy disallow-privilege-escalation/privilege-escalation fail: validation error: Privilege escalation is disallowed. The fields spec.containers[*].securityContext.allowPrivilegeEscalation, spec.initContainers[*].securityContext.allowPrivilegeEscalation, and spec.ephemeralContainers[*].securityContext.allowPrivilegeEscalation must be set to `false`. rule privilege-escalation failed at path /spec/containers/0/securityContext/
-awx                      24m         Warning   PolicyViolation   pod/automation-job-46595-cw99c                                          policy REDACTED_50d055ab/require-drop-all fail: validation failure: Containers must drop `ALL` capabilities.
-awx                      24m         Warning   PolicyViolation   pod/automation-job-46595-cw99c                                          policy REDACTED_50d055ab/adding-capabilities-strict pass: rule passed
-awx                      24m         Warning   PolicyViolation   pod/automation-job-46595-cw99c                                          policy restrict-seccomp-strict/check-seccomp-strict fail: validation error: Use of custom Seccomp profiles is disallowed. The fields spec.securityContext.seccompProfile.type, spec.containers[*].securityContext.seccompProfile.type, spec.initContainers[*].securityContext.seccompProfile.type, and spec.ephemeralContainers[*].securityContext.seccompProfile.type must be set to `RuntimeDefault` or `Localhost`. rule check-seccomp-strict[0] failed at path /spec/securityContext/seccompProfile/ rule check-seccomp-strict[1] failed at path /spec/containers/0/securityContext/
-awx                      24m         Warning   PolicyViolation   pod/automation-job-46595-cw99c                                          policy require-run-as-nonroot/run-as-non-root fail: validation error: Running as root is not allowed. Either the field spec.securityContext.runAsNonRoot must be set to `true`, or the fields spec.containers[*].securityContext.runAsNonRoot, spec.initContainers[*].securityContext.runAsNonRoot, and spec.ephemeralContainers[*].securityContext.runAsNonRoot must be set to `true`. rule run-as-non-root[0] failed at path /spec/securityContext/runAsNonRoot/ rule run-as-non-root[1] failed at path /spec/containers/0/securityContext/
+default                  52m         Warning   PolicyViolation   clusterpolicy/restrict-seccomp-strict                                   Pod kube-system/cilium-envoy-brdkr: [check-seccomp-strict] fail; validation error: Use of custom Seccomp profiles is disallowed. The fields spec.securityContext.seccompProfile.type, spec.containers[*].securityContext.seccompProfile.type, spec.initContainers[*].securityContext.seccompProfile.type, and spec.ephemeralContainers[*].securityContext.seccompProfile.type must be set to `RuntimeDefault` or `Localhost`. rule check-seccomp-strict[0] failed at path /spec/securityContext/seccompProfile/ rule check-seccomp-strict[1] failed at path /spec/containers/0/securityContext/seccompProfile/
+default                  9m          Warning   PolicyViolation   clusterpolicy/disallow-privilege-escalation                             Pod velero/awx-hetzner-kopia-maintain-job-1796439155913-k2qt6: [privilege-escalation] fail; validation error: Privilege escalation is disallowed. The fields spec.containers[*].securityContext.allowPrivilegeEscalation, spec.initContainers[*].securityContext.allowPrivilegeEscalation, and spec.ephemeralContainers[*].securityContext.allowPrivilegeEscalation must be set to `false`. rule privilege-escalation failed at path /spec/containers/0/securityContext/
+awx                      60m         Warning   PolicyViolation   pod/automation-job-46701-pdgkl                                          policy REDACTED_50d055ab/require-drop-all fail: validation failure: Containers must drop `ALL` capabilities.
+awx                      60m         Warning   PolicyViolation   pod/automation-job-46701-pdgkl                                          policy REDACTED_50d055ab/adding-capabilities-strict pass: rule passed
+awx                      60m         Warning   PolicyViolation   pod/automation-job-46701-pdgkl                                          policy disallow-privilege-escalation/privilege-escalation fail: validation error: Privilege escalation is disallowed. The fields spec.containers[*].securityContext.allowPrivilegeEscalation, spec.initContainers[*].securityContext.allowPrivilegeEscalation, and spec.ephemeralContainers[*].securityContext.allowPrivilegeEscalation must be set to `false`. rule privilege-escalation failed at path /spec/containers/0/securityContext/
+awx                      60m         Warning   PolicyViolation   pod/automation-job-46701-pdgkl                                          policy require-run-as-nonroot/run-as-non-root fail: validation error: Running as root is not allowed. Either the field spec.securityContext.runAsNonRoot must be set to `true`, or the fields spec.containers[*].securityContext.runAsNonRoot, spec.initContainers[*].securityContext.runAsNonRoot, and spec.ephemeralContainers[*].securityContext.runAsNonRoot must be set to `true`. rule run-as-non-root[0] failed at path /spec/securityContext/runAsNonRoot/ rule run-as-non-root[1] failed at path /spec/containers/0/securityContext/
+awx                      60m         Warning   PolicyViolation   pod/automation-job-46701-pdgkl                                          policy restrict-seccomp-strict/check-seccomp-strict fail: validation error: Use of custom Seccomp profiles is disallowed. The fields spec.securityContext.seccompProfile.type, spec.containers[*].securityContext.seccompProfile.type, spec.initContainers[*].securityContext.seccompProfile.type, and spec.ephemeralContainers[*].securityContext.seccompProfile.type must be set to `RuntimeDefault` or `Localhost`. rule check-seccomp-strict[0] failed at path /spec/securityContext/seccompProfile/ rule check-seccomp-strict[1] failed at path /spec/containers/0/securityContext/
+awx                      60m         Warning   PolicyViolation   pod/automation-job-46701-pdgkl                                          policy REDACTED_50d055ab/require-drop-all fail: validation failure: Containers must drop `ALL` capabilities.
+awx                      60m         Warning   PolicyViolation   pod/automation-job-46701-pdgkl                                          policy disallow-privilege-escalation/privilege-escalation fail: validation error: Privilege escalation is disallowed. The fields spec.containers[*].securityContext.allowPrivilegeEscalation, spec.initContainers[*].securityContext.allowPrivilegeEscalation, and spec.ephemeralContainers[*].securityContext.allowPrivilegeEscalation must be set to `false`. rule privilege-escalation failed at path /spec/containers/0/securityContext/
+awx                      29m         Warning   PolicyViolation   pod/automation-job-46702-ntwsz                                          policy require-run-as-nonroot/run-as-non-root fail: validation error: Running as root is not allowed. Either the field spec.securityContext.runAsNonRoot must be set to `true`, or the fields spec.containers[*].securityContext.runAsNonRoot, spec.initContainers[*].securityContext.runAsNonRoot, and spec.ephemeralContainers[*].securityContext.runAsNonRoot must be set to `true`. rule run-as-non-root[0] failed at path /spec/securityContext/runAsNonRoot/ rule run-as-non-root[1] failed at path /spec/containers/0/securityContext/
+awx                      29m         Warning   PolicyViolation   pod/automation-job-46702-ntwsz                                          policy restrict-seccomp-strict/check-seccomp-strict fail: validation error: Use of custom Seccomp profiles is disallowed. The fields spec.securityContext.seccompProfile.type, spec.containers[*].securityContext.seccompProfile.type, spec.initContainers[*].securityContext.seccompProfile.type, and spec.ephemeralContainers[*].securityContext.seccompProfile.type must be set to `RuntimeDefault` or `Localhost`. rule check-seccomp-strict[0] failed at path /spec/securityContext/seccompProfile/ rule check-seccomp-strict[1] failed at path /spec/containers/0/securityContext/
+awx                      29m         Warning   PolicyViolation   pod/automation-job-46702-ntwsz                                          policy REDACTED_50d055ab/require-drop-all fail: validation failure: Containers must drop `ALL` capabilities.
+awx                      29m         Warning   PolicyViolation   pod/automation-job-46702-ntwsz                                          policy REDACTED_50d055ab/adding-capabilities-strict pass: rule passed
+awx                      29m         Warning   PolicyViolation   pod/automation-job-46702-ntwsz                                          policy disallow-privilege-escalation/privilege-escalation fail: validation error: Privilege escalation is disallowed. The fields spec.containers[*].securityContext.allowPrivilegeEscalation, spec.initContainers[*].securityContext.allowPrivilegeEscalation, and spec.ephemeralContainers[*].securityContext.allowPrivilegeEscalation must be set to `false`. rule privilege-escalation failed at path /spec/containers/0/securityContext/
 ```
 
 ---
@@ -475,51 +475,51 @@ awx                      24m         Warning   PolicyViolation   pod/automation-
 ### Node Utilization
 ```
 NAME                 CPU(cores)   CPU(%)      MEMORY(bytes)   MEMORY(%)   
-nlk8s-ctrl01   1193m        29%         4248Mi          54%         
-nlk8s-ctrl03   2542m        63%         3799Mi          48%         
-nlk8s-node02    5764m        72%         8645Mi          88%         
-nlk8s-node03    3729m        46%         7653Mi          77%         
-nlk8s-node04    765m         9%          5079Mi          51%         
-nlk8s-node01    <unknown>    <unknown>   <unknown>       <unknown>   
+nlk8s-ctrl01   1161m        29%         4052Mi          51%         
+nlk8s-ctrl03   1332m        33%         3796Mi          48%         
+nlk8s-node02    5872m        73%         8360Mi          85%         
+nlk8s-node03    3337m        41%         7138Mi          72%         
+nlk8s-node04    556m         6%          4739Mi          48%         
 nlk8s-ctrl02   <unknown>    <unknown>   <unknown>       <unknown>   
+nlk8s-node01    <unknown>    <unknown>   <unknown>       <unknown>   
 ```
 
 ### Top 10 Pods by CPU
 ```
 NAMESPACE                NAME                                                              CPU(cores)   MEMORY(bytes)   
-monitoring               prometheus-REDACTED_6dfbe9fc-0                2072m        3879Mi          
-monitoring               prometheus-REDACTED_6dfbe9fc-1                1715m        3474Mi          
-kube-system              kube-apiserver-nlk8s-ctrl03                                 1075m        2334Mi          
-backup-gateway           backup-gateway-55f78944f6-chbwm                                   800m         535Mi           
-awx                      my-awx-task-756d768868-bslc2                                      607m         1582Mi          
-awx                      awx-operator-controller-manager-6ffdf98f6-8jv8s                   531m         97Mi            
-kube-system              cilium-jfgsw                                                      459m         353Mi           
-kube-system              etcd-nlk8s-ctrl03                                           450m         141Mi           
-kube-system              cilium-7rvww                                                      405m         349Mi           
-kube-system              tetragon-tbcc7                                                    360m         153Mi           
+monitoring               prometheus-REDACTED_6dfbe9fc-0                1894m        3694Mi          
+monitoring               prometheus-REDACTED_6dfbe9fc-1                1655m        3560Mi          
+backup-gateway           backup-gateway-55f78944f6-chbwm                                   1493m        747Mi           
+kube-system              cilium-7rvww                                                      758m         353Mi           
+kube-system              kube-apiserver-nlk8s-ctrl03                                 597m         2257Mi          
+kube-system              cilium-jfgsw                                                      354m         355Mi           
+kube-system              etcd-nlk8s-ctrl03                                           284m         145Mi           
+kube-system              tetragon-5gk99                                                    232m         164Mi           
+kube-system              cilium-nhh8q                                                      201m         283Mi           
+logging                  promtail-br4rf                                                    199m         94Mi            
 Metrics server not available
 ```
 
 ### Top 10 Pods by Memory
 ```
 NAMESPACE                NAME                                                              CPU(cores)   MEMORY(bytes)   
-monitoring               prometheus-REDACTED_6dfbe9fc-0                2072m        3879Mi          
-monitoring               prometheus-REDACTED_6dfbe9fc-1                1715m        3474Mi          
-kube-system              kube-apiserver-nlk8s-ctrl03                                 1075m        2334Mi          
-kube-system              kube-apiserver-nlk8s-ctrl01                                 132m         1988Mi          
-awx                      my-awx-task-756d768868-bslc2                                      607m         1582Mi          
-awx                      my-awx-web-f9c4bb98d-wcn4j                                        108m         1337Mi          
-logging                  loki-0                                                            43m          870Mi           
-monitoring               monitoring-grafana-7d6c5795b8-vbrmn                               12m          710Mi           
-monitoring               monitoring-grafana-7d6c5795b8-6cvtn                               83m          689Mi           
-monitoring               bgpalerter-b7bc9c8c-kdlv5                                         2m           567Mi           
+monitoring               prometheus-REDACTED_6dfbe9fc-0                1894m        3694Mi          
+monitoring               prometheus-REDACTED_6dfbe9fc-1                1655m        3560Mi          
+kube-system              kube-apiserver-nlk8s-ctrl03                                 597m         2257Mi          
+kube-system              kube-apiserver-nlk8s-ctrl01                                 102m         1888Mi          
+awx                      my-awx-task-756d768868-bslc2                                      65m          1393Mi          
+awx                      my-awx-web-f9c4bb98d-wcn4j                                        17m          1368Mi          
+logging                  loki-0                                                            47m          952Mi           
+backup-gateway           backup-gateway-55f78944f6-chbwm                                   1493m        747Mi           
+monitoring               monitoring-grafana-7d6c5795b8-vbrmn                               8m           723Mi           
+monitoring               monitoring-grafana-7d6c5795b8-6cvtn                               57m          692Mi           
 Metrics server not available
 ```
 
 ### Resource Requests/Limits Summary
 ```
 kube-system: CPU=2210m Mem=536Mi
-monitoring: CPU=2210m Mem=11008Mi
+monitoring: CPU=2200m Mem=10992Mi
 awx: CPU=1855m Mem=3552Mi
 ingress-nginx: CPU=1000m Mem=1024Mi
 logging: CPU=850m Mem=2944Mi
@@ -537,22 +537,22 @@ cnpg-system: CPU=130m Mem=400Mi
 ### PodDisruptionBudgets
 ```
 NAMESPACE         NAME                                              MIN AVAILABLE   MAX UNAVAILABLE   ALLOWED DISRUPTIONS   AGE
-argocd            argocd-application-controller                     1               N/A               0                     371d
-argocd            argocd-applicationset-controller                  1               N/A               0                     371d
-argocd            argocd-redis                                      1               N/A               0                     371d
-argocd            argocd-repo-server                                1               N/A               1                     371d
-argocd            argocd-server                                     1               N/A               1                     371d
-awx               awx-postgres-pdb                                  1               N/A               0                     371d
-awx               awx-task-pdb                                      1               N/A               0                     371d
-awx               awx-web-pdb                                       1               N/A               0                     371d
-backup-gateway    backup-gateway                                    1               N/A               1                     71d
-ingress-nginx     ingress-nginx-controller                          1               N/A               1                     371d
-kube-system       coredns-pdb                                       1               N/A               1                     371d
-kube-system       metrics-server-pdb                                1               N/A               0                     79d
-monitoring        monitoring-grafana                                1               N/A               1                     236d
-monitoring        monitoring-kube-prometheus-operator               1               N/A               0                     236d
-monitoring        monitoring-kube-state-metrics                     1               N/A               0                     236d
-nfs-provisioner   nfs-provisioner-REDACTED_5fef70be   N/A             1                 1                     371d
+argocd            argocd-application-controller                     1               N/A               0                     372d
+argocd            argocd-applicationset-controller                  1               N/A               0                     372d
+argocd            argocd-redis                                      1               N/A               0                     372d
+argocd            argocd-repo-server                                1               N/A               1                     372d
+argocd            argocd-server                                     1               N/A               1                     372d
+awx               awx-postgres-pdb                                  1               N/A               0                     372d
+awx               awx-task-pdb                                      1               N/A               0                     372d
+awx               awx-web-pdb                                       1               N/A               0                     372d
+backup-gateway    backup-gateway                                    1               N/A               1                     72d
+ingress-nginx     ingress-nginx-controller                          1               N/A               1                     372d
+kube-system       coredns-pdb                                       1               N/A               1                     372d
+kube-system       metrics-server-pdb                                1               N/A               0                     80d
+monitoring        monitoring-grafana                                1               N/A               1                     237d
+monitoring        monitoring-kube-prometheus-operator               1               N/A               0                     237d
+monitoring        monitoring-kube-state-metrics                     1               N/A               0                     237d
+nfs-provisioner   nfs-provisioner-REDACTED_5fef70be   N/A             1                 1                     372d
 ```
 
 ### CiliumNetworkPolicies
@@ -576,31 +576,31 @@ nfs-provisioner   nfs-provisioner-REDACTED_5fef70be   N/A             1         
 ### LoadBalancer Services
 ```
 NAMESPACE       NAME                       TYPE           CLUSTER-IP       EXTERNAL-IP     PORT(S)                      AGE
-ingress-nginx   ingress-nginx-controller   LoadBalancer   10.103.32.106    10.0.X.X   80:31689/TCP,443:30327/TCP   393d
-kube-system     clustermesh-apiserver      LoadBalancer   10.102.123.248   10.0.X.X   2379:30462/TCP               362d
-kube-system     hubble-relay-lb            LoadBalancer   10.110.32.130    10.0.X.X   80:30629/TCP                 370d
-logging         promtail-syslog            LoadBalancer   10.105.64.19     10.0.X.X   514:30623/TCP                368d
-pihole          pihole-dns-lb              LoadBalancer   10.99.196.72     10.0.X.X   53:31803/UDP                 370d
-pihole          pihole-dns-tcp-lb          LoadBalancer   10.106.199.199   10.0.X.X   53:30438/TCP                 370d
+ingress-nginx   ingress-nginx-controller   LoadBalancer   10.103.32.106    10.0.X.X   80:31689/TCP,443:30327/TCP   394d
+kube-system     clustermesh-apiserver      LoadBalancer   10.102.123.248   10.0.X.X   2379:30462/TCP               363d
+kube-system     hubble-relay-lb            LoadBalancer   10.110.32.130    10.0.X.X   80:30629/TCP                 371d
+logging         promtail-syslog            LoadBalancer   10.105.64.19     10.0.X.X   514:30623/TCP                369d
+pihole          pihole-dns-lb              LoadBalancer   10.99.196.72     10.0.X.X   53:31803/UDP                 371d
+pihole          pihole-dns-tcp-lb          LoadBalancer   10.106.199.199   10.0.X.X   53:30438/TCP                 371d
 ```
 
 ### Ingresses
 ```
 NAMESPACE              NAME                   CLASS   HOSTS                                                   ADDRESS         PORTS     AGE
-argocd                 argocd-server          nginx   argocd.example.net                              10.0.X.X   80, 443   373d
-awx                    awx                    nginx   awx.example.net                                 10.0.X.X   80        372d
-bentopdf               bentopdf               nginx   bentopdf.example.net                            10.0.X.X   80        369d
-echo-server            echo-server            nginx   echo.example.net                                10.0.X.X   80        263d
-gatus                  gatus                  nginx   nl-gatus.example.net                            10.0.X.X   80, 443   352d
-kube-system            hubble-ui              nginx   nl-hubble.example.net                           10.0.X.X   80        357d
-REDACTED_d97cef76   REDACTED_d97cef76   nginx   nl-k8s.example.net                              10.0.X.X   80        356d
-monitoring             goldpinger             nginx   goldpinger.example.net                          10.0.X.X   80        361d
-monitoring             grafana                nginx   grafana.example.net                             10.0.X.X   80        372d
-monitoring             prometheus             nginx   nl-prometheus.example.net                       10.0.X.X   80        356d
-monitoring             thanos-query           nginx   nl-thanos.example.net                           10.0.X.X   80        357d
-pihole                 pihole-ingress         nginx   pihole.example.net                              10.0.X.X   80        374d
-velero                 velero-ui              nginx   velero.example.net                              10.0.X.X   80        373d
-well-known             well-known             nginx   status.example.net,kyriakos.papadopoulos.tech   10.0.X.X   80, 443   351d
+argocd                 argocd-server          nginx   argocd.example.net                              10.0.X.X   80, 443   374d
+awx                    awx                    nginx   awx.example.net                                 10.0.X.X   80        373d
+bentopdf               bentopdf               nginx   bentopdf.example.net                            10.0.X.X   80        370d
+echo-server            echo-server            nginx   echo.example.net                                10.0.X.X   80        264d
+gatus                  gatus                  nginx   nl-gatus.example.net                            10.0.X.X   80, 443   353d
+kube-system            hubble-ui              nginx   nl-hubble.example.net                           10.0.X.X   80        358d
+REDACTED_d97cef76   REDACTED_d97cef76   nginx   nl-k8s.example.net                              10.0.X.X   80        357d
+monitoring             goldpinger             nginx   goldpinger.example.net                          10.0.X.X   80        362d
+monitoring             grafana                nginx   grafana.example.net                             10.0.X.X   80        373d
+monitoring             prometheus             nginx   nl-prometheus.example.net                       10.0.X.X   80        357d
+monitoring             thanos-query           nginx   nl-thanos.example.net                           10.0.X.X   80        358d
+pihole                 pihole-ingress         nginx   pihole.example.net                              10.0.X.X   80        375d
+velero                 velero-ui              nginx   velero.example.net                              10.0.X.X   80        374d
+well-known             well-known             nginx   status.example.net,kyriakos.papadopoulos.tech   10.0.X.X   80, 443   352d
 ```
 
 ---
@@ -616,16 +616,16 @@ well-known             well-known             nginx   status.example.net,kyriako
 ### StorageClasses
 ```
 NAME                                      PROVISIONER                                                     RECLAIMPOLICY   VOLUMEBINDINGMODE   ALLOWVOLUMEEXPANSION   AGE
-nfs-client                                cluster.local/nfs-provisioner-REDACTED_5fef70be   Delete          Immediate           true                   374d
-nfs-sc                                    kubernetes.io/no-provisioner                                    Retain          Immediate           true                   394d
-synology-csi-iscsi-delete                 csi.san.synology.com                                            Delete          Immediate           true                   371d
-synology-csi-iscsi-retain                 csi.san.synology.com                                            Retain          Immediate           true                   371d
-synology-csi-nfs-delete                   csi.san.synology.com                                            Delete          Immediate           true                   371d
-synology-csi-nfs-retain                   csi.san.synology.com                                            Retain          Immediate           true                   371d
-REDACTED_4f3da73d   csi.san.synology.com                                            Delete          Immediate           true                   371d
-REDACTED_b280aec5   csi.san.synology.com                                            Retain          Immediate           true                   371d
-synology-csi-smb-delete                   csi.san.synology.com                                            Delete          Immediate           true                   371d
-synology-csi-smb-retain                   csi.san.synology.com                                            Retain          Immediate           true                   371d
+nfs-client                                cluster.local/nfs-provisioner-REDACTED_5fef70be   Delete          Immediate           true                   375d
+nfs-sc                                    kubernetes.io/no-provisioner                                    Retain          Immediate           true                   395d
+synology-csi-iscsi-delete                 csi.san.synology.com                                            Delete          Immediate           true                   372d
+synology-csi-iscsi-retain                 csi.san.synology.com                                            Retain          Immediate           true                   372d
+synology-csi-nfs-delete                   csi.san.synology.com                                            Delete          Immediate           true                   372d
+synology-csi-nfs-retain                   csi.san.synology.com                                            Retain          Immediate           true                   372d
+REDACTED_4f3da73d   csi.san.synology.com                                            Delete          Immediate           true                   372d
+REDACTED_b280aec5   csi.san.synology.com                                            Retain          Immediate           true                   372d
+synology-csi-smb-delete                   csi.san.synology.com                                            Delete          Immediate           true                   372d
+synology-csi-smb-retain                   csi.san.synology.com                                            Retain          Immediate           true                   372d
 ```
 
 ---
@@ -649,8 +649,8 @@ synology-csi-smb-retain                   csi.san.synology.com                  
 ### Schedules
 ```
 NAME            STATUS    SCHEDULE    LASTBACKUP   AGE    PAUSED
-daily-backup    Enabled   0 2 * * *   62m          373d   false
-weekly-backup   Enabled   0 3 * * 0   5d           373d   false
+daily-backup    Enabled   0 2 * * *   61m          374d   false
+weekly-backup   Enabled   0 3 * * 0   6d           374d   false
 ```
 
 ### Recent Backups (last 5)
@@ -690,117 +690,117 @@ tetragon            	kube-system           	7       	2025-12-20 22:35:40.0302825
 ### All Namespaces
 ```
 NAME                     STATUS   AGE
-argocd                   Active   373d
-awx                      Active   394d
-backup-gateway           Active   71d
-bentopdf                 Active   369d
-cert-manager             Active   368d
-cilium-secrets           Active   370d
-cilium-spire             Active   370d
-cnpg-system              Active   102d
-default                  Active   395d
-echo-server              Active   263d
-external-secrets         Active   369d
-gatus                    Active   352d
-REDACTED_01b50c5d   Active   374d
-ingress-nginx            Active   393d
-kube-node-lease          Active   395d
-kube-public              Active   395d
-kube-system              Active   395d
-REDACTED_d97cef76     Active   356d
-kyverno                  Active   74d
-logging                  Active   368d
-monitoring               Active   394d
-nfs-provisioner          Active   393d
-opentofu-ns              Active   393d
-pihole                   Active   374d
-production               Active   374d
-reloader                 Active   80d
-synology-csi             Active   371d
-velero                   Active   373d
-well-known               Active   351d
+argocd                   Active   374d
+awx                      Active   395d
+backup-gateway           Active   72d
+bentopdf                 Active   370d
+cert-manager             Active   369d
+cilium-secrets           Active   371d
+cilium-spire             Active   371d
+cnpg-system              Active   103d
+default                  Active   396d
+echo-server              Active   264d
+external-secrets         Active   370d
+gatus                    Active   353d
+REDACTED_01b50c5d   Active   375d
+ingress-nginx            Active   394d
+kube-node-lease          Active   396d
+kube-public              Active   396d
+kube-system              Active   396d
+REDACTED_d97cef76     Active   357d
+kyverno                  Active   75d
+logging                  Active   369d
+monitoring               Active   395d
+nfs-provisioner          Active   394d
+opentofu-ns              Active   394d
+pihole                   Active   375d
+production               Active   375d
+reloader                 Active   81d
+synology-csi             Active   372d
+velero                   Active   374d
+well-known               Active   352d
 ```
 
 ### All Deployments
 ```
 NAMESPACE                NAME                                              READY   UP-TO-DATE   AVAILABLE   AGE
-argocd                   argocd-applicationset-controller                  1/1     1            1           373d
-argocd                   argocd-notifications-controller                   1/1     1            1           264d
-argocd                   argocd-redis                                      1/1     1            1           373d
-argocd                   argocd-repo-server                                2/2     2            2           373d
-argocd                   argocd-server                                     2/2     2            2           373d
-awx                      awx-operator-controller-manager                   1/1     1            1           394d
-awx                      my-awx-task                                       1/1     1            1           394d
-awx                      my-awx-web                                        1/1     1            1           394d
-backup-gateway           backup-gateway                                    2/2     2            2           71d
-bentopdf                 bentopdf                                          1/1     1            1           369d
-cert-manager             cert-manager                                      1/1     1            1           368d
-cert-manager             cert-manager-cainjector                           1/1     1            1           368d
-cert-manager             cert-manager-webhook                              1/1     1            1           368d
-cnpg-system              cnpg-cloudnative-pg                               2/2     2            2           102d
-echo-server              echo-server                                       1/1     1            1           263d
-external-secrets         external-secrets                                  1/1     1            1           369d
-external-secrets         external-secrets-cert-controller                  1/1     1            1           369d
-external-secrets         external-secrets-webhook                          1/1     1            1           369d
-gatus                    gatus                                             1/1     1            1           352d
-REDACTED_01b50c5d   REDACTED_ab04b573-v2                         2/2     2            2           374d
-ingress-nginx            ingress-nginx-controller                          2/2     2            2           393d
-kube-system              cilium-operator                                   1/1     1            1           370d
-kube-system              clustermesh-apiserver                             1/1     1            1           362d
-kube-system              coredns                                           2/2     2            2           395d
-kube-system              hubble-relay                                      1/1     1            1           370d
-kube-system              hubble-ui                                         1/1     1            1           370d
-kube-system              metrics-server                                    1/1     1            1           79d
-kube-system              tetragon-operator                                 1/1     1            1           349d
-REDACTED_d97cef76     REDACTED_d97cef76-api                          1/1     1            1           356d
-REDACTED_d97cef76     REDACTED_d97cef76-auth                         1/1     1            1           356d
-REDACTED_d97cef76     REDACTED_d97cef76-kong                         1/1     1            1           356d
-REDACTED_d97cef76     REDACTED_d97cef76-metrics-scraper              1/1     1            1           356d
-REDACTED_d97cef76     REDACTED_d97cef76-web                          1/1     1            1           356d
-kyverno                  kyverno-admission-controller                      1/1     1            1           74d
-kyverno                  kyverno-reports-controller                        1/1     1            1           74d
-monitoring               bgpalerter                                        1/1     1            1           354d
-monitoring               monitoring-grafana                                2/2     2            2           236d
-monitoring               monitoring-kube-prometheus-operator               1/1     1            1           236d
-monitoring               monitoring-kube-state-metrics                     1/1     1            1           236d
-monitoring               snmp-exporter                                     1/1     1            1           356d
-monitoring               thanos-query                                      2/2     2            2           357d
-nfs-provisioner          nfs-provisioner-REDACTED_5fef70be   1/1     1            1           393d
-pihole                   pihole                                            1/1     1            1           369d
-reloader                 reloader-reloader                                 1/1     1            1           80d
-velero                   velero                                            1/1     1            1           373d
-velero                   velero-ui                                         0/1     1            0           373d
-well-known               well-known                                        1/1     1            1           351d
+argocd                   argocd-applicationset-controller                  1/1     1            1           374d
+argocd                   argocd-notifications-controller                   1/1     1            1           265d
+argocd                   argocd-redis                                      1/1     1            1           374d
+argocd                   argocd-repo-server                                2/2     2            2           374d
+argocd                   argocd-server                                     2/2     2            2           374d
+awx                      awx-operator-controller-manager                   1/1     1            1           395d
+awx                      my-awx-task                                       1/1     1            1           395d
+awx                      my-awx-web                                        1/1     1            1           395d
+backup-gateway           backup-gateway                                    2/2     2            2           72d
+bentopdf                 bentopdf                                          1/1     1            1           370d
+cert-manager             cert-manager                                      1/1     1            1           369d
+cert-manager             cert-manager-cainjector                           1/1     1            1           369d
+cert-manager             cert-manager-webhook                              1/1     1            1           369d
+cnpg-system              cnpg-cloudnative-pg                               2/2     2            2           103d
+echo-server              echo-server                                       1/1     1            1           264d
+external-secrets         external-secrets                                  1/1     1            1           370d
+external-secrets         external-secrets-cert-controller                  1/1     1            1           370d
+external-secrets         external-secrets-webhook                          1/1     1            1           370d
+gatus                    gatus                                             1/1     1            1           353d
+REDACTED_01b50c5d   REDACTED_ab04b573-v2                         2/2     2            2           375d
+ingress-nginx            ingress-nginx-controller                          2/2     2            2           394d
+kube-system              cilium-operator                                   1/1     1            1           371d
+kube-system              clustermesh-apiserver                             1/1     1            1           363d
+kube-system              coredns                                           2/2     2            2           396d
+kube-system              hubble-relay                                      1/1     1            1           371d
+kube-system              hubble-ui                                         1/1     1            1           371d
+kube-system              metrics-server                                    1/1     1            1           80d
+kube-system              tetragon-operator                                 1/1     1            1           350d
+REDACTED_d97cef76     REDACTED_d97cef76-api                          1/1     1            1           357d
+REDACTED_d97cef76     REDACTED_d97cef76-auth                         1/1     1            1           357d
+REDACTED_d97cef76     REDACTED_d97cef76-kong                         1/1     1            1           357d
+REDACTED_d97cef76     REDACTED_d97cef76-metrics-scraper              1/1     1            1           357d
+REDACTED_d97cef76     REDACTED_d97cef76-web                          1/1     1            1           357d
+kyverno                  kyverno-admission-controller                      1/1     1            1           75d
+kyverno                  kyverno-reports-controller                        1/1     1            1           75d
+monitoring               bgpalerter                                        1/1     1            1           355d
+monitoring               monitoring-grafana                                2/2     2            2           237d
+monitoring               monitoring-kube-prometheus-operator               1/1     1            1           237d
+monitoring               monitoring-kube-state-metrics                     1/1     1            1           237d
+monitoring               snmp-exporter                                     1/1     1            1           357d
+monitoring               thanos-query                                      2/2     2            2           358d
+nfs-provisioner          nfs-provisioner-REDACTED_5fef70be   1/1     1            1           394d
+pihole                   pihole                                            1/1     1            1           370d
+reloader                 reloader-reloader                                 1/1     1            1           81d
+velero                   velero                                            1/1     1            1           374d
+velero                   velero-ui                                         0/1     1            0           374d
+well-known               well-known                                        1/1     1            1           352d
 ```
 
 ### All StatefulSets
 ```
 NAMESPACE      NAME                                                   READY   AGE
-argocd         argocd-application-controller                          1/1     373d
-awx            my-awx-postgres-15                                     1/1     394d
-cilium-spire   spire-server                                           1/1     370d
-logging        loki                                                   1/1     349d
-monitoring     alertmanager-monitoring-kube-prometheus-alertmanager   2/2     236d
-monitoring     prometheus-REDACTED_6dfbe9fc       2/2     236d
-monitoring     thanos-compactor                                       1/1     79d
-monitoring     thanos-store                                           2/2     357d
-synology-csi   synology-csi-controller                                1/1     371d
+argocd         argocd-application-controller                          1/1     374d
+awx            my-awx-postgres-15                                     1/1     395d
+cilium-spire   spire-server                                           1/1     371d
+logging        loki                                                   1/1     350d
+monitoring     alertmanager-monitoring-kube-prometheus-alertmanager   2/2     237d
+monitoring     prometheus-REDACTED_6dfbe9fc       2/2     237d
+monitoring     thanos-compactor                                       1/1     80d
+monitoring     thanos-store                                           2/2     358d
+synology-csi   synology-csi-controller                                1/1     372d
 ```
 
 ### All DaemonSets
 ```
 NAMESPACE      NAME                                  DESIRED   CURRENT   READY   UP-TO-DATE   AVAILABLE   NODE SELECTOR            AGE
-cilium-spire   spire-agent                           5         5         5       5            5           <none>                   370d
-kube-system    cilium                                7         7         5       7            5           kubernetes.io/os=linux   370d
-kube-system    cilium-envoy                          7         7         5       7            5           kubernetes.io/os=linux   370d
-kube-system    kube-proxy                            7         7         5       7            5           kubernetes.io/os=linux   109d
-kube-system    tetragon                              5         5         5       5            5           <none>                   349d
-logging        loki-canary                           3         3         3       3            3           <none>                   357d
-logging        promtail                              5         5         5       5            5           <none>                   368d
-monitoring     goldpinger                            5         5         5       5            5           <none>                   361d
-monitoring     monitoring-prometheus-node-exporter   5         5         5       5            5           kubernetes.io/os=linux   236d
-synology-csi   synology-csi-node                     7         7         5       7            5           <none>                   371d
-velero         node-agent                            3         3         3       3            3           <none>                   128d
+cilium-spire   spire-agent                           5         5         5       5            5           <none>                   371d
+kube-system    cilium                                7         7         5       7            5           kubernetes.io/os=linux   371d
+kube-system    cilium-envoy                          7         7         5       7            5           kubernetes.io/os=linux   371d
+kube-system    kube-proxy                            7         7         5       7            5           kubernetes.io/os=linux   110d
+kube-system    tetragon                              5         5         5       5            5           <none>                   350d
+logging        loki-canary                           3         3         3       3            3           <none>                   358d
+logging        promtail                              5         5         5       5            5           <none>                   369d
+monitoring     goldpinger                            5         5         5       5            5           <none>                   362d
+monitoring     monitoring-prometheus-node-exporter   5         5         5       5            5           kubernetes.io/os=linux   237d
+synology-csi   synology-csi-node                     7         7         5       7            5           <none>                   372d
+velero         node-agent                            3         3         3       3            3           <none>                   129d
 ```
 
 ---
