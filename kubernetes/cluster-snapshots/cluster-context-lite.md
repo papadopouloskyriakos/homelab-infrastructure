@@ -3,21 +3,21 @@
 LLM: Compact cluster snapshot for quick analysis. Use cluster-context-full.md for deep troubleshooting.
 -->
 
-**Generated:** 2026-12-06 03:00:01 UTC | **Host:** nlk8s-ctrl01 | **v3.1.0**
+**Generated:** 2026-12-07 03:00:01 UTC | **Host:** nlk8s-ctrl01 | **v3.1.0**
 
-## Health: CRITICAL ⚠️
+## Health: DEGRADED ⚠️
 
 | Check | Value |
 |-------|-------|
-| Unhealthy Pods | 6 |
+| Unhealthy Pods | 5 |
 | Pending PVCs | 0 |
-| Total Restarts | 23095 |
+| Total Restarts | 23405 |
 
 ## Topology
 
 - **K8s:** v1.36.3 | **CNI:** Cilium 1.20.0
 - **Nodes:** 7 (3 control-plane, 4 workers)
-- **Pods:** 177
+- **Pods:** 175
 
 ### Nodes
 - **nlk8s-ctrl01** (control-plane) 10.0.X.X | CPU:4 Mem:8002620Ki | Taints:node-role.kubernetes.io/control-plane=:NoSchedule
@@ -32,16 +32,15 @@ LLM: Compact cluster snapshot for quick analysis. Use cluster-context-full.md fo
 
 ### Unhealthy Pods
 ```
-monitoring               meshsat-status-heartbeat-29940727-5bmt9                           0/1   Error               0                   22h
-monitoring               meshsat-status-heartbeat-29941660-phhgp                           0/1   Error               0                   7h21m
-monitoring               meshsat-status-heartbeat-29941969-n6jql                           0/1   Error               0                   132m
-velero                   monitoring-default-kopia-maintain-job-1790197917279-s5f69         0/1   Error               0                   73d
-velero                   velero-ui-687565868b-b9xr7                                        0/1   CrashLoopBackOff    16171 (4m38s ago)   81d
-velero                   weekly-backup-20261206030041-lpb6j                                0/1   ContainerCreating   0                   2s
+monitoring               meshsat-status-heartbeat-29940727-5bmt9                           0/1   Error              0                 46h
+monitoring               meshsat-status-heartbeat-29941660-phhgp                           0/1   Error              0                 31h
+monitoring               meshsat-status-heartbeat-29941969-n6jql                           0/1   Error              0                 26h
+velero                   monitoring-default-kopia-maintain-job-1790197917279-s5f69         0/1   Error              0                 74d
+velero                   velero-ui-687565868b-b9xr7                                        0/1   CrashLoopBackOff   16477 (55s ago)   82d
 ```
 
 ### High Restart Pods (>3)
-argocd/argocd-application-controller-0: 163 restarts
+argocd/argocd-application-controller-0: 165 restarts
 argocd/argocd-repo-server-7dfc645f84-hqhdh: 56 restarts
 argocd/argocd-repo-server-7dfc645f84-xklbn: 4 restarts
 argocd/argocd-server-64dd47d8bf-ntq7c: 29 restarts
@@ -61,7 +60,7 @@ cilium-spire/spire-agent-xk8cl: 281 restarts
 cilium-spire/spire-agent-zqpt4: 288 restarts
 cilium-spire/spire-server-0: 8 restarts
 cnpg-system/cnpg-cloudnative-pg-6d8bdc546d-wzdfh: 251 restarts
-cnpg-system/cnpg-cloudnative-pg-6d8bdc546d-zl8gc: 264 restarts
+cnpg-system/cnpg-cloudnative-pg-6d8bdc546d-zl8gc: 265 restarts
 echo-server/echo-server-7b46895b56-bzhct: 4 restarts
 external-secrets/external-secrets-cert-controller-7b5c8c9659-z4lhs: 4 restarts
 external-secrets/external-secrets-webhook-57bfc8987-qw62w: 4 restarts
@@ -118,7 +117,7 @@ logging/promtail-m2gzm: 13 restarts
 logging/promtail-ng69s: 17 restarts
 monitoring/bgpalerter-b7bc9c8c-kdlv5: 33 restarts
 monitoring/goldpinger-fjpnh: 12 restarts
-monitoring/goldpinger-gb4mq: 21 restarts
+monitoring/goldpinger-gb4mq: 22 restarts
 monitoring/goldpinger-rb96x: 11 restarts
 monitoring/goldpinger-scljk: 6 restarts
 monitoring/goldpinger-t8x65: 12 restarts
@@ -150,16 +149,16 @@ synology-csi/synology-csi-node-zch7n: 47 restarts
 velero/node-agent-54dn2: 10 restarts
 velero/node-agent-sm5xl: 6 restarts
 velero/velero-f7fc5f448-4tcfl: 4 restarts
-velero/velero-ui-687565868b-b9xr7: 16171 restarts
+velero/velero-ui-687565868b-b9xr7: 16477 restarts
 well-known/well-known-7b9498f5f5-sf659: 4 restarts
 
 ### Recent Warnings (5)
 ```
-kube-system              13m         Warning   Unhealthy         pod/etcd-nlk8s-ctrl03                                             Readiness probe failed: HTTP probe failed with statuscode: 503
-monitoring               13m         Warning   Unhealthy         pod/monitoring-kube-state-metrics-75f9fff55b-prwns                      Liveness probe failed: HTTP probe failed with statuscode: 503
-kube-system              13m         Warning   Unhealthy         pod/kube-apiserver-nlk8s-ctrl03                                   Readiness probe failed: HTTP probe failed with statuscode: 500
-kube-system              13m         Warning   Unhealthy         pod/kube-apiserver-nlk8s-ctrl01                                   Readiness probe failed: HTTP probe failed with statuscode: 500
-argocd                   7m12s       Warning   Unhealthy         pod/argocd-repo-server-7dfc645f84-hqhdh                                 Liveness probe failed: Get "http://10.0.6.194:8084/healthz?full=true": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+velero                   56m         Warning   PolicyViolation   deployment/velero-ui                                                    policy disallow-privilege-escalation/autogen-privilege-escalation fail: validation error: Privilege escalation is disallowed. The fields spec.containers[*].securityContext.allowPrivilegeEscalation, spec.initContainers[*].securityContext.allowPrivilegeEscalation, and spec.ephemeralContainers[*].securityContext.allowPrivilegeEscalation must be set to `false`. rule autogen-privilege-escalation failed at path /spec/template/spec/containers/0/securityContext/
+velero                   56m         Warning   PolicyViolation   deployment/velero                                                       policy restrict-seccomp-strict/autogen-check-seccomp-strict fail: validation error: Use of custom Seccomp profiles is disallowed. The fields spec.securityContext.seccompProfile.type, spec.containers[*].securityContext.seccompProfile.type, spec.initContainers[*].securityContext.seccompProfile.type, and spec.ephemeralContainers[*].securityContext.seccompProfile.type must be set to `RuntimeDefault` or `Localhost`. rule autogen-check-seccomp-strict[0] failed at path /spec/template/spec/securityContext/seccompProfile/ rule autogen-check-seccomp-strict[1] failed at path /spec/template/spec/initContainers/0/securityContext/
+logging                  59m         Warning   Unhealthy         pod/promtail-5jr9j                                                      Readiness probe failed: Get "http://10.0.6.168:3101/ready": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+velero                   59m         Warning   Unhealthy         pod/velero-ui-687565868b-b9xr7                                          Liveness probe failed: Get "http://10.0.6.103:3000/": dial tcp 10.0.6.103:3000: connect: connection refused
+velero                   13m         Warning   Unhealthy         pod/velero-ui-687565868b-b9xr7                                          Readiness probe failed: Get "http://10.0.6.103:3000/": dial tcp 10.0.6.103:3000: connect: connection refused
 ```
 
 ## Key Resources
