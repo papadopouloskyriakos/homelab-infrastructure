@@ -23,7 +23,9 @@ spec:
       serviceAccountName: velero
       containers:
       - name: velero-ui
-        image: docker.io/otwld/velero-ui:latest
+        # Pinned: on :latest, v0.11.0 (12 October 2026) removed the default login and
+        # signing key and the pod crash-looped on all three clusters until 8 December 2026.
+        image: docker.io/otwld/velero-ui:0.12.0
         ports:
         - name: http
           containerPort: 3000
@@ -33,6 +35,24 @@ spec:
           value: velero
         - name: NEXT_PUBLIC_VELERO_API_URL
           value: ""
+        # Required since v0.11.0; values come from OpenBao secret/k8s/velero/ui-auth.
+        - name: AUTH_SECRET_PASSPHRASE
+          valueFrom:
+            secretKeyRef:
+              name: velero-ui-auth
+              key: secret_passphrase
+        - name: BASIC_AUTH_ENABLED
+          value: "true"
+        - name: BASIC_AUTH_USERNAME
+          valueFrom:
+            secretKeyRef:
+              name: velero-ui-auth
+              key: username
+        - name: BASIC_AUTH_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: velero-ui-auth
+              key: password
         resources:
           requests:
             cpu: 50m
@@ -42,13 +62,13 @@ spec:
             memory: 256Mi
         livenessProbe:
           httpGet:
-            path: /
+            path: /health/live
             port: 3000
           initialDelaySeconds: 30
           periodSeconds: 30
         readinessProbe:
           httpGet:
-            path: /
+            path: /health/ready
             port: 3000
           initialDelaySeconds: 5
           periodSeconds: 10
