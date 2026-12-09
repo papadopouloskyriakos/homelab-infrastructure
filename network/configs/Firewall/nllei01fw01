@@ -303,6 +303,10 @@ interface Tunnel13
  tunnel mode ipsec ipv4
  tunnel protection ipsec profile VTI-PROFILE
 !
+!
+time-range UNIFY01_UPDATE_TEMP
+ absolute end 17:10 10 December 2026
+!
 boot system disk0:/asa9-16-4-lfbff-k8.SPA
 ftp mode passive
 clock timezone CET 1
@@ -1069,6 +1073,9 @@ access-list inside_cctv_access_in extended permit tcp object nlunify01 object nl
 access-list inside_cctv_access_in extended permit object-group TCPUDP object nlunify01 object-group eu-nlgr-freeipa01 eq domain 
 access-list inside_cctv_access_in extended permit tcp any object nlsmtp-gpg01 eq smtp 
 access-list inside_cctv_access_in extended deny tcp any any eq smtp 
+access-list inside_cctv_access_in extended deny tcp object nlunify01 object-group NET_RFC1918 time-range UNIFY01_UPDATE_TEMP 
+access-list inside_cctv_access_in extended permit tcp object nlunify01 any eq https time-range UNIFY01_UPDATE_TEMP 
+access-list inside_cctv_access_in extended permit tcp object nlunify01 any eq www time-range UNIFY01_UPDATE_TEMP 
 access-list inside_cctv_access_in extended permit udp any any eq ntp 
 access-list inside_cctv_access_in extended permit icmp any any echo-reply 
 access-list inside_cctv_access_in extended permit ip any any inactive 
@@ -2131,5 +2138,5 @@ event manager applet dailybackup
  event timer absolute time 0:58:00
  action 1 cli command "backup /noconfirm location tftp://10.0.X.X"
  output none
-Cryptochecksum:c7c7b4f1a6d6d0805847e6ebd850b0a8
+Cryptochecksum:dc1cd00f800467ff16085cb554621533
 : end
