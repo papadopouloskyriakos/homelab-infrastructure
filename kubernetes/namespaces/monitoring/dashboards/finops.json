@@ -6,7 +6,7 @@
   ],
   "timezone": "browser",
   "schemaVersion": 39,
-  "version": 2,
+  "version": 3,
   "refresh": "30m",
   "style": "dark",
   "time": {
@@ -311,7 +311,7 @@
         "uid": "finops-ledger"
       },
       "gridPos": {
-        "h": 5,
+        "h": 6,
         "w": 24,
         "x": 0,
         "y": 10
@@ -355,7 +355,7 @@
         "h": 2,
         "w": 24,
         "x": 0,
-        "y": 15
+        "y": 16
       },
       "options": {
         "mode": "markdown",
@@ -370,10 +370,10 @@
         "uid": "finops-ledger"
       },
       "gridPos": {
-        "h": 10,
+        "h": 11,
         "w": 24,
         "x": 0,
-        "y": 17
+        "y": 18
       },
       "fieldConfig": {
         "defaults": {},
@@ -442,7 +442,7 @@
         "h": 2,
         "w": 24,
         "x": 0,
-        "y": 27
+        "y": 29
       },
       "options": {
         "mode": "markdown",
@@ -460,7 +460,7 @@
         "h": 5,
         "w": 8,
         "x": 0,
-        "y": 29
+        "y": 31
       },
       "fieldConfig": {
         "defaults": {
@@ -511,7 +511,7 @@
         "h": 5,
         "w": 5,
         "x": 8,
-        "y": 29
+        "y": 31
       },
       "fieldConfig": {
         "defaults": {
@@ -562,7 +562,7 @@
         "h": 5,
         "w": 11,
         "x": 13,
-        "y": 29
+        "y": 31
       },
       "fieldConfig": {
         "defaults": {},
@@ -576,6 +576,21 @@
               {
                 "id": "custom.width",
                 "value": 140
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Detail"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "auto",
+                  "wrapText": true
+                }
               }
             ]
           }
@@ -607,7 +622,7 @@
         "h": 11,
         "w": 24,
         "x": 0,
-        "y": 34
+        "y": 36
       },
       "fieldConfig": {
         "defaults": {},
@@ -720,10 +735,10 @@
       "type": "text",
       "title": "",
       "gridPos": {
-        "h": 2,
+        "h": 3,
         "w": 24,
         "x": 0,
-        "y": 45
+        "y": 47
       },
       "options": {
         "mode": "markdown",
@@ -741,7 +756,7 @@
         "h": 5,
         "w": 12,
         "x": 0,
-        "y": 47
+        "y": 50
       },
       "fieldConfig": {
         "defaults": {
@@ -808,7 +823,7 @@
         "h": 5,
         "w": 4,
         "x": 12,
-        "y": 47
+        "y": 50
       },
       "fieldConfig": {
         "defaults": {
@@ -859,7 +874,7 @@
         "h": 5,
         "w": 4,
         "x": 16,
-        "y": 47
+        "y": 50
       },
       "fieldConfig": {
         "defaults": {
@@ -910,7 +925,7 @@
         "h": 5,
         "w": 4,
         "x": 20,
-        "y": 47
+        "y": 50
       },
       "fieldConfig": {
         "defaults": {
@@ -972,7 +987,7 @@
         "h": 7,
         "w": 24,
         "x": 0,
-        "y": 52
+        "y": 55
       },
       "fieldConfig": {
         "defaults": {
@@ -1064,7 +1079,7 @@
     },
     {
       "type": "table",
-      "title": "Takeaway — am I keeping the plan this calendar month?",
+      "title": "Takeaway this calendar month — bank and ING card only (AMEX orders are not counted)",
       "description": "Plan = the v6 budget target (stored in budget_plan; update it when v6 changes). Pace = spent so far ÷ days passed × days in the month. Spent so far = bank charges + online orders (Flink / Albert Heijn / Thuisbezorgd) from your receipt emails not yet charged to the bank, so card-paid grocery/takeaway orders count immediately and never twice (an order drops out once the card statement imports and reconciles to it). In-store PIN groceries still come only from the bank feed.",
       "datasource": {
         "type": "mysql",
@@ -1074,7 +1089,7 @@
         "h": 4,
         "w": 24,
         "x": 0,
-        "y": 59
+        "y": 62
       },
       "fieldConfig": {
         "defaults": {
@@ -1133,7 +1148,7 @@
         "h": 7,
         "w": 24,
         "x": 0,
-        "y": 63
+        "y": 66
       },
       "fieldConfig": {
         "defaults": {
@@ -1252,7 +1267,7 @@
         "h": 8,
         "w": 24,
         "x": 0,
-        "y": 70
+        "y": 73
       },
       "fieldConfig": {
         "defaults": {
@@ -1330,7 +1345,7 @@
         "h": 2,
         "w": 24,
         "x": 0,
-        "y": 78
+        "y": 81
       },
       "options": {
         "mode": "markdown",
@@ -1348,7 +1363,7 @@
         "h": 9,
         "w": 12,
         "x": 0,
-        "y": 80
+        "y": 83
       },
       "fieldConfig": {
         "defaults": {
@@ -1449,7 +1464,7 @@
         "h": 9,
         "w": 12,
         "x": 12,
-        "y": 80
+        "y": 83
       },
       "fieldConfig": {
         "defaults": {},
@@ -1478,7 +1493,7 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 89
+        "y": 92
       },
       "fieldConfig": {
         "defaults": {},
@@ -1507,7 +1522,7 @@
         "h": 4,
         "w": 12,
         "x": 12,
-        "y": 89
+        "y": 92
       },
       "fieldConfig": {
         "defaults": {
@@ -1558,7 +1573,7 @@
         "h": 4,
         "w": 6,
         "x": 12,
-        "y": 93
+        "y": 96
       },
       "fieldConfig": {
         "defaults": {
@@ -1609,7 +1624,7 @@
         "h": 4,
         "w": 6,
         "x": 18,
-        "y": 93
+        "y": 96
       },
       "fieldConfig": {
         "defaults": {
@@ -1656,7 +1671,7 @@
         "h": 2,
         "w": 24,
         "x": 0,
-        "y": 97
+        "y": 100
       },
       "options": {
         "mode": "markdown",
@@ -1674,7 +1689,7 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 99
+        "y": 102
       },
       "fieldConfig": {
         "defaults": {
@@ -1717,7 +1732,7 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 99
+        "y": 102
       },
       "fieldConfig": {
         "defaults": {
@@ -1762,7 +1777,7 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 107
+        "y": 110
       },
       "fieldConfig": {
         "defaults": {
@@ -1807,7 +1822,7 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 107
+        "y": 110
       },
       "fieldConfig": {
         "defaults": {
@@ -1852,7 +1867,7 @@
         "h": 9,
         "w": 24,
         "x": 0,
-        "y": 115
+        "y": 118
       },
       "fieldConfig": {
         "defaults": {
@@ -1903,7 +1918,7 @@
         "h": 10,
         "w": 24,
         "x": 0,
-        "y": 124
+        "y": 127
       },
       "fieldConfig": {
         "defaults": {
@@ -2021,7 +2036,7 @@
         "h": 2,
         "w": 24,
         "x": 0,
-        "y": 134
+        "y": 137
       },
       "options": {
         "mode": "markdown",
@@ -2039,7 +2054,7 @@
         "h": 3,
         "w": 8,
         "x": 0,
-        "y": 136
+        "y": 139
       },
       "fieldConfig": {
         "defaults": {
@@ -2127,7 +2142,7 @@
         "h": 3,
         "w": 8,
         "x": 8,
-        "y": 136
+        "y": 139
       },
       "fieldConfig": {
         "defaults": {
@@ -2206,7 +2221,7 @@
         "h": 3,
         "w": 8,
         "x": 16,
-        "y": 136
+        "y": 139
       },
       "fieldConfig": {
         "defaults": {
@@ -2247,7 +2262,7 @@
         "h": 2,
         "w": 24,
         "x": 0,
-        "y": 139
+        "y": 142
       },
       "options": {
         "mode": "markdown",
@@ -2266,7 +2281,7 @@
         "h": 4,
         "w": 8,
         "x": 0,
-        "y": 141
+        "y": 144
       },
       "fieldConfig": {
         "defaults": {
@@ -2314,7 +2329,7 @@
         "h": 4,
         "w": 8,
         "x": 8,
-        "y": 141
+        "y": 144
       },
       "fieldConfig": {
         "defaults": {
@@ -2362,7 +2377,7 @@
         "h": 4,
         "w": 8,
         "x": 16,
-        "y": 141
+        "y": 144
       },
       "fieldConfig": {
         "defaults": {
@@ -2410,7 +2425,7 @@
         "h": 8,
         "w": 24,
         "x": 0,
-        "y": 145
+        "y": 148
       },
       "fieldConfig": {
         "defaults": {
@@ -2527,7 +2542,7 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 153
+        "y": 156
       },
       "fieldConfig": {
         "defaults": {
@@ -2569,7 +2584,7 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 153
+        "y": 156
       },
       "fieldConfig": {
         "defaults": {
@@ -2658,7 +2673,7 @@
         "h": 2,
         "w": 24,
         "x": 0,
-        "y": 161
+        "y": 164
       },
       "options": {
         "mode": "markdown",
@@ -2677,7 +2692,7 @@
         "h": 4,
         "w": 6,
         "x": 0,
-        "y": 163
+        "y": 166
       },
       "fieldConfig": {
         "defaults": {
@@ -2725,7 +2740,7 @@
         "h": 4,
         "w": 6,
         "x": 6,
-        "y": 163
+        "y": 166
       },
       "fieldConfig": {
         "defaults": {
@@ -2773,7 +2788,7 @@
         "h": 4,
         "w": 6,
         "x": 12,
-        "y": 163
+        "y": 166
       },
       "fieldConfig": {
         "defaults": {
@@ -2821,7 +2836,7 @@
         "h": 4,
         "w": 6,
         "x": 18,
-        "y": 163
+        "y": 166
       },
       "fieldConfig": {
         "defaults": {
@@ -2869,7 +2884,7 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 167
+        "y": 170
       },
       "fieldConfig": {
         "defaults": {
@@ -2909,7 +2924,7 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 167
+        "y": 170
       },
       "fieldConfig": {
         "defaults": {
@@ -2979,7 +2994,7 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 175
+        "y": 178
       },
       "fieldConfig": {
         "defaults": {
@@ -3053,7 +3068,7 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 175
+        "y": 178
       },
       "fieldConfig": {
         "defaults": {
