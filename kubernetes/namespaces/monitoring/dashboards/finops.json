@@ -6,7 +6,7 @@
   ],
   "timezone": "browser",
   "schemaVersion": 39,
-  "version": 1,
+  "version": 2,
   "refresh": "30m",
   "style": "dark",
   "time": {
@@ -31,7 +31,7 @@
       },
       "options": {
         "mode": "markdown",
-        "content": "# 💶 My money — everything in one place\nPlain words, one calm colour. All amounts in euros (1.234,56). Updates by itself (bank sync every morning; page refreshes every 30 min)."
+        "content": "# 💶 My money\nDebt first, then this pay period, then the history. Amounts in euros (1.234,56). The bank figures update by themselves; the AMEX figures and the dates are noted by Claude each time I paste my screens."
       }
     },
     {
@@ -45,19 +45,19 @@
       },
       "options": {
         "mode": "markdown",
-        "content": "## ① RIGHT NOW"
+        "content": "## ① What I owe right now"
       }
     },
     {
       "type": "stat",
-      "title": "🛟 Breathing room before the overdraft wall  (€)",
+      "title": "Checking now",
       "datasource": {
         "type": "mysql",
         "uid": "finops-ledger"
       },
       "gridPos": {
-        "h": 6,
-        "w": 6,
+        "h": 5,
+        "w": 5,
         "x": 0,
         "y": 5
       },
@@ -83,58 +83,7 @@
         "textMode": "value",
         "justifyMode": "center",
         "text": {
-          "valueSize": 36,
-          "titleSize": 12
-        }
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "mysql",
-            "uid": "finops-ledger"
-          },
-          "format": "table",
-          "rawSql": "SELECT CONCAT('€ ', FORMAT((SELECT v FROM budget_plan WHERE k='overdraft_limit')+(SELECT base_balance FROM balances WHERE account_id='ing-checking' ORDER BY as_of DESC LIMIT 1),2,'de_DE')) AS v"
-        }
-      ]
-    },
-    {
-      "type": "stat",
-      "title": "🏦 In the bank now — checking  (€)",
-      "datasource": {
-        "type": "mysql",
-        "uid": "finops-ledger"
-      },
-      "gridPos": {
-        "h": 6,
-        "w": 6,
-        "x": 6,
-        "y": 5
-      },
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "fixed",
-            "fixedColor": "#3F6196"
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "/.*/",
-          "values": false
-        },
-        "colorMode": "value",
-        "graphMode": "none",
-        "textMode": "value",
-        "justifyMode": "center",
-        "text": {
-          "valueSize": 32,
+          "valueSize": 30,
           "titleSize": 12
         }
       },
@@ -152,15 +101,15 @@
     },
     {
       "type": "stat",
-      "title": "💧 Total in all synced accounts  (€)",
+      "title": "Beyond ING's limit",
       "datasource": {
         "type": "mysql",
         "uid": "finops-ledger"
       },
       "gridPos": {
-        "h": 6,
-        "w": 6,
-        "x": 12,
+        "h": 5,
+        "w": 5,
+        "x": 5,
         "y": 5
       },
       "fieldConfig": {
@@ -185,7 +134,7 @@
         "textMode": "value",
         "justifyMode": "center",
         "text": {
-          "valueSize": 32,
+          "valueSize": 30,
           "titleSize": 12
         }
       },
@@ -197,21 +146,21 @@
             "uid": "finops-ledger"
           },
           "format": "table",
-          "rawSql": "SELECT CONCAT('€ ', FORMAT(SUM(base_balance),2,'de_DE')) AS Liquid FROM (SELECT base_balance, ROW_NUMBER() OVER (PARTITION BY account_id ORDER BY as_of DESC) rn FROM balances) z WHERE rn=1"
+          "rawSql": "SELECT CONCAT('€ ', FORMAT(GREATEST(0, -((SELECT base_balance FROM balances WHERE account_id='ing-checking' ORDER BY as_of DESC LIMIT 1)+(SELECT v FROM budget_plan WHERE k='overdraft_limit'))),2,'de_DE')) AS v"
         }
       ]
     },
     {
       "type": "stat",
-      "title": "🤝 I owe friends — Ilias + Christos  (€)",
+      "title": "AMEX, not yet paid",
       "datasource": {
         "type": "mysql",
         "uid": "finops-ledger"
       },
       "gridPos": {
-        "h": 6,
-        "w": 6,
-        "x": 18,
+        "h": 5,
+        "w": 5,
+        "x": 10,
         "y": 5
       },
       "fieldConfig": {
@@ -236,7 +185,7 @@
         "textMode": "value",
         "justifyMode": "center",
         "text": {
-          "valueSize": 32,
+          "valueSize": 30,
           "titleSize": 12
         }
       },
@@ -248,9 +197,156 @@
             "uid": "finops-ledger"
           },
           "format": "table",
-          "rawSql": "SELECT CONCAT('€ ', FORMAT((SELECT v FROM budget_plan WHERE k='debt_friends'),2,'de_DE')) AS v"
+          "rawSql": "SELECT CONCAT('€ ', FORMAT(amount,2,'de_DE')) AS v FROM cash_facts WHERE k='amex_owed'"
         }
       ]
+    },
+    {
+      "type": "stat",
+      "title": "Next ING card bill",
+      "datasource": {
+        "type": "mysql",
+        "uid": "finops-ledger"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 5,
+        "x": 15,
+        "y": 5
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#3F6196"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/.*/",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center",
+        "text": {
+          "valueSize": 30,
+          "titleSize": 12
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "mysql",
+            "uid": "finops-ledger"
+          },
+          "format": "table",
+          "rawSql": "SELECT CONCAT('about € ', FORMAT(amount,0,'de_DE')) AS v FROM cash_facts WHERE k='card_bill_next'"
+        }
+      ]
+    },
+    {
+      "type": "stat",
+      "title": "Christos (deferred)",
+      "datasource": {
+        "type": "mysql",
+        "uid": "finops-ledger"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 4,
+        "x": 20,
+        "y": 5
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#3F6196"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/.*/",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center",
+        "text": {
+          "valueSize": 26,
+          "titleSize": 12
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "mysql",
+            "uid": "finops-ledger"
+          },
+          "format": "table",
+          "rawSql": "SELECT CONCAT('€ ', FORMAT(v,2,'de_DE')) AS v FROM budget_plan WHERE k='debt_friends'"
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "title": "Where these figures come from",
+      "datasource": {
+        "type": "mysql",
+        "uid": "finops-ledger"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 24,
+        "x": 0,
+        "y": 10
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Figure"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 240
+              }
+            ]
+          }
+        ]
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "mysql",
+            "uid": "finops-ledger"
+          },
+          "format": "table",
+          "rawSql": "SELECT 'Checking and ING limit' AS `Figure`, CONCAT('bank feed of ', DATE_FORMAT((SELECT MAX(as_of) FROM balances WHERE account_id='ing-checking'),'%e %b %Y')) AS `Where it comes from` UNION ALL SELECT label, CONCAT(source, ' (noted ', DATE_FORMAT(as_of,'%e %b'), ')') FROM cash_facts WHERE k IN ('amex_owed','card_bill_next') UNION ALL SELECT 'Christos', 'owed by me, waits until the MeshSat claim is repaid'"
+        }
+      ],
+      "options": {
+        "showHeader": true
+      }
     },
     {
       "type": "text",
@@ -259,16 +355,384 @@
         "h": 2,
         "w": 24,
         "x": 0,
-        "y": 11
+        "y": 15
       },
       "options": {
         "mode": "markdown",
-        "content": "## ② THIS MONTH — am I on plan?"
+        "content": "## ② Next dates"
+      }
+    },
+    {
+      "type": "table",
+      "title": "What is coming, in date order",
+      "datasource": {
+        "type": "mysql",
+        "uid": "finops-ledger"
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 24,
+        "x": 0,
+        "y": 17
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "When"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 170
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "What"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 400
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Amount"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 130
+              },
+              {
+                "id": "custom.align",
+                "value": "right"
+              }
+            ]
+          }
+        ]
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "mysql",
+            "uid": "finops-ledger"
+          },
+          "format": "table",
+          "rawSql": "SELECT DATE_FORMAT(due_date,'%a %e %b %Y') AS `When`, what AS `What`, IFNULL(CONCAT('€ ', FORMAT(amount,2,'de_DE')),'') AS `Amount`, todo AS `What to do` FROM cash_dates WHERE due_date >= CURDATE() ORDER BY due_date LIMIT 9"
+        }
+      ],
+      "options": {
+        "showHeader": true
+      }
+    },
+    {
+      "type": "text",
+      "title": "",
+      "gridPos": {
+        "h": 2,
+        "w": 24,
+        "x": 0,
+        "y": 27
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "## ③ The way out"
+      }
+    },
+    {
+      "type": "stat",
+      "title": "First payday above zero",
+      "datasource": {
+        "type": "mysql",
+        "uid": "finops-ledger"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 8,
+        "x": 0,
+        "y": 29
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#3F6196"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/.*/",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center",
+        "text": {
+          "valueSize": 30,
+          "titleSize": 12
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "mysql",
+            "uid": "finops-ledger"
+          },
+          "format": "table",
+          "rawSql": "SELECT DATE_FORMAT(d,'%a %e %b %Y') AS v FROM cash_facts WHERE k='exit_payday'"
+        }
+      ]
+    },
+    {
+      "type": "stat",
+      "title": "Slack in the plan",
+      "datasource": {
+        "type": "mysql",
+        "uid": "finops-ledger"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 5,
+        "x": 8,
+        "y": 29
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#3F6196"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/.*/",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center",
+        "text": {
+          "valueSize": 30,
+          "titleSize": 12
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "mysql",
+            "uid": "finops-ledger"
+          },
+          "format": "table",
+          "rawSql": "SELECT CONCAT('€ ', FORMAT(amount,0,'de_DE')) AS v FROM cash_facts WHERE k='plan_slack'"
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "title": "What this rests on",
+      "datasource": {
+        "type": "mysql",
+        "uid": "finops-ledger"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 11,
+        "x": 13,
+        "y": 29
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "The plan"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 140
+              }
+            ]
+          }
+        ]
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "mysql",
+            "uid": "finops-ledger"
+          },
+          "format": "table",
+          "rawSql": "SELECT 'Assumes' AS `The plan`, source AS `Detail` FROM cash_facts WHERE k='exit_payday' UNION ALL SELECT 'Slack', source FROM cash_facts WHERE k='plan_slack' UNION ALL SELECT 'Last worked out', DATE_FORMAT(MAX(as_of),'%e %b %Y') FROM period_plan"
+        }
+      ],
+      "options": {
+        "showHeader": false
+      }
+    },
+    {
+      "type": "table",
+      "title": "How far below zero checking goes, each pay period (longer bar = deeper)",
+      "datasource": {
+        "type": "mysql",
+        "uid": "finops-ledger"
+      },
+      "gridPos": {
+        "h": 11,
+        "w": 24,
+        "x": 0,
+        "y": 34
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "bar"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "gauge",
+                  "mode": "basic",
+                  "valueDisplayMode": "hidden"
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#6E8FB8"
+                }
+              },
+              {
+                "id": "min",
+                "value": 0
+              },
+              {
+                "id": "max",
+                "value": 6000
+              },
+              {
+                "id": "displayName",
+                "value": " "
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Lowest day"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 150
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Pay period"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 160
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Checking that day"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 150
+              },
+              {
+                "id": "custom.align",
+                "value": "right"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Month-end bills"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 290
+              }
+            ]
+          }
+        ]
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "mysql",
+            "uid": "finops-ledger"
+          },
+          "format": "table",
+          "rawSql": "SELECT CONCAT(DATE_FORMAT(period_end,'%e %b %Y')) AS `Lowest day`, period AS `Pay period`, GREATEST(0,-lowest) AS `bar`, CONCAT(IF(lowest<0,'−€ ','+€ '), FORMAT(ABS(lowest),0,'de_DE')) AS `Checking that day`, month_end AS `Month-end bills` FROM period_plan ORDER BY period_end"
+        }
+      ],
+      "options": {
+        "showHeader": true
+      }
+    },
+    {
+      "type": "text",
+      "title": "",
+      "gridPos": {
+        "h": 2,
+        "w": 24,
+        "x": 0,
+        "y": 45
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "## ④ This pay period — since the last UWV payday\nBank account only. What I bought on the AMEX is in its own tile."
       }
     },
     {
       "type": "bargauge",
-      "title": "📊 Spent so far this month  (bar fills toward my monthly plan)",
+      "title": "Spent this pay period (the bar fills toward one month of plan)",
       "datasource": {
         "type": "mysql",
         "uid": "finops-ledger"
@@ -277,7 +741,7 @@
         "h": 5,
         "w": 12,
         "x": 0,
-        "y": 13
+        "y": 47
       },
       "fieldConfig": {
         "defaults": {
@@ -329,13 +793,13 @@
             "uid": "finops-ledger"
           },
           "format": "table",
-          "rawSql": "SELECT COALESCE(ROUND(-SUM(base_amount),2),0) FROM v_spend_canonical WHERE booked_date >= DATE_FORMAT(CURDATE(),'%Y-%m-01')"
+          "rawSql": "SELECT COALESCE(ROUND(-SUM(base_amount),2),0) FROM v_spend_canonical WHERE booked_date >= (SELECT MAX(booked_date) FROM transactions WHERE account_id='ing-checking' AND amount>2000 AND (payee='UWV' OR payee_raw LIKE '%UWV%'))"
         }
       ]
     },
     {
       "type": "stat",
-      "title": "💶 Spent so far this month  (€)",
+      "title": "Spent this pay period",
       "datasource": {
         "type": "mysql",
         "uid": "finops-ledger"
@@ -344,7 +808,7 @@
         "h": 5,
         "w": 4,
         "x": 12,
-        "y": 13
+        "y": 47
       },
       "fieldConfig": {
         "defaults": {
@@ -380,13 +844,13 @@
             "uid": "finops-ledger"
           },
           "format": "table",
-          "rawSql": "SELECT CONCAT('€ ', FORMAT(z.v,2,'de_DE')) AS v FROM (SELECT COALESCE(ROUND(-SUM(base_amount),2),0) AS v FROM v_spend_canonical WHERE booked_date >= DATE_FORMAT(CURDATE(),'%Y-%m-01')) z"
+          "rawSql": "SELECT CONCAT('€ ', FORMAT(z.v,2,'de_DE')) AS v FROM (SELECT COALESCE(ROUND(-SUM(base_amount),2),0) AS v FROM v_spend_canonical WHERE booked_date >= (SELECT MAX(booked_date) FROM transactions WHERE account_id='ing-checking' AND amount>2000 AND (payee='UWV' OR payee_raw LIKE '%UWV%'))) z"
         }
       ]
     },
     {
       "type": "stat",
-      "title": "✅ Spare each month if I follow the plan  (€)",
+      "title": "Pay period started",
       "datasource": {
         "type": "mysql",
         "uid": "finops-ledger"
@@ -395,7 +859,7 @@
         "h": 5,
         "w": 4,
         "x": 16,
-        "y": 13
+        "y": 47
       },
       "fieldConfig": {
         "defaults": {
@@ -419,7 +883,7 @@
         "textMode": "value",
         "justifyMode": "center",
         "text": {
-          "valueSize": 30,
+          "valueSize": 26,
           "titleSize": 12
         }
       },
@@ -431,13 +895,13 @@
             "uid": "finops-ledger"
           },
           "format": "table",
-          "rawSql": "SELECT CONCAT('€ ', FORMAT((SELECT v FROM budget_plan WHERE k='income_monthly')-(SELECT v FROM budget_plan WHERE k='expense_plan_monthly'),2,'de_DE')) AS v"
+          "rawSql": "SELECT DATE_FORMAT((SELECT MAX(booked_date) FROM transactions WHERE account_id='ing-checking' AND amount>2000 AND (payee='UWV' OR payee_raw LIKE '%UWV%')),'%a %e %b') AS v"
         }
       ]
     },
     {
       "type": "stat",
-      "title": "📥 Income landed this month  (€)",
+      "title": "Income this pay period",
       "datasource": {
         "type": "mysql",
         "uid": "finops-ledger"
@@ -446,7 +910,7 @@
         "h": 5,
         "w": 4,
         "x": 20,
-        "y": 13
+        "y": 47
       },
       "fieldConfig": {
         "defaults": {
@@ -493,13 +957,13 @@
             "uid": "finops-ledger"
           },
           "format": "table",
-          "rawSql": "SELECT CONCAT('€ ', FORMAT(COALESCE(ROUND(SUM(base_amount),2),0),2,'de_DE')) AS v FROM v_income_canonical WHERE booked_date >= DATE_FORMAT(CURDATE(),'%Y-%m-01')"
+          "rawSql": "SELECT CONCAT('€ ', FORMAT(COALESCE(ROUND(SUM(base_amount),2),0),2,'de_DE')) AS v FROM v_income_canonical WHERE booked_date >= (SELECT MAX(booked_date) FROM transactions WHERE account_id='ing-checking' AND amount>2000 AND (payee='UWV' OR payee_raw LIKE '%UWV%'))"
         }
       ]
     },
     {
       "type": "table",
-      "title": "🛒 Biggest spending areas this month  (€)",
+      "title": "Biggest spending areas this pay period",
       "datasource": {
         "type": "mysql",
         "uid": "finops-ledger"
@@ -508,7 +972,7 @@
         "h": 7,
         "w": 24,
         "x": 0,
-        "y": 18
+        "y": 52
       },
       "fieldConfig": {
         "defaults": {
@@ -594,23 +1058,23 @@
             "uid": "finops-ledger"
           },
           "format": "table",
-          "rawSql": "SELECT s.`Where it goes`, s.`Spent` AS `bar`, CONCAT('€ ', FORMAT(s.`Spent`,2,'de_DE')) AS `amt` FROM (SELECT CASE t.category WHEN 'card-spending' THEN 'Credit-card bill (detail comes with the statement)' WHEN 'transfer' THEN 'Money moved onto the credit card' ELSE COALESCE(c.name, t.category, 'Not sorted yet') END AS `Where it goes`, ROUND(-SUM(t.base_amount),2) AS `Spent` FROM v_spend_canonical t LEFT JOIN categories c ON c.slug = t.category WHERE t.booked_date >= DATE_FORMAT(CURDATE(),'%Y-%m-01') GROUP BY 1 ORDER BY 2 DESC LIMIT 6) s ORDER BY s.`Spent` DESC"
+          "rawSql": "SELECT s.`Where it goes`, s.`Spent` AS `bar`, CONCAT('€ ', FORMAT(s.`Spent`,2,'de_DE')) AS `amt` FROM (SELECT CASE t.category WHEN 'card-spending' THEN 'Credit-card bill (detail comes with the statement)' WHEN 'transfer' THEN 'Money moved onto the credit card' ELSE COALESCE(c.name, t.category, 'Not sorted yet') END AS `Where it goes`, ROUND(-SUM(t.base_amount),2) AS `Spent` FROM v_spend_canonical t LEFT JOIN categories c ON c.slug = t.category WHERE t.booked_date >= (SELECT MAX(booked_date) FROM transactions WHERE account_id='ing-checking' AND amount>2000 AND (payee='UWV' OR payee_raw LIKE '%UWV%')) GROUP BY 1 ORDER BY 2 DESC LIMIT 6) s ORDER BY s.`Spent` DESC"
         }
       ]
     },
     {
       "type": "table",
-      "title": "🎯 Groceries & takeaway — am I keeping the plan this month?  (€)",
+      "title": "Takeaway — am I keeping the plan this calendar month?",
       "description": "Plan = the v6 budget target (stored in budget_plan; update it when v6 changes). Pace = spent so far ÷ days passed × days in the month. Spent so far = bank charges + online orders (Flink / Albert Heijn / Thuisbezorgd) from your receipt emails not yet charged to the bank, so card-paid grocery/takeaway orders count immediately and never twice (an order drops out once the card statement imports and reconciles to it). In-store PIN groceries still come only from the bank feed.",
       "datasource": {
         "type": "mysql",
         "uid": "finops-ledger"
       },
       "gridPos": {
-        "h": 6,
+        "h": 4,
         "w": 24,
         "x": 0,
-        "y": 25
+        "y": 59
       },
       "fieldConfig": {
         "defaults": {
@@ -653,7 +1117,7 @@
             "uid": "finops-ledger"
           },
           "format": "table",
-          "rawSql": "SELECT x.`What it is`, CONCAT('€ ', FORMAT(x.plan_v,2,'de_DE')) AS `The plan / month`, CONCAT('€ ', FORMAT(x.spent,2,'de_DE')) AS `Spent so far`, CASE WHEN DAY(CURDATE())<5 THEN '— (month just started)' ELSE CONCAT('€ ', FORMAT(ROUND(x.spent/DAY(CURDATE())*DAY(LAST_DAY(CURDATE())),2),2,'de_DE')) END AS `Whole month, at this pace`, CONCAT('€ ', FORMAT(x.avg6,2,'de_DE')) AS `Average / month, last 6 months`, CASE WHEN x.plan_v-x.spent>=0 THEN CONCAT('€ ', FORMAT(x.plan_v-x.spent,2,'de_DE'),' still available') ELSE CONCAT('€ ', FORMAT(x.spent-x.plan_v,2,'de_DE'),' OVER the plan') END AS `Where I stand` FROM (SELECT 'Groceries' AS `What it is`, (SELECT v FROM budget_plan WHERE k='grocery_plan_monthly') AS plan_v, COALESCE((SELECT ROUND(-SUM(base_amount),2) FROM v_spend_canonical WHERE category='groceries' AND booked_date >= DATE_FORMAT(CURDATE(),'%Y-%m-01')),0) + COALESCE((SELECT SUM(order_eur) FROM order_recon WHERE merchant IN ('Flink','Albert Heijn') AND recon='no_bank_charge' AND ordered_at>=DATE_FORMAT(CURDATE(),'%Y-%m-01')),0) AS spent, COALESCE((SELECT ROUND(-SUM(base_amount)/6,2) FROM v_spend_canonical WHERE category='groceries' AND booked_date>=DATE_SUB(DATE_FORMAT(CURDATE(),'%Y-%m-01'),INTERVAL 6 MONTH) AND booked_date<DATE_FORMAT(CURDATE(),'%Y-%m-01')),0) AS avg6 UNION ALL SELECT 'Takeaway / delivery' AS `What it is`, (SELECT v FROM budget_plan WHERE k='takeaway_plan_monthly') AS plan_v, COALESCE((SELECT ROUND(-SUM(base_amount),2) FROM v_spend_canonical WHERE category='takeaway-delivery' AND booked_date >= DATE_FORMAT(CURDATE(),'%Y-%m-01')),0) + COALESCE((SELECT SUM(order_eur) FROM order_recon WHERE merchant IN ('Thuisbezorgd') AND recon='no_bank_charge' AND ordered_at>=DATE_FORMAT(CURDATE(),'%Y-%m-01')),0) AS spent, COALESCE((SELECT ROUND(-SUM(base_amount)/6,2) FROM v_spend_canonical WHERE category='takeaway-delivery' AND booked_date>=DATE_SUB(DATE_FORMAT(CURDATE(),'%Y-%m-01'),INTERVAL 6 MONTH) AND booked_date<DATE_FORMAT(CURDATE(),'%Y-%m-01')),0) AS avg6) x"
+          "rawSql": "SELECT x.`What it is`, CONCAT('€ ', FORMAT(x.plan_v,2,'de_DE')) AS `The plan / month`, CONCAT('€ ', FORMAT(x.spent,2,'de_DE')) AS `Spent so far`, CONCAT('€ ', FORMAT(x.avg6,2,'de_DE')) AS `Average / month, last 6 months`, CASE WHEN x.plan_v-x.spent>=0 THEN CONCAT('€ ', FORMAT(x.plan_v-x.spent,2,'de_DE'),' still available') ELSE CONCAT('€ ', FORMAT(x.spent-x.plan_v,2,'de_DE'),' OVER the plan') END AS `Where I stand` FROM (SELECT 'Takeaway / delivery' AS `What it is`, (SELECT v FROM budget_plan WHERE k='takeaway_plan_monthly') AS plan_v, COALESCE((SELECT ROUND(-SUM(base_amount),2) FROM v_spend_canonical WHERE category='takeaway-delivery' AND booked_date >= DATE_FORMAT(CURDATE(),'%Y-%m-01')),0) + COALESCE((SELECT SUM(order_eur) FROM order_recon WHERE merchant IN ('Thuisbezorgd') AND recon='no_bank_charge' AND ordered_at>=DATE_FORMAT(CURDATE(),'%Y-%m-01')),0) AS spent, COALESCE((SELECT ROUND(-SUM(base_amount)/6,2) FROM v_spend_canonical WHERE category='takeaway-delivery' AND booked_date>=DATE_SUB(DATE_FORMAT(CURDATE(),'%Y-%m-01'),INTERVAL 6 MONTH) AND booked_date<DATE_FORMAT(CURDATE(),'%Y-%m-01')),0) AS avg6) x"
         }
       ]
     },
@@ -669,7 +1133,7 @@
         "h": 7,
         "w": 24,
         "x": 0,
-        "y": 31
+        "y": 63
       },
       "fieldConfig": {
         "defaults": {
@@ -697,7 +1161,7 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "Formaat"
+              "options": "Size"
             },
             "properties": [
               {
@@ -733,7 +1197,7 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "Nu"
+              "options": "Now"
             },
             "properties": [
               {
@@ -745,7 +1209,7 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "T/m"
+              "options": "Until"
             },
             "properties": [
               {
@@ -772,7 +1236,7 @@
             "uid": "finops-ledger"
           },
           "format": "table",
-          "rawSql": "SELECT ro.product_text AS `Product`, IFNULL(ro.unit_size,'') AS `Formaat`, COALESCE(ro.mechanism,'bonus') AS `Deal`, IFNULL(CONCAT('€ ', FORMAT(ro.old_price,2,'de_DE')), '—') AS `Was`, IFNULL(CONCAT('€ ', FORMAT(ro.price,2,'de_DE')), '—') AS `Nu`, DATE_FORMAT(ro.valid_to, '%d-%m') AS `T/m` FROM retail_offers ro JOIN product_match pm ON pm.offer_key = CONCAT('ah:', ro.offer_key) AND pm.verdict = 'match' WHERE ro.source='ah-api' AND ro.week_tag = DATE_FORMAT(CURDATE(), '%x-W%v') GROUP BY ro.offer_key, ro.product_text, ro.unit_size, ro.mechanism, ro.old_price, ro.price, ro.valid_to ORDER BY ro.product_text, ro.old_price DESC"
+          "rawSql": "SELECT ro.product_text AS `Product`, IFNULL(ro.unit_size,'') AS `Size`, REPLACE(REPLACE(REPLACE(REPLACE(COALESCE(ro.mechanism,'bonus'),' VOOR ',' FOR '),'GRATIS','FREE'),'KORTING','OFF'),'2E HALVE PRIJS','2ND HALF PRICE') AS `Deal`, IFNULL(CONCAT('€ ', FORMAT(ro.old_price,2,'de_DE')), '—') AS `Was`, IFNULL(CONCAT('€ ', FORMAT(ro.price,2,'de_DE')), '—') AS `Now`, DATE_FORMAT(ro.valid_to, '%d-%m') AS `Until` FROM retail_offers ro JOIN product_match pm ON pm.offer_key = CONCAT('ah:', ro.offer_key) AND pm.verdict = 'match' WHERE ro.source='ah-api' AND ro.week_tag = DATE_FORMAT(CURDATE(), '%x-W%v') GROUP BY ro.offer_key, ro.product_text, ro.unit_size, ro.mechanism, ro.old_price, ro.price, ro.valid_to ORDER BY ro.product_text, ro.old_price DESC"
         }
       ]
     },
@@ -788,7 +1252,7 @@
         "h": 8,
         "w": 24,
         "x": 0,
-        "y": 38
+        "y": 70
       },
       "fieldConfig": {
         "defaults": {
@@ -816,7 +1280,7 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "Totaal"
+              "options": "Total"
             },
             "properties": [
               {
@@ -828,7 +1292,7 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "Keer gekocht"
+              "options": "Times bought"
             },
             "properties": [
               {
@@ -855,7 +1319,7 @@
             "uid": "finops-ledger"
           },
           "format": "table",
-          "rawSql": "SELECT description AS `Product`, CONCAT('€ ', FORMAT(SUM(eur),2,'de_DE')) AS `Totaal`, SUM(qty) AS `Keer gekocht`, GROUP_CONCAT(DISTINCT winkel ORDER BY winkel SEPARATOR ' + ') AS `Winkel` FROM (SELECT description, incl_btw AS eur, quantity AS qty, 'AH' AS winkel FROM ah_invoice_items WHERE is_deposit=0 AND incl_btw>0 UNION ALL SELECT description, line_total, quantity, 'Flink' FROM flink_order_items) z WHERE description NOT LIKE '%Bezorgbundel%' AND description NOT LIKE '%Premium Abonnement%' GROUP BY description ORDER BY SUM(eur) DESC LIMIT 15"
+          "rawSql": "SELECT description AS `Product`, CONCAT('€ ', FORMAT(SUM(eur),2,'de_DE')) AS `Total`, SUM(qty) AS `Times bought`, GROUP_CONCAT(DISTINCT winkel ORDER BY winkel SEPARATOR ' + ') AS `Shop` FROM (SELECT description, incl_btw AS eur, quantity AS qty, 'AH' AS winkel FROM ah_invoice_items WHERE is_deposit=0 AND incl_btw>0 UNION ALL SELECT description, line_total, quantity, 'Flink' FROM flink_order_items) z WHERE description NOT LIKE '%Bezorgbundel%' AND description NOT LIKE '%Premium Abonnement%' GROUP BY description ORDER BY SUM(eur) DESC LIMIT 15"
         }
       ]
     },
@@ -866,11 +1330,11 @@
         "h": 2,
         "w": 24,
         "x": 0,
-        "y": 46
+        "y": 78
       },
       "options": {
         "mode": "markdown",
-        "content": "## ③ WHERE IT GOES — averages & commitments"
+        "content": "## ⑤ Where it goes — averages and recurring charges"
       }
     },
     {
@@ -884,7 +1348,7 @@
         "h": 9,
         "w": 12,
         "x": 0,
-        "y": 48
+        "y": 80
       },
       "fieldConfig": {
         "defaults": {
@@ -976,7 +1440,7 @@
     },
     {
       "type": "table",
-      "title": "📋 My subscriptions — real, from Wallos",
+      "title": "Recurring charges on the ING card — last 35 days, real",
       "datasource": {
         "type": "mysql",
         "uid": "finops-ledger"
@@ -985,7 +1449,7 @@
         "h": 9,
         "w": 12,
         "x": 12,
-        "y": 48
+        "y": 80
       },
       "fieldConfig": {
         "defaults": {},
@@ -999,13 +1463,13 @@
             "uid": "finops-ledger"
           },
           "format": "table",
-          "rawSql": "SELECT name AS `Subscription`, CONCAT('€ ', FORMAT(monthly_eur,2,'de_DE')) AS `Per month`, cycle_label AS `Billed` FROM wallos_subs WHERE active=1 ORDER BY monthly_eur DESC LIMIT 14"
+          "rawSql": "SELECT LEFT(COALESCE(t.payee,t.payee_raw),30) AS `Charge`, CONCAT('€ ', FORMAT(-t.base_amount,2,'de_DE')) AS `Amount`, DATE_FORMAT(t.booked_date,'%e %b') AS `Charged`, COALESCE(c.name,t.category) AS `Filed as` FROM transactions t LEFT JOIN categories c ON c.slug=t.category WHERE t.source IN ('ing-card-app','ing-card-pdf') AND t.booked_date >= DATE_SUB(CURDATE(), INTERVAL 35 DAY) AND t.base_amount < 0 AND t.category IN ('llm-ai','online-services','homelab-vps','internet-mobile','project-omoikane','project-phone-assistant') ORDER BY t.base_amount ASC LIMIT 14"
         }
       ]
     },
     {
       "type": "table",
-      "title": "🧾 Biggest expenses this month  (real spending, no transfers)",
+      "title": "Biggest single payments this pay period",
       "datasource": {
         "type": "mysql",
         "uid": "finops-ledger"
@@ -1014,7 +1478,7 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 57
+        "y": 89
       },
       "fieldConfig": {
         "defaults": {},
@@ -1028,13 +1492,13 @@
             "uid": "finops-ledger"
           },
           "format": "table",
-          "rawSql": "SELECT DATE_FORMAT(booked_date,'%e %b') AS `When`, CONCAT('€ ',FORMAT(-base_amount,2,'de_DE')) AS `Amount`, LEFT(payee_raw,34) AS `Paid to` FROM v_spend_canonical WHERE booked_date >= DATE_FORMAT(CURDATE(),'%Y-%m-01') AND base_amount < 0 ORDER BY base_amount ASC LIMIT 8"
+          "rawSql": "SELECT DATE_FORMAT(booked_date,'%e %b') AS `When`, CONCAT('€ ',FORMAT(-base_amount,2,'de_DE')) AS `Amount`, LEFT(payee_raw,34) AS `Paid to` FROM v_spend_canonical WHERE booked_date >= (SELECT MAX(booked_date) FROM transactions WHERE account_id='ing-checking' AND amount>2000 AND (payee='UWV' OR payee_raw LIKE '%UWV%')) AND base_amount < 0 ORDER BY base_amount ASC LIMIT 8"
         }
       ]
     },
     {
       "type": "stat",
-      "title": "🤝 Months to clear Ilias + Christos  (if I follow the plan)",
+      "title": "Bought on the AMEX since its last statement",
       "datasource": {
         "type": "mysql",
         "uid": "finops-ledger"
@@ -1043,31 +1507,13 @@
         "h": 4,
         "w": 12,
         "x": 12,
-        "y": 57
+        "y": 89
       },
       "fieldConfig": {
         "defaults": {
-          "unit": "none",
-          "decimals": 0,
           "color": {
-            "mode": "thresholds"
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "value": null,
-                "color": "#9DB8D8"
-              },
-              {
-                "value": 13,
-                "color": "#6E8FB8"
-              },
-              {
-                "value": 25,
-                "color": "#3F6196"
-              }
-            ]
+            "mode": "fixed",
+            "fixedColor": "#3F6196"
           }
         },
         "overrides": []
@@ -1077,7 +1523,7 @@
           "calcs": [
             "lastNotNull"
           ],
-          "fields": "",
+          "fields": "/.*/",
           "values": false
         },
         "colorMode": "value",
@@ -1085,7 +1531,7 @@
         "textMode": "value",
         "justifyMode": "center",
         "text": {
-          "valueSize": 34,
+          "valueSize": 30,
           "titleSize": 12
         }
       },
@@ -1097,7 +1543,7 @@
             "uid": "finops-ledger"
           },
           "format": "table",
-          "rawSql": "SELECT CEIL((SELECT v FROM budget_plan WHERE k='debt_friends') / GREATEST((SELECT v FROM budget_plan WHERE k='income_monthly')-(SELECT v FROM budget_plan WHERE k='expense_plan_monthly'),1)) AS m"
+          "rawSql": "SELECT CONCAT('€ ', FORMAT(amount,2,'de_DE')) AS v FROM cash_facts WHERE k='amex_since_statement'"
         }
       ]
     },
@@ -1112,7 +1558,7 @@
         "h": 4,
         "w": 6,
         "x": 12,
-        "y": 61
+        "y": 93
       },
       "fieldConfig": {
         "defaults": {
@@ -1163,7 +1609,7 @@
         "h": 4,
         "w": 6,
         "x": 18,
-        "y": 61
+        "y": 93
       },
       "fieldConfig": {
         "defaults": {
@@ -1210,11 +1656,11 @@
         "h": 2,
         "w": 24,
         "x": 0,
-        "y": 65
+        "y": 97
       },
       "options": {
         "mode": "markdown",
-        "content": "## ④ TRENDS — over time"
+        "content": "## ⑥ Trends — over time"
       }
     },
     {
@@ -1228,7 +1674,7 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 67
+        "y": 99
       },
       "fieldConfig": {
         "defaults": {
@@ -1245,7 +1691,8 @@
         "showValue": "never",
         "legend": {
           "showLegend": false
-        }
+        },
+        "xTickLabelRotation": -45
       },
       "targets": [
         {
@@ -1270,7 +1717,7 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 67
+        "y": 99
       },
       "fieldConfig": {
         "defaults": {
@@ -1315,7 +1762,7 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 75
+        "y": 107
       },
       "fieldConfig": {
         "defaults": {
@@ -1360,7 +1807,7 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 75
+        "y": 107
       },
       "fieldConfig": {
         "defaults": {
@@ -1405,7 +1852,7 @@
         "h": 9,
         "w": 24,
         "x": 0,
-        "y": 83
+        "y": 115
       },
       "fieldConfig": {
         "defaults": {
@@ -1446,35 +1893,6 @@
     },
     {
       "type": "table",
-      "title": "📊 What changed — where my spending shifted (Jan–Jun 2025 vs 2026)",
-      "datasource": {
-        "type": "mysql",
-        "uid": "finops-ledger"
-      },
-      "gridPos": {
-        "h": 9,
-        "w": 24,
-        "x": 0,
-        "y": 92
-      },
-      "fieldConfig": {
-        "defaults": {},
-        "overrides": []
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "mysql",
-            "uid": "finops-ledger"
-          },
-          "format": "table",
-          "rawSql": "SELECT COALESCE(c.name, t.cat) AS `Category`, CONCAT('€ ', FORMAT(y25,0,'de_DE')) AS `Jan–Jun 2025`, CONCAT('€ ', FORMAT(y26,0,'de_DE')) AS `Jan–Jun 2026`, CONCAT(IF(y26-y25>=0,'▲ +€ ','▼ −€ '), FORMAT(ABS(y26-y25),0,'de_DE')) AS `Change` FROM (SELECT category AS cat, ROUND(-SUM(IF(booked_date BETWEEN '2025-01-01' AND '2025-06-30',base_amount,0)),0) AS y25, ROUND(-SUM(IF(booked_date BETWEEN '2026-01-01' AND '2026-06-30',base_amount,0)),0) AS y26 FROM v_spend_canonical WHERE category IS NOT NULL AND category NOT IN ('transfer','greece-family','cash','card-spending','mortgage','electric-gas','taxes','disability-supp-asr') GROUP BY category) t LEFT JOIN categories c ON c.slug = t.cat WHERE ABS(y26-y25)>=60 ORDER BY ABS(y26-y25) DESC LIMIT 10"
-        }
-      ]
-    },
-    {
-      "type": "table",
       "title": "🤖 Projects & AI — per pay-cycle (23rd → 22nd)  (€)",
       "description": "The one spending block still growing. A pay-cycle runs payday-to-payday (~the 23rd). The current cycle is partial until the next credit-card statement lands (~the 5th).",
       "datasource": {
@@ -1485,7 +1903,7 @@
         "h": 10,
         "w": 24,
         "x": 0,
-        "y": 101
+        "y": 124
       },
       "fieldConfig": {
         "defaults": {
@@ -1603,11 +2021,11 @@
         "h": 2,
         "w": 24,
         "x": 0,
-        "y": 111
+        "y": 134
       },
       "options": {
         "mode": "markdown",
-        "content": "## ⑤ IS THE DATA OK?"
+        "content": "## ⑦ Is the data OK?"
       }
     },
     {
@@ -1621,7 +2039,7 @@
         "h": 3,
         "w": 8,
         "x": 0,
-        "y": 113
+        "y": 136
       },
       "fieldConfig": {
         "defaults": {
@@ -1709,7 +2127,7 @@
         "h": 3,
         "w": 8,
         "x": 8,
-        "y": 113
+        "y": 136
       },
       "fieldConfig": {
         "defaults": {
@@ -1788,7 +2206,7 @@
         "h": 3,
         "w": 8,
         "x": 16,
-        "y": 113
+        "y": 136
       },
       "fieldConfig": {
         "defaults": {
@@ -1829,7 +2247,7 @@
         "h": 2,
         "w": 24,
         "x": 0,
-        "y": 116
+        "y": 139
       },
       "options": {
         "mode": "markdown",
@@ -1848,7 +2266,7 @@
         "h": 4,
         "w": 8,
         "x": 0,
-        "y": 118
+        "y": 141
       },
       "fieldConfig": {
         "defaults": {
@@ -1896,7 +2314,7 @@
         "h": 4,
         "w": 8,
         "x": 8,
-        "y": 118
+        "y": 141
       },
       "fieldConfig": {
         "defaults": {
@@ -1944,7 +2362,7 @@
         "h": 4,
         "w": 8,
         "x": 16,
-        "y": 118
+        "y": 141
       },
       "fieldConfig": {
         "defaults": {
@@ -1992,7 +2410,7 @@
         "h": 8,
         "w": 24,
         "x": 0,
-        "y": 122
+        "y": 145
       },
       "fieldConfig": {
         "defaults": {
@@ -2109,7 +2527,7 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 130
+        "y": 153
       },
       "fieldConfig": {
         "defaults": {
@@ -2151,7 +2569,7 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 130
+        "y": 153
       },
       "fieldConfig": {
         "defaults": {
@@ -2240,7 +2658,7 @@
         "h": 2,
         "w": 24,
         "x": 0,
-        "y": 138
+        "y": 161
       },
       "options": {
         "mode": "markdown",
@@ -2259,7 +2677,7 @@
         "h": 4,
         "w": 6,
         "x": 0,
-        "y": 140
+        "y": 163
       },
       "fieldConfig": {
         "defaults": {
@@ -2307,7 +2725,7 @@
         "h": 4,
         "w": 6,
         "x": 6,
-        "y": 140
+        "y": 163
       },
       "fieldConfig": {
         "defaults": {
@@ -2355,7 +2773,7 @@
         "h": 4,
         "w": 6,
         "x": 12,
-        "y": 140
+        "y": 163
       },
       "fieldConfig": {
         "defaults": {
@@ -2403,7 +2821,7 @@
         "h": 4,
         "w": 6,
         "x": 18,
-        "y": 140
+        "y": 163
       },
       "fieldConfig": {
         "defaults": {
@@ -2451,7 +2869,7 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 144
+        "y": 167
       },
       "fieldConfig": {
         "defaults": {
@@ -2491,7 +2909,7 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 144
+        "y": 167
       },
       "fieldConfig": {
         "defaults": {
@@ -2561,7 +2979,7 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 152
+        "y": 175
       },
       "fieldConfig": {
         "defaults": {
@@ -2635,7 +3053,7 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 152
+        "y": 175
       },
       "fieldConfig": {
         "defaults": {
