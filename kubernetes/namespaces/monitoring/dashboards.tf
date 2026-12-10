@@ -176,6 +176,7 @@ resource "kubernetes_config_map" "grafana_dashboard_teacher_agent" {
 # (2026-08-10 r2: audit fixes — JOIN labels from categories.name, total-first cycle table)
 # (2026-09-18: Projects&AI table + project-robotics — the Microduck build, first shows once the Sep card month completes)
 # (2026-10-05: + project-phone-assistant; the table now takes every project-% slug, so a new project shows without an edit)
+# (2026-12-10b: three panels one row taller so no line is cut off; takeaway title says AMEX orders are not counted)
 # (2026-12-10: debt-first top section — what I owe now / next dates / the way out, from finops migration 023 tables cash_facts, cash_dates, period_plan; 'this month' panels now run on the pay period (since the last UWV payday); removed the pace column, the groceries plan row, 'Spare each month', 'Months to clear' and the stale 2025-vs-2026 table; English headers; recurring charges read from the real card rows instead of the stale Wallos copy)
 # (2026-10-09: finops migration 022 — v_spend_canonical now also carries REFUND credits (they net in every SUM); "Biggest expenses this month" lists debits only, `AND base_amount < 0`)
 # finops-details + finops-behavior into ONE page: calm single-hue blue, plain-word
