@@ -981,7 +981,9 @@ resource "kubernetes_manifest" "wildcard_cert_safertogether_eu" {
 # AWX keeps meshsat.net.pem off the non-EU edge (eu_only_cert_patterns) and its
 # HAProxy loads meshsat.net.us.edge.pem instead. mqtt-hub and reticulum are TLS
 # passthrough there and need no certificate. A name added here must NOT be an
-# EU-only one; a name that becomes EU-only is removed here.
+# EU-only one; a name that becomes EU-only is removed here. status, shop, order
+# and list left on 11 Dec 2026 (MESHSAT-1948): a name where people enter
+# personal data is served from the EU edges only, and txhou01vps01 refuses them.
 resource "kubernetes_manifest" "cert_meshsat_net_us_edge" {
   count      = var.acme_issuer_enabled ? 1 : 0
   depends_on = [kubernetes_manifest.letsencrypt_prod]
@@ -1007,11 +1009,7 @@ resource "kubernetes_manifest" "cert_meshsat_net_us_edge" {
         "meshsat.net",
         "www.meshsat.net",
         "docs.meshsat.net",
-        "get.meshsat.net",
-        "status.meshsat.net",
-        "shop.meshsat.net",
-        "order.meshsat.net",
-        "list.meshsat.net"
+        "get.meshsat.net"
       ]
     }
   }
