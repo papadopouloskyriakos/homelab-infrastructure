@@ -154,7 +154,7 @@ resource "kubernetes_manifest" "estate_alert_rules" {
               }
               annotations = {
                 summary     = "Home Assistant recorder has not written to its DB in >15m"
-                description = "home-assistant_v2.db and its WAL have not been modified for {{ $value | humanizeDuration }}. HA may still serve normally while recording no history (2026-09-30: StaleDataError wedge, 4 days lost). Check 'docker logs homeassistant | grep -i recorder' on the active node; the fix that worked is an HA core restart with 'crm resource maintenance g_iot_stack on' (native/haha/CLAUDE.md, Restarting Home Assistant safely). Also fires if HA itself is down."
+                description = "Home Assistant has stored no new state in its recorder for {{ $value | humanizeDuration }}. Since 11 December 2026 the recorder is MariaDB schema homeassistant on the Galera cluster via ProxySQL, no longer home-assistant_v2.db; the exporter reads MAX(states.last_updated_ts) and leaves the old value to age when the query fails. HA may still serve normally while recording no history. Check docker logs homeassistant | grep -i recorder on the active node, then Galera and ProxySQL (native/dbcluster/CLAUDE.md). A recorder that could not reach the database at HA start gives up after 10 tries and stays off until an HA core restart under crm resource maintenance g_iot_stack on (native/haha/CLAUDE.md, Restarting Home Assistant safely). Also fires if HA itself is down."
               }
             },
             {
