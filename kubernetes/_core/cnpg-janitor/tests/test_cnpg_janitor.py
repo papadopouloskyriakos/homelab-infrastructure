@@ -114,5 +114,73 @@ class Freshness(unittest.TestCase):
         self.assertIn("does not exist", p[0])
 
 
+class RetryAfter(unittest.TestCase):
+    def test_server_value_is_used_within_bounds(self):
+        self.assertEqual(j.retry_after_seconds("1"), 1)
+        self.assertEqual(j.retry_after_seconds("7"), 7)
+        self.assertEqual(j.retry_after_seconds("0"), 1)
+        self.assertEqual(j.retry_after_seconds("3600"), 10)
+
+    def test_missing_or_odd_value_falls_back(self):
+        self.assertEqual(j.retry_after_seconds(None), 2)
+        self.assertEqual(j.retry_after_seconds("Fri, 11 Dec 2026 13:23:00 GMT"), 2)
+
+
+class Call429(unittest.TestCase):
+    """A restarted API server answers the first list with 429; the janitor must ask again."""
+
+    def _api(self, answers):
+        import io
+        import urllib.error
+
+        api = j.Api.__new__(j.Api)
+        api.token, api.ctx, api.base = "t", None, "https://x"
+        api.slept = []
+        api.sleep = api.slept.append
+        calls = {"n": 0}
+
+        class Resp:
+            status = 200
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *a):
+                return False
+
+            def read(self):
+                return b'{"items": [1]}'
+
+        def fake(req, context=None, timeout=None):
+            code = answers[calls["n"]]
+            calls["n"] += 1
+            if code == 200:
+                return Resp()
+            raise urllib.error.HTTPError("https://x", code, "x", {"Retry-After": "1"}, io.BytesIO(b""))
+
+        self._orig = j.urllib.request.urlopen
+        j.urllib.request.urlopen = fake
+        self.addCleanup(lambda: setattr(j.urllib.request, "urlopen", self._orig))
+        return api, calls
+
+    def test_429_then_200_succeeds(self):
+        api, calls = self._api([429, 429, 200])
+        self.assertEqual(api.items("backups"), [1])
+        self.assertEqual(calls["n"], 3)
+        self.assertEqual(api.slept, [1, 1])
+
+    def test_429_for_ever_gives_up_and_says_so(self):
+        api, calls = self._api([429] * 10)
+        with self.assertRaises(RuntimeError):
+            api.items("backups")
+        self.assertEqual(calls["n"], j.Api.RETRIES_429 + 1)
+
+    def test_another_error_is_not_retried(self):
+        api, calls = self._api([403, 200])
+        with self.assertRaises(RuntimeError):
+            api.items("backups")
+        self.assertEqual(calls["n"], 1)
+
+
 if __name__ == "__main__":
     unittest.main()
