@@ -1102,6 +1102,17 @@ resource "helm_release" "monitoring" {
         enabled = false
       }
 
+      # The chart's AlertmanagerMembersInconsistent compares each pod's member count with
+      # count by (namespace, service, cluster) of the SERIES. A Prometheus that receives another
+      # cluster by remote_write holds every series once per sending replica (prometheus_replica),
+      # so two healthy members count as four and the alert fires for ever (IFRNLLEI01PRD-3045).
+      # Switched off here; custom-alerts.tf carries the same rule counting pods instead.
+      defaultRules = {
+        disabled = {
+          AlertmanagerMembersInconsistent = true
+        }
+      }
+
       # Kubelet: enabled (default). Explicit config forces Helm reconciliation
       # which regenerates the kubelet Service endpoints with current node IPs.
       # Stale endpoints from pre-reIP (192.168.181.x) caused TargetDown alert
