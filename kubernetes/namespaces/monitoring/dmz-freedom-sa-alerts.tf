@@ -131,17 +131,23 @@ resource "kubernetes_manifest" "dmz_freedom_sa_alert_rules" {
               # Four runs without a child SA = the healer has initiated at least
               # once and the leg is still down: the peer is unreachable, or the
               # healer is disarmed, or charon refuses. This is the state that
-              # took auth.meshsat.net down; a human should look.
+              # took auth.meshsat.net down, so it pages (owner, 11 December 2026).
+              #
+              # count(): ONE series however many legs are down. A provider loss
+              # takes a dozen legs on several hosts at the same minute; one fault
+              # must be one alert, not a dozen. Which legs: the query in the
+              # description.
               alert = "MeshLegNoSA"
-              expr  = "mesh_sa_heal_consecutive_missing{job=\"omoikane-node\"} >= 4"
+              expr  = "count(mesh_sa_heal_consecutive_missing{job=\"omoikane-node\"} >= 4) > 0"
               for   = "1m"
               labels = {
-                severity = "warning"
+                severity = "critical"
                 category = "mesh-ipsec"
+                tier     = "1" # ntfy page, no SMS (owner decision 2026-12-11, IFRNLLEI01PRD-3044)
               }
               annotations = {
-                summary     = "IPsec leg {{ $labels.conn }} on {{ $labels.instance }} has no SA and the healer has not restored it"
-                description = "mesh-sa-heal on {{ $labels.instance }} has seen no INSTALLED child SA for conn {{ $labels.conn }} in {{ $value }} consecutive one-minute runs. A `k8s-dmz0N` or `pair` leg is a notrf01 cluster link (etcd peers, CoreDNS, Postgres replication ride it): a node cut from some peers still reports Ready. On the host: `journalctl -t mesh-sa-heal --since -15min`, `swanctl --list-sas`, ping the peer's public address; by hand `swanctl --initiate --child {{ $labels.conn }}` (never `--ike`). Runbook: edge/docs/bgp-ipsec.md, Silent legs."
+                summary     = "{{ $value }} notrf01 IPsec leg(s) have no SA and the healer has not restored them"
+                description = "mesh-sa-heal has seen no INSTALLED child SA on {{ $value }} strongSwan leg(s) of notrf01dmz01-06 in four or more consecutive one-minute runs, so it has initiated at least once and the leg is still down. Which: `mesh_sa_heal_consecutive_missing{job=\"omoikane-node\"} >= 4` (labels instance, conn). A `k8s-dmz0N` or `pair` leg is a notrf01 cluster link (etcd peers, CoreDNS, Postgres replication ride it) and a node cut from some peers still reports Ready: on 11 December 2026 two such legs took auth.meshsat.net down. On the host: `journalctl -t mesh-sa-heal --since -15min`, `swanctl --list-sas`, ping the peer's public address; by hand `swanctl --initiate --child <conn>` (never `--ike`). Many legs on hosts of one subnet = the provider's network, and they return when it does. Runbook: edge/docs/bgp-ipsec.md, Silent legs."
               }
             },
             {
