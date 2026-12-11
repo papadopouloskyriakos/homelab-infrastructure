@@ -481,6 +481,42 @@ resource "kubernetes_manifest" "meshsat_edge_scrape" {
   }
 }
 
+# The same targets probed from a second site (IFRNLLEI01PRD-3046). The prober above sits on
+# nlclaude01 behind the Freedom line; on 11 December 2026 the path between Freedom and the
+# Norway provider stayed broken ten minutes longer than the provider's other paths, and
+# MeshSatEdgeDown paged by SMS for an edge that Switzerland and Texas were being served by.
+# This one is blackbox_exporter 0.30.0 on grclaude01 (systemd unit blackbox-exporter,
+# /etc/blackbox_exporter/config.yml = a copy of the NL prober's config: change both together),
+# which leaves through the GR line. It is scraped over the NL-GR tunnels, so during an NL-GR
+# partition its series go stale and the rules below fall back to the NL prober alone.
+resource "kubernetes_manifest" "meshsat_edge_scrape_gr" {
+  manifest = {
+    apiVersion = "monitoring.coreos.com/v1alpha1"
+    kind       = "ScrapeConfig"
+    metadata = {
+      name      = "meshsat-edge-gr"
+      namespace = "monitoring"
+      labels = {
+        "app.kubernetes.io/part-of" = "kube-prometheus"
+        "release"                   = "monitoring"
+      }
+    }
+    spec = {
+      jobName        = "meshsat-edge-gr"
+      scrapeInterval = "60s"
+      scrapeTimeout  = "30s"
+      metricsPath    = "/probe"
+      staticConfigs  = local.meshsat_edge_targets
+      relabelings = [
+        { sourceLabels = ["__address__"], targetLabel = "__param_target" },
+        { sourceLabels = ["module"], targetLabel = "__param_module" },
+        { sourceLabels = ["__param_target"], targetLabel = "instance" },
+        { targetLabel = "__address__", replacement = "10.0.X.X:9115" },
+      ]
+    }
+  }
+}
+
 resource "kubernetes_manifest" "meshsat_edge_alert_rules" {
   manifest = {
     apiVersion = "monitoring.coreos.com/v1"
@@ -517,8 +553,12 @@ resource "kubernetes_manifest" "meshsat_edge_alert_rules" {
               # "every edge" is per leg, never a literal three.
               # for 3m: shorter than the per-edge 5m because this is every customer,
               # longer than the one-minute blips a single edge shows a few times a day.
+              #
+              # unless ... meshsat-edge-gr: not while the second prober (GR line) completes that
+              # leg through any edge. Then the backend is up and it is the NL site that cannot
+              # see it; MeshSatEdgeVantagesDisagree says so without a page (IFRNLLEI01PRD-3046).
               alert = "MeshSatBackendDown"
-              expr  = "count by (leg) (probe_success{job=\"meshsat-edge\"} == 0) == count by (leg) (probe_success{job=\"meshsat-edge\"})"
+              expr  = "(count by (leg) (probe_success{job=\"meshsat-edge\"} == 0) == count by (leg) (probe_success{job=\"meshsat-edge\"})) unless on (leg) (count by (leg) (probe_success{job=\"meshsat-edge-gr\"} == 1) > 0)"
               for   = "3m"
               labels = {
                 severity = "critical"
@@ -547,8 +587,12 @@ resource "kubernetes_manifest" "meshsat_edge_alert_rules" {
               # alone instead of three edge pages that all point at the wrong host
               # (IFRNLLEI01PRD-2950). When the last edge fails, the pending timers
               # of the earlier ones reset, which is the intent.
+              #
+              # unless ... meshsat-edge-gr: not while the second prober (GR line) completes this
+              # very probe. An edge only NL cannot reach serves everybody else; that is
+              # MeshSatEdgeVantagesDisagree, a warning (IFRNLLEI01PRD-3046, 11 December 2026).
               alert = "MeshSatEdgeDown"
-              expr  = "probe_success{job=\"meshsat-edge\"} == 0 and on (leg) (count by (leg) (probe_success{job=\"meshsat-edge\"} == 1) > 0)"
+              expr  = "(probe_success{job=\"meshsat-edge\"} == 0 and on (leg) (count by (leg) (probe_success{job=\"meshsat-edge\"} == 1) > 0)) unless on (instance, leg) (probe_success{job=\"meshsat-edge-gr\"} == 1)"
               for   = "5m"
               labels = {
                 severity = "critical"
@@ -580,6 +624,39 @@ resource "kubernetes_manifest" "meshsat_edge_alert_rules" {
               annotations = {
                 summary     = "Per-edge probing of meshsat.net has stopped (10m)"
                 description = "No probe_success series for job=meshsat-edge: the blackbox exporter (nlclaude01:9115) is down, its config lost the http_hub_edge/http_auth_edge modules, or the ScrapeConfig was removed. While this is true a single dead edge is invisible again."
+              }
+            },
+            {
+              # The two probers give different answers for the same edge and leg for 10 minutes.
+              # NL 0 / GR 1 is what 11 December 2026 looked like: the edge works, one site's
+              # line cannot reach it. NL 1 / GR 0 is the mirror image. Neither is a page; both
+              # are worth a look, and the label "blind" names the site that cannot see it.
+              alert = "MeshSatEdgeVantagesDisagree"
+              expr  = "label_replace((probe_success{job=\"meshsat-edge\"} == 0) and on (instance, leg) (probe_success{job=\"meshsat-edge-gr\"} == 1), \"blind\", \"nl\", \"\", \"\") or label_replace((probe_success{job=\"meshsat-edge-gr\"} == 0) and on (instance, leg) (probe_success{job=\"meshsat-edge\"} == 1), \"blind\", \"gr\", \"\", \"\")"
+              for   = "10m"
+              labels = {
+                severity = "warning"
+                service  = "meshsat-hub"
+              }
+              annotations = {
+                summary     = "MeshSat {{ $labels.leg }} through edge {{ $labels.edge }}: the {{ $labels.blind }} prober cannot reach it, the other one can (10m)"
+                description = "The edge serves this leg for one probing site and not for the other, so this is a path between that site's line and the edge's provider, not the edge. MeshSatEdgeDown and MeshSatBackendDown stay quiet while this is the picture. From the blind site: ping and traceroute the edge address, then compare with the same from a VPS."
+              }
+            },
+            {
+              # Negative control for the second prober. While it is absent the unless clauses
+              # above match nothing, so the paging rules behave exactly as they did with one
+              # prober: nothing is lost, the blind spot of 11 December is back.
+              alert = "MeshSatEdgeSecondVantageAbsent"
+              expr  = "absent(probe_success{job=\"meshsat-edge-gr\"})"
+              for   = "15m"
+              labels = {
+                severity = "warning"
+                service  = "meshsat-hub"
+              }
+              annotations = {
+                summary     = "The second MeshSat edge prober (GR) has not reported for 15m"
+                description = "No probe_success series for job=meshsat-edge-gr: blackbox-exporter on grclaude01 (10.0.X.X:9115) is down, or the NL Prometheus cannot reach it over the NL-GR tunnels. The edge alerts still work from the NL prober alone, and can again page for an edge only NL cannot reach."
               }
             },
           ]
