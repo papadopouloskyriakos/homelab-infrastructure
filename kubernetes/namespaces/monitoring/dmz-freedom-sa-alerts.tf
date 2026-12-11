@@ -122,7 +122,7 @@ resource "kubernetes_manifest" "dmz_freedom_sa_alert_rules" {
           # dmz05<->dmz03 were abandoned by both ends, dmz05 stayed Ready while cut
           # from two cluster peers, and auth.meshsat.net was down on both EU edges
           # until the legs were initiated by hand (TGOPS-3786).
-          # job="omoikane-node": the same textfile is also scraped by the notrf01
+          # job omoikane-node (dmz hosts) or node-exporter-edge (the three VPS): the same textfile is also scraped by the notrf01
           # cluster's own node-exporter job; one series per host is enough.
           name     = "mesh-sa-heal"
           interval = "1m"
@@ -138,7 +138,7 @@ resource "kubernetes_manifest" "dmz_freedom_sa_alert_rules" {
               # must be one alert, not a dozen. Which legs: the query in the
               # description.
               alert = "MeshLegNoSA"
-              expr  = "count(mesh_sa_heal_consecutive_missing{job=\"omoikane-node\"} >= 4) > 0"
+              expr  = "count(mesh_sa_heal_consecutive_missing{job=~\"omoikane-node|node-exporter-edge\"} >= 4) > 0"
               for   = "1m"
               labels = {
                 severity = "critical"
@@ -146,8 +146,8 @@ resource "kubernetes_manifest" "dmz_freedom_sa_alert_rules" {
                 tier     = "1" # ntfy page, no SMS (owner decision 2026-12-11, IFRNLLEI01PRD-3044)
               }
               annotations = {
-                summary     = "{{ $value }} notrf01 IPsec leg(s) have no SA and the healer has not restored them"
-                description = "mesh-sa-heal has seen no INSTALLED child SA on {{ $value }} strongSwan leg(s) of notrf01dmz01-06 in four or more consecutive one-minute runs, so it has initiated at least once and the leg is still down. Which: `mesh_sa_heal_consecutive_missing{job=\"omoikane-node\"} >= 4` (labels instance, conn). A `k8s-dmz0N` or `pair` leg is a notrf01 cluster link (etcd peers, CoreDNS, Postgres replication ride it) and a node cut from some peers still reports Ready: on 11 December 2026 two such legs took auth.meshsat.net down. On the host: `journalctl -t mesh-sa-heal --since -15min`, `swanctl --list-sas`, ping the peer's public address; by hand `swanctl --initiate --child <conn>` (never `--ike`). Many legs on hosts of one subnet = the provider's network, and they return when it does. Runbook: edge/docs/bgp-ipsec.md, Silent legs."
+                summary     = "{{ $value }} mesh IPsec leg(s) have no SA and the healer has not restored them"
+                description = "mesh-sa-heal has seen no INSTALLED child SA on {{ $value }} strongSwan leg(s) of notrf01dmz01-06 or the three edge VPS in four or more consecutive one-minute runs, so it has initiated at least once and the leg is still down. Which: `mesh_sa_heal_consecutive_missing{job=~\"omoikane-node|node-exporter-edge\"} >= 4` (labels instance, conn). A `k8s-dmz0N` or `pair` leg is a notrf01 cluster link (etcd peers, CoreDNS, Postgres replication ride it) and a node cut from some peers still reports Ready: on 11 December 2026 two such legs took auth.meshsat.net down. On the host: `journalctl -t mesh-sa-heal --since -15min`, `swanctl --list-sas`, ping the peer's public address; by hand `swanctl --initiate --child <conn>` (never `--ike`). Many legs on hosts of one subnet = the provider's network, and they return when it does. Runbook: edge/docs/bgp-ipsec.md, Silent legs."
               }
             },
             {
@@ -155,7 +155,7 @@ resource "kubernetes_manifest" "dmz_freedom_sa_alert_rules" {
               # itself; recurrence is the provider's network between the notrf01
               # subnets (21 October and 11 December 2026).
               alert = "MeshSAHealerInitiated"
-              expr  = "increase(mesh_sa_heal_initiate_total{job=\"omoikane-node\"}[15m]) > 0"
+              expr  = "increase(mesh_sa_heal_initiate_total{job=~\"omoikane-node|node-exporter-edge\"}[15m]) > 0"
               for   = "0m"
               labels = {
                 severity = "warning"
@@ -169,7 +169,7 @@ resource "kubernetes_manifest" "dmz_freedom_sa_alert_rules" {
             {
               # Dead-man: the timer stopped, or charon does not answer swanctl.
               alert = "MeshSAHealerStale"
-              expr  = "(time() - mesh_sa_heal_last_run_timestamp{job=\"omoikane-node\"} > 600) or (mesh_sa_heal_charon_up{job=\"omoikane-node\"} == 0)"
+              expr  = "(time() - mesh_sa_heal_last_run_timestamp{job=~\"omoikane-node|node-exporter-edge\"} > 600) or (mesh_sa_heal_charon_up{job=~\"omoikane-node|node-exporter-edge\"} == 0)"
               for   = "5m"
               labels = {
                 severity = "warning"
@@ -183,7 +183,7 @@ resource "kubernetes_manifest" "dmz_freedom_sa_alert_rules" {
             {
               # The kill switch /etc/mesh-sa-heal.disabled was left in place.
               alert = "MeshSAHealerDisarmed"
-              expr  = "mesh_sa_heal_dryrun{job=\"omoikane-node\"} == 1"
+              expr  = "mesh_sa_heal_dryrun{job=~\"omoikane-node|node-exporter-edge\"} == 1"
               for   = "6h"
               labels = {
                 severity = "warning"
