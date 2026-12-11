@@ -95,8 +95,20 @@ def check_freshness(scheduled, clusters, now, max_age_hours):
     return problems
 
 
+def retry_after_seconds(value, default=2, ceiling=10):
+    """Seconds to wait before repeating a request answered 429: the server's Retry-After when it
+    is a sane whole number, never less than 1 and never more than `ceiling`."""
+    try:
+        n = int(str(value).strip())
+    except (TypeError, ValueError):
+        return default
+    return max(1, min(n, ceiling))
+
+
 class Api:
     SA = "/var/run/secrets/kubernetes.io/serviceaccount"
+    RETRIES_429 = 5
+    sleep = staticmethod(time.sleep)
 
     def __init__(self):
         with open(f"{self.SA}/token") as f:
@@ -110,12 +122,20 @@ class Api:
         req.add_header("Authorization", "Bearer " + self.token)
         if data is not None:
             req.add_header("Content-Type", "application/json")
-        try:
-            with urllib.request.urlopen(req, context=self.ctx, timeout=30) as resp:
-                raw = resp.read().decode()
-                return resp.status, (json.loads(raw) if raw.strip() else {})
-        except urllib.error.HTTPError as e:
-            return e.code, {}
+        # 429 is the API server asking for a moment, not a refusal: a server that has just
+        # restarted answers the FIRST list of a resource with 429 "storage is (re)initializing"
+        # and Retry-After 1 while it fills its watch cache. kubectl retries that by itself; one
+        # attempt here failed the whole Job twice on 11 December 2026 (IFRNLLEI01PRD-3046).
+        for attempt in range(self.RETRIES_429 + 1):
+            try:
+                with urllib.request.urlopen(req, context=self.ctx, timeout=30) as resp:
+                    raw = resp.read().decode()
+                    return resp.status, (json.loads(raw) if raw.strip() else {})
+            except urllib.error.HTTPError as e:
+                if e.code != 429 or attempt == self.RETRIES_429:
+                    return e.code, {}
+                self.sleep(retry_after_seconds(e.headers.get("Retry-After") if e.headers else None))
+        return 429, {}
 
     def items(self, resource):
         status, doc = self.call(f"/{resource}")
