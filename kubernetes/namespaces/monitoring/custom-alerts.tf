@@ -289,6 +289,28 @@ resource "kubernetes_manifest" "custom_alert_rules" {
               }
             }
           ]
+        },
+        {
+          # Replaces the chart's rule of the same name (defaultRules.disabled in main.tf). Both
+          # sides are reduced to one series per pod first, so a cluster whose two Prometheus
+          # replicas both remote_write here is counted by its pods and not by its series
+          # (IFRNLLEI01PRD-3045). On a single Prometheus it evaluates exactly as the chart's does.
+          name = "custom-alertmanager"
+          rules = [
+            {
+              alert = "AlertmanagerMembersInconsistent"
+              expr  = "max by (namespace, service, cluster, job, pod) (max_over_time(alertmanager_cluster_members{job=\"monitoring-kube-prometheus-alertmanager\",container=\"alertmanager\",namespace=\"monitoring\"}[5m])) < on (namespace, service, cluster) group_left () count by (namespace, service, cluster) (max by (namespace, service, cluster, pod) (max_over_time(alertmanager_cluster_members{job=\"monitoring-kube-prometheus-alertmanager\",container=\"alertmanager\",namespace=\"monitoring\"}[5m])))"
+              for   = "15m"
+              labels = {
+                severity = "critical"
+              }
+              annotations = {
+                summary     = "A member of an Alertmanager cluster has not found all other cluster members."
+                description = "Alertmanager {{ $labels.namespace }}/{{ $labels.pod }} has only found {{ $value }} members of the {{ $labels.job }} cluster."
+                runbook_url = "https://runbooks.prometheus-operator.dev/runbooks/alertmanager/alertmanagermembersinconsistent"
+              }
+            }
+          ]
         }
       ]
     }
