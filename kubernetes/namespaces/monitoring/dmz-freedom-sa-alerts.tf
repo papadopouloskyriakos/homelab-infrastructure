@@ -17,6 +17,10 @@
 #     general per-peer iBGP + BFD session state, previously scraped but
 #     UN-alerted (only Gatus aggregate counts consumed it).
 #
+#  3) mesh-sa-heal.sh (edge-mesh-sa-heal.timer, every minute on notrf01dmz01..06,
+#     same textfile collector): re-initiates a strongSwan leg that has no SA
+#     left (IFRNLLEI01PRD-3044). Source: infrastructure edge/_tools/mesh-sa-heal.sh.
+#
 # The 10.0.X.X / 10.0.X.X BFD peers are the NL/GR ASAs, which cannot
 # run BFD (ASA 9.16) — their frr_bfd_peer_state is permanently 0 and is
 # excluded from MeshBFDSessionDown so it is not a chronic false positive.
@@ -106,6 +110,82 @@ resource "kubernetes_manifest" "dmz_freedom_sa_alert_rules" {
               annotations = {
                 summary     = "nl-freedom IKE SA down on {{ $labels.instance }}"
                 description = "The nl-freedom IKE SA on {{ $labels.instance }} is not ESTABLISHED for 5+ min — a real Freedom-path outage (distinct from the half-dead case; the watchdog will not force-rekey a down SA). Verify the Freedom WAN and that the budget path (via nlrtr01) is carrying the omoikane traffic."
+              }
+            },
+          ]
+        },
+        {
+          # mesh-sa-heal.sh (IFRNLLEI01PRD-3044, 11 December 2026): every minute on
+          # notrf01dmz01..06 it initiates the child of a strongSwan-to-strongSwan
+          # conn that has had no INSTALLED child SA for two runs. Built after
+          # Terrahost dropped 185.125.169.0/24 for four minutes: dmz05<->dmz02 and
+          # dmz05<->dmz03 were abandoned by both ends, dmz05 stayed Ready while cut
+          # from two cluster peers, and auth.meshsat.net was down on both EU edges
+          # until the legs were initiated by hand (TGOPS-3786).
+          # job="omoikane-node": the same textfile is also scraped by the notrf01
+          # cluster's own node-exporter job; one series per host is enough.
+          name     = "mesh-sa-heal"
+          interval = "1m"
+          rules = [
+            {
+              # Four runs without a child SA = the healer has initiated at least
+              # once and the leg is still down: the peer is unreachable, or the
+              # healer is disarmed, or charon refuses. This is the state that
+              # took auth.meshsat.net down; a human should look.
+              alert = "MeshLegNoSA"
+              expr  = "mesh_sa_heal_consecutive_missing{job=\"omoikane-node\"} >= 4"
+              for   = "1m"
+              labels = {
+                severity = "warning"
+                category = "mesh-ipsec"
+              }
+              annotations = {
+                summary     = "IPsec leg {{ $labels.conn }} on {{ $labels.instance }} has no SA and the healer has not restored it"
+                description = "mesh-sa-heal on {{ $labels.instance }} has seen no INSTALLED child SA for conn {{ $labels.conn }} in {{ $value }} consecutive one-minute runs. A `k8s-dmz0N` or `pair` leg is a notrf01 cluster link (etcd peers, CoreDNS, Postgres replication ride it): a node cut from some peers still reports Ready. On the host: `journalctl -t mesh-sa-heal --since -15min`, `swanctl --list-sas`, ping the peer's public address; by hand `swanctl --initiate --child {{ $labels.conn }}` (never `--ike`). Runbook: edge/docs/bgp-ipsec.md, Silent legs."
+              }
+            },
+            {
+              # The healer brought a leg back in the last 15 min. Not a fault by
+              # itself; recurrence is the provider's network between the notrf01
+              # subnets (21 October and 11 December 2026).
+              alert = "MeshSAHealerInitiated"
+              expr  = "increase(mesh_sa_heal_initiate_total{job=\"omoikane-node\"}[15m]) > 0"
+              for   = "0m"
+              labels = {
+                severity = "warning"
+                category = "mesh-ipsec"
+              }
+              annotations = {
+                summary     = "mesh-sa-heal re-initiated an abandoned IPsec leg on {{ $labels.instance }}"
+                description = "mesh-sa-heal on {{ $labels.instance }} ran `swanctl --initiate --child` in the last 15 min for a leg that both ends had given up. Which leg and whether it came back: `journalctl -t mesh-sa-heal --since -30min` on the host. Several hosts at once = a network loss at the provider; look at what happened in the cluster during it (node NotReady events, CNPG failovers)."
+              }
+            },
+            {
+              # Dead-man: the timer stopped, or charon does not answer swanctl.
+              alert = "MeshSAHealerStale"
+              expr  = "(time() - mesh_sa_heal_last_run_timestamp{job=\"omoikane-node\"} > 600) or (mesh_sa_heal_charon_up{job=\"omoikane-node\"} == 0)"
+              for   = "5m"
+              labels = {
+                severity = "warning"
+                category = "mesh-ipsec"
+              }
+              annotations = {
+                summary     = "mesh-sa-heal is not running, or charon is not answering, on {{ $labels.instance }}"
+                description = "Either mesh_sa_heal_last_run_timestamp on {{ $labels.instance }} is over 10 min old (`systemctl status edge-mesh-sa-heal.timer edge-mesh-sa-heal.service`) or the healer got nothing from `swanctl --list-conns` (`systemctl status strongswan`). Until fixed, an abandoned leg on this host stays down until somebody initiates it by hand."
+              }
+            },
+            {
+              # The kill switch /etc/mesh-sa-heal.disabled was left in place.
+              alert = "MeshSAHealerDisarmed"
+              expr  = "mesh_sa_heal_dryrun{job=\"omoikane-node\"} == 1"
+              for   = "6h"
+              labels = {
+                severity = "warning"
+                category = "mesh-ipsec"
+              }
+              annotations = {
+                summary     = "mesh-sa-heal has been in observe-only mode for 6 h on {{ $labels.instance }}"
+                description = "/etc/mesh-sa-heal.disabled exists on {{ $labels.instance }} (or DRYRUN=1 is set in the unit): the healer counts missing legs and initiates nothing. Remove the file when the maintenance that needed it is over."
               }
             },
           ]
