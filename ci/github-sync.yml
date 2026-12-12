@@ -1,57 +1,68 @@
 # ===========================================================================
 # GITHUB PUBLIC MIRROR PIPELINE
-# Sanitizes and syncs selected content to public GitHub repository
+# Publishes approved files to the public GitHub repository, without secrets.
 # ===========================================================================
-# Uses: github-sync-runner image with pre-installed tools and configs
-# Logic: /usr/local/share/github-sync/sync-to-github.sh (baked into image)
-# Configs: /etc/gitleaks/gitleaks.toml, /etc/github-sync/replacements.txt
-# Source: images/github-sync-runner/ (build via ci/images.yml)
-# Triggers: On every push to main
-# Target: github.com/$GITHUB_REPO
+# Logic:   ci/github-mirror/sync.sh + secret_guard.py (from this repo, not from the image)
+# Docs:    ci/github-mirror/README.md   <- start here when a job is red
+# Tools:   images/github-sync-runner/ (git-filter-repo, gitleaks)
+# Trigger: every push to main. Any finding = red job, nothing is pushed.
 # ===========================================================================
 
 variables:
   GITHUB_SYNC_IMAGE: "registry.example.net/infrastructure/nl/production/github-sync-runner:latest"
 
 .github_sync_base:
+  extends: .openbao-auth
   image: $GITHUB_SYNC_IMAGE
   tags:
     - docker
+  needs: []
+  timeout: 30 minutes
   variables:
-    GIT_STRATEGY: none
-    COMMON_REPO_URL: "https://gitlab-ci-token:${CI_JOB_TOKEN}@gitlab.example.net/infrastructure/common/production.git"
+    GIT_DEPTH: 1
+    BAO_ROLE: github-mirror
+    SOURCE_REPO: "https://gitlab-ci-token:${CI_JOB_TOKEN}@gitlab.example.net/${CI_PROJECT_PATH}.git"
+    COMMON_REPO: "https://gitlab-ci-token:${CI_JOB_TOKEN}@gitlab.example.net/infrastructure/common/production.git"
 
-# ===========================================================================
-# SYNC TO GITHUB
-# ===========================================================================
-
+# Last stage on purpose: a blocked mirror must not hold up a deploy.
 sync_to_github:
   extends: .github_sync_base
-  needs: []
-  stage: deploy
+  stage: verify
+  resource_group: github-mirror
   rules:
     - if: '$CI_PIPELINE_SOURCE == "schedule"'
       when: never
     - if: '$CI_COMMIT_BRANCH == "main"'
   script:
-    - /usr/local/share/github-sync/sync-to-github.sh --verbose
+    - ci/github-mirror/sync.sh --push
   environment:
     name: github-public
     url: https://github.com/$GITHUB_REPO
 
-# ===========================================================================
-# DRY RUN - Test without pushing
-# ===========================================================================
-
+# Everything except the push. The OpenBao role only accepts protected main.
 github_sync_dry_run:
   extends: .github_sync_base
-  needs: []
   stage: validate
   rules:
-    - if: '$CI_PIPELINE_SOURCE == "web"'
+    - if: '$CI_PIPELINE_SOURCE == "web" && $CI_COMMIT_BRANCH == "main"'
       when: manual
       allow_failure: true
   script:
-    - /usr/local/share/github-sync/sync-to-github.sh --dry-run --verbose
+    - ci/github-mirror/sync.sh --dry-run
 
-# NOTE: Runner image build moved to ci/images.yml (images/github-sync-runner/)
+# Tests with made-up passwords, no access to secrets.
+github_sync_test:
+  image: $GITHUB_SYNC_IMAGE
+  tags:
+    - docker
+  stage: validate
+  needs: []
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+      changes:
+        - ci/github-mirror/**/*
+        - ci/github-sync.yml
+        - images/github-sync-runner/**/*
+  script:
+    - bash -n ci/github-mirror/sync.sh
+    - python3 -m unittest discover -s ci/github-mirror -p 'test_*.py'

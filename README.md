@@ -188,7 +188,7 @@ production/
 │   ├── pve-runner/               #   Alpine + SSH + diff (~28MB)
 │   ├── k8s-runner/               #   Alpine + OpenTofu (pre-cached providers) + kubectl + helm (~347MB)
 │   ├── hugo-runner/              #   Debian + Hugo extended + MinIO client (~309MB, versioned tags)
-│   └── github-sync-runner/       #   Debian + git-filter-repo + gitleaks + trufflehog (~444MB)
+│   └── github-sync-runner/       #   Debian + git-filter-repo + gitleaks
 │
 ├── ansible/playbooks/            # AWX-managed playbooks (synced from common repo)
 │   ├── cert-manager/             #   TLS cert sync to NPM
@@ -299,7 +299,7 @@ All use JWT auth (`VAULT_ID_TOKEN` with aud `https://gitlab.example.net`), role 
 | `pve-runner` | alpine:3.20 | `latest` | ~28MB | SSH, diff, bash for Proxmox config management |
 | `k8s-runner` | alpine:3.20 | `latest` | ~347MB | OpenTofu (pre-cached providers), kubectl, helm |
 | `hugo-runner` | debian:bookworm-slim | versioned (e.g. `1.5`) | ~309MB | Hugo extended, MinIO client, Docker buildx, OpenBao CA |
-| `github-sync-runner` | debian:bookworm-slim | `latest` | ~444MB | git-filter-repo, gitleaks, trufflehog, detect-secrets, ripgrep, yq |
+| `github-sync-runner` | debian:bookworm-slim | `latest` | | git-filter-repo, gitleaks |
 
 Build contexts live in `images/<name>/`. Built via `ci/images.yml` (manual trigger on changes). Registry: `registry.example.net/infrastructure/nl/production/<name>:<tag>`.
 
@@ -1104,14 +1104,14 @@ Daily PoE power-cycle: cron resets both switch ports at 5:00/6:00 via `hard_rese
 
 ## GitHub Public Mirror
 
-Selected content is automatically sanitized and synced to a public GitHub repository on every push to main.
+Approved files are cleaned and published to a public GitHub repository on every push to main. If anything looks like a password, nothing is published.
 
-### Sanitization Pipeline (4-layer defense-in-depth)
+### How It Works
 
-1. **Path filter** — only whitelisted directories are included via `git filter-repo --path`
-2. **Static replacements** — hostnames, domains, IPs, node names replaced via regex patterns in `replacements.txt`
-3. **Dynamic secret scanning** — multi-pass gitleaks + trufflehog (up to 10 passes), any detected secret >8 chars → `REDACTED_<md5hash>`
-4. **Final verification** — gitleaks + trufflehog + custom ripgrep patterns (leftover hostnames, internal domains, private IPs, API key formats) + detect-secrets (advisory)
+1. **Approved files only**: `ci/github-mirror/published-files.txt` lists every published file; anything new stays private
+2. **Real passwords**: all infrastructure secrets from OpenBao, plus those typed into the repos, are redacted in every file version and commit message
+3. **Names and addresses**: host names, domains and IP addresses are replaced via `replacements.txt`
+4. **Check**: the full history is searched again for every real password, for anything that looks like one, and with gitleaks; one finding stops the push
 
 ### What Gets Sanitized
 
@@ -1122,19 +1122,15 @@ Selected content is automatically sanitized and synced to a public GitHub reposi
 | Private IPs | `192.168.x.x`, `172.16-18.x.x` | `10.0.X.X`, `10.1.X.X` |
 | Public IPs | `45.138.5x.x`, `185.44.82.x`, `185.125.171.x` | `203.0.113.X`, `198.51.100.X` (RFC 5737) |
 | Node names | 15 explicit renames (PVE, OpenBao, FRR, storage, controllers) | Generic names |
-| Secrets | SNMP communities, WiFi PSK, JWT tokens, passwords, API keys | `REDACTED` or `REDACTED_<hash>` |
+| Secrets | SNMP communities, WiFi PSK, JWT tokens, passwords, API keys | `REDACTED` |
 | Nextcloud config | instanceid, passwordsalt, secret, dbpassword, API keys | `REDACTED` |
 | Disk UUIDs | LVM UUIDs, fstab UUIDs | `REDACTED` |
 | Locations | City names | Country only |
-| CLAUDE.md files | All instances | Deleted |
-
-### Included Paths
-
-README.md, LICENSE, atlantis.yaml, renovate.json, `k8s/` (→ `kubernetes/`), `network/configs/`, `network/scripts/`, `network/ansible/`, `ansible/playbooks/`, `ci/` (all 8 files), `docker/nl-matrix01/matrix/` (→ `docker/matrix/`), `pve/scripts/` (→ `proxmox/scripts/`), `native/ncha/` (→ `nextcloud-ha/`), `native/dbcluster/` (→ `dbcluster/`)
+| CLAUDE.md files | All instances | Not published |
 
 ### Runner Image
 
-`github-sync-runner` (debian:bookworm-slim, ~444MB): git-filter-repo, gitleaks v8.21.2, trufflehog v3.82.13, detect-secrets, ripgrep, yq. Configs baked in at build time.
+`github-sync-runner` (debian:bookworm-slim): git-filter-repo, gitleaks v8.21.2. Scripts and lists live in `ci/github-mirror/`.
 
 ---
 
