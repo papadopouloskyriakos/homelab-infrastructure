@@ -49,6 +49,25 @@ build_cisco_ee:
       docker push $IMAGE_REGISTRY/cisco-ee:latest
 
 # ===========================================================================
+# AWX EXECUTION ENVIRONMENT FOR CISCO JOBS (stock AWX EE + netmiko venv)
+# ===========================================================================
+
+build_awx_ee_cisco:
+  extends: .image_build_base
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule"'
+      when: never
+    - if: '$CI_COMMIT_BRANCH == "main"'
+      changes:
+        - images/awx-ee-cisco/**/*
+      when: on_success
+  script:
+    - |
+      cd images/awx-ee-cisco
+      docker build --pull -t $IMAGE_REGISTRY/awx-ee-cisco:latest .
+      docker push $IMAGE_REGISTRY/awx-ee-cisco:latest
+
+# ===========================================================================
 # DOCKER RUNNER
 # ===========================================================================
 
