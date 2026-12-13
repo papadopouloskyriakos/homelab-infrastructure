@@ -1,9 +1,9 @@
 Building configuration...
 
-Current configuration : 25562 bytes
+Current configuration : 25701 bytes
 !
-! Last configuration change at 20:04:58 CET Sat Dec 12 2026 by kyriakosp
-! NVRAM config last updated at 20:05:05 CET Sat Dec 12 2026 by kyriakosp
+! Last configuration change at 18:51:49 CET Sun Dec 13 2026 by kyriakosp
+! NVRAM config last updated at 18:51:49 CET Sun Dec 13 2026 by kyriakosp
 !
 version 16.12
 no service pad
@@ -446,11 +446,14 @@ interface GigabitEthernet1/0/19
  power inline never
 !
 interface GigabitEthernet1/0/20
- description Administratively_Down
- switchport access vlan 99
- switchport trunk native vlan 99
- shutdown
+ description *** Connection to nlunboundsrv01-wired | Samsung S21 Ultra | 1 Gbps | PINE64 dock RTL8153 ***
+ switchport access vlan 10
+ switchport mode access
+ switchport nonegotiate
+ load-interval 30
  power inline never
+ no cdp enable
+ spanning-tree portfast
 !
 interface GigabitEthernet1/0/21
  description *** Connection to nlfw01 | 1 Gbps | Port 4 ***
