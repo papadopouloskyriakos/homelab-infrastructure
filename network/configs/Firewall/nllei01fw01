@@ -1813,6 +1813,7 @@ snmp-server host inside_k8s 10.0.X.X community ***** version 2c
 snmp-server host inside_k8s 10.0.X.X community ***** version 2c
 snmp-server host inside_k8s 10.0.X.X community ***** version 2c
 snmp-server host inside_k8s 10.0.X.X community ***** version 2c
+snmp-server host inside_mgmt 10.0.X.X poll community ***** version 2c
 no snmp-server location
 no snmp-server contact
 sla monitor 1
@@ -2133,5 +2134,5 @@ event manager applet dailybackup
  event timer absolute time 0:58:00
  action 1 cli command "backup /noconfirm location tftp://10.0.X.X"
  output none
-Cryptochecksum:e0ef61dd99dc7e674e4ecb0e3a7c458c
+Cryptochecksum:c3c03bbaf98bec7d2d05b5d894d40d9a
 : end
