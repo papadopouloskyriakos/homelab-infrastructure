@@ -3,7 +3,7 @@
 LLM: Compact cluster snapshot for quick analysis. Use cluster-context-full.md for deep troubleshooting.
 -->
 
-**Generated:** 2026-12-13 03:00:01 UTC | **Host:** nlk8s-ctrl01 | **v3.1.0**
+**Generated:** 2026-12-14 03:00:01 UTC | **Host:** nlk8s-ctrl01 | **v3.1.0**
 
 ## Health: DEGRADED ⚠️
 
@@ -11,13 +11,13 @@ LLM: Compact cluster snapshot for quick analysis. Use cluster-context-full.md fo
 |-------|-------|
 | Unhealthy Pods | 4 |
 | Pending PVCs | 0 |
-| Total Restarts | 7072 |
+| Total Restarts | 7081 |
 
 ## Topology
 
 - **K8s:** v1.36.3 | **CNI:** Cilium 1.20.0
 - **Nodes:** 7 (3 control-plane, 4 workers)
-- **Pods:** 177
+- **Pods:** 175
 
 ### Nodes
 - **nlk8s-ctrl01** (control-plane) 10.0.X.X | CPU:4 Mem:8002620Ki | Taints:node-role.kubernetes.io/control-plane=:NoSchedule
@@ -32,21 +32,21 @@ LLM: Compact cluster snapshot for quick analysis. Use cluster-context-full.md fo
 
 ### Unhealthy Pods
 ```
-monitoring               meshsat-status-heartbeat-29951126-glrmt                           0/1   Error       0                 17h
-monitoring               meshsat-status-heartbeat-29951464-hqn7p                           0/1   Error       0                 11h
-monitoring               meshsat-status-heartbeat-29952000-bmnbs                           0/1   Error       0                 3h1m
-velero                   monitoring-default-kopia-maintain-job-1790197917279-s5f69         0/1   Error       0                 80d
+monitoring               meshsat-status-heartbeat-29951464-hqn7p                           0/1   Error       0                35h
+monitoring               meshsat-status-heartbeat-29952000-bmnbs                           0/1   Error       0                27h
+monitoring               meshsat-status-heartbeat-29952495-lgfsq                           0/1   Error       0                18h
+velero                   monitoring-default-kopia-maintain-job-1790197917279-s5f69         0/1   Error       0                81d
 ```
 
 ### High Restart Pods (>3)
-argocd/argocd-application-controller-0: 187 restarts
+argocd/argocd-application-controller-0: 192 restarts
 argocd/argocd-repo-server-7dfc645f84-hqhdh: 57 restarts
 argocd/argocd-repo-server-7dfc645f84-xklbn: 4 restarts
 argocd/argocd-server-64dd47d8bf-ntq7c: 30 restarts
-awx/awx-operator-controller-manager-6ffdf98f6-8jv8s: 395 restarts
+awx/awx-operator-controller-manager-6ffdf98f6-8jv8s: 396 restarts
 awx/my-awx-task-756d768868-bslc2: 11 restarts
 awx/my-awx-web-f9c4bb98d-wcn4j: 10 restarts
-backup-gateway/backup-gateway-55f78944f6-chbwm: 6 restarts
+backup-gateway/backup-gateway-55f78944f6-chbwm: 7 restarts
 cert-manager/cert-manager-75944f484-k8x88: 66 restarts
 cert-manager/cert-manager-cainjector-74f994b988-shnfp: 78 restarts
 cert-manager/cert-manager-webhook-76ccbc5994-whqc8: 4 restarts
@@ -59,7 +59,7 @@ cilium-spire/spire-agent-xk8cl: 281 restarts
 cilium-spire/spire-agent-zqpt4: 288 restarts
 cilium-spire/spire-server-0: 8 restarts
 cnpg-system/cnpg-cloudnative-pg-6d8bdc546d-wzdfh: 259 restarts
-cnpg-system/cnpg-cloudnative-pg-6d8bdc546d-zl8gc: 273 restarts
+cnpg-system/cnpg-cloudnative-pg-6d8bdc546d-zl8gc: 274 restarts
 echo-server/echo-server-7b46895b56-bzhct: 4 restarts
 external-secrets/external-secrets-cert-controller-7b5c8c9659-z4lhs: 4 restarts
 external-secrets/external-secrets-webhook-57bfc8987-qw62w: 4 restarts
@@ -135,7 +135,7 @@ monitoring/prometheus-monitoring-kube-prometheus-prometheus-1: 147 restarts
 monitoring/thanos-compactor-0: 4 restarts
 monitoring/thanos-query-5f9b54bf4-cjxr2: 4 restarts
 monitoring/thanos-store-1: 4 restarts
-nfs-provisioner/nfs-provisioner-nfs-subdir-external-provisioner-75b84759cfvtflq: 394 restarts
+nfs-provisioner/nfs-provisioner-nfs-subdir-external-provisioner-75b84759cfvtflq: 395 restarts
 reloader/reloader-reloader-59cd5bfbd4-kndb5: 4 restarts
 synology-csi/synology-csi-controller-0: 4 restarts
 synology-csi/synology-csi-node-4nxcz: 10 restarts
@@ -152,11 +152,11 @@ well-known/well-known-7b9498f5f5-sf659: 4 restarts
 
 ### Recent Warnings (5)
 ```
-velero                   13s         Warning   PolicyViolation   pod/weekly-backup-20261213030049-zprw5                                  policy disallow-capabilities-strict/require-drop-all fail: validation failure: Containers must drop `ALL` capabilities.
-velero                   13s         Warning   PolicyViolation   pod/weekly-backup-20261213030049-zprw5                                  policy disallow-capabilities-strict/adding-capabilities-strict pass: rule passed
-argocd                   23m         Warning   Unhealthy         pod/argocd-application-controller-0                                     Readiness probe failed: Get "http://10.0.3.164:8082/healthz": read tcp 10.0.3.68:52384->10.0.3.164:8082: read: connection reset by peer
-argocd                   20m         Warning   Unhealthy         pod/argocd-repo-server-7dfc645f84-hqhdh                                 Liveness probe failed: Get "http://10.0.6.194:8084/healthz?full=true": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
-kube-system              15m         Warning   Unhealthy         pod/kube-apiserver-nlk8s-ctrl03                                   Readiness probe failed: HTTP probe failed with statuscode: 500
+velero                   55m         Warning   PolicyViolation   replicaset/velero-ui-7bcfc7d884                                         policy restrict-seccomp-strict/autogen-check-seccomp-strict fail: validation error: Use of custom Seccomp profiles is disallowed. The fields spec.securityContext.seccompProfile.type, spec.containers[*].securityContext.seccompProfile.type, spec.initContainers[*].securityContext.seccompProfile.type, and spec.ephemeralContainers[*].securityContext.seccompProfile.type must be set to `RuntimeDefault` or `Localhost`. rule autogen-check-seccomp-strict[0] failed at path /spec/template/spec/securityContext/seccompProfile/ rule autogen-check-seccomp-strict[1] failed at path /spec/template/spec/containers/0/securityContext/
+velero                   55m         Warning   PolicyViolation   deployment/velero-ui                                                    policy disallow-privilege-escalation/autogen-privilege-escalation fail: validation error: Privilege escalation is disallowed. The fields spec.containers[*].securityContext.allowPrivilegeEscalation, spec.initContainers[*].securityContext.allowPrivilegeEscalation, and spec.ephemeralContainers[*].securityContext.allowPrivilegeEscalation must be set to `false`. rule autogen-privilege-escalation failed at path /spec/template/spec/containers/0/securityContext/
+kube-system              14s         Warning   Unhealthy         pod/kube-apiserver-nlk8s-ctrl01                                   Liveness probe failed: HTTP probe failed with statuscode: 500
+kube-system              12s         Warning   Unhealthy         pod/kube-apiserver-nlk8s-ctrl01                                   Readiness probe failed: HTTP probe failed with statuscode: 500
+kube-system              12s         Warning   Unhealthy         pod/etcd-nlk8s-ctrl03                                             Readiness probe failed: HTTP probe failed with statuscode: 503
 ```
 
 ## Key Resources
