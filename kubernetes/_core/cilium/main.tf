@@ -153,9 +153,13 @@ resource "helm_release" "cilium" {
         name  = "hubble.tls.auto.enabled"
         value = "true"
       },
+      # cronJob, not helm: the helm method reuses existing certs for ever, even
+      # expired ones (GR died 7 December 2026, NL 11 December 2026, unseen until
+      # the relay restarted; IFRNLLEI01PRD-2381). certgen signs with the same
+      # cilium-ca and renews every 4 months.
       {
         name  = "hubble.tls.auto.method"
-        value = "helm"
+        value = "cronJob"
       },
       # Force Hubble relay pod recreation to pick up new certs
       # ⚠ Value must stay BYTE-IDENTICAL — changing it regenerates clustermesh
