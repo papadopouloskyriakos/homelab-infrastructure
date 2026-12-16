@@ -52,6 +52,17 @@ resource "helm_release" "cilium" {
         value = var.cilium_devices
       },
     ] : [],
+    # Rollout width - only rendered when set (a site with nodes powered off).
+    var.cilium_max_unavailable != null ? [
+      {
+        name  = "updateStrategy.rollingUpdate.maxUnavailable"
+        value = tostring(var.cilium_max_unavailable)
+      },
+      {
+        name  = "envoy.updateStrategy.rollingUpdate.maxUnavailable"
+        value = tostring(var.cilium_max_unavailable)
+      },
+    ] : [],
     var.cilium_direct_routing_device != "" ? [
       {
         # Top-level directRoutingDevice was removed from the chart in 1.15 —

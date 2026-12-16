@@ -36,6 +36,12 @@ variable "pod_cidr" {
   default     = "10.0.0.0/16"
 }
 
+variable "cilium_max_unavailable" {
+  description = "maxUnavailable for the cilium and cilium-envoy DaemonSet rollouts. null = chart default (2). Powered-off nodes count against it: with 2 nodes down the default never updates a live node, so set it to (nodes down + 1)."
+  type        = number
+  default     = null
+}
+
 variable "cilium_mtu" {
   description = "Cilium MTU Helm value (NL/GR 1350; notrf01 1300 — overlay path)"
   type        = number

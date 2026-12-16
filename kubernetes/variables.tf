@@ -148,6 +148,12 @@ variable "cilium_bgp_enabled" {
   default     = true
 }
 
+variable "cilium_max_unavailable" {
+  description = "maxUnavailable for the cilium and cilium-envoy DaemonSet rollouts. null = chart default (2). Powered-off nodes count against it: with 2 nodes down the default never updates a live node, so set it to (nodes down + 1)."
+  type        = number
+  default     = null
+}
+
 variable "cilium_mtu" {
   description = "Cilium MTU Helm value (NL/GR 1350 — VXLAN over the site LAN; notrf01 needs 1300 for the overlay path)"
   type        = number
