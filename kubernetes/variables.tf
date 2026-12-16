@@ -326,6 +326,17 @@ variable "argocd_hostname" {
   default     = "argocd.example.net"
 }
 
+variable "awx_pg_dump_prefix" {
+  description = "Directory inside the shared awx-pg-dumps bucket for this site's dumps, with a trailing slash (\"\" = bucket root, NL). Two sites on the same prefix overwrite and prune each other's dumps."
+  type        = string
+  default     = ""
+
+  validation {
+    condition     = var.awx_pg_dump_prefix == "" || can(regex("^[a-z0-9-]+/$", var.awx_pg_dump_prefix))
+    error_message = "awx_pg_dump_prefix must be empty or a single directory with a trailing slash."
+  }
+}
+
 variable "awx_hostname" {
   description = "AWX web FQDN — CSRF_TRUSTED_ORIGINS and (when enabled) the ingress host"
   type        = string

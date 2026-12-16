@@ -7,7 +7,9 @@
 # application-consistent pg_dump to the bucket awx-pg-dumps, since 2026-09-25
 # through the backup gateway (rclone crypt -> Hetzner; IFRNLLEI01PRD-2887 wave 2,
 # creds = the gateway's LOCAL pair at OpenBao k8s/backup-gateway/auth; the crypt
-# directory awx-pg-dumps was pre-created), keep newest 14. The 2026-09-11..24
+# directory awx-pg-dumps was pre-created), keep newest 14 per site. All sites
+# share ONE bucket: awx_pg_dump_prefix keeps their dumps and their pruning apart
+# (NL = "" = bucket root, GR = its own directory; IFRGRSKG01PRD-334). The 2026-09-11..24
 # dumps stay readable on nl-s3 until the deletion gate.
 # =============================================================================
 
@@ -104,9 +106,9 @@ resource "kubernetes_manifest" "awx_pg_dump_cronjob" {
                   name  = "upload"
                   image = "amazon/aws-cli:2.17.16"
                   command = ["sh", "-ec", <<-EOS
-                    aws --endpoint-url "$S3_ENDPOINT" s3 cp /work/ "s3://awx-pg-dumps/" --recursive --exclude "*" --include "*.dump"
-                    aws --endpoint-url "$S3_ENDPOINT" s3 ls "s3://awx-pg-dumps/" | awk '{print $4}' | grep '\.dump$' | sort | head -n -14 | while read -r f; do
-                      aws --endpoint-url "$S3_ENDPOINT" s3 rm "s3://awx-pg-dumps/$f"
+                    aws --endpoint-url "$S3_ENDPOINT" s3 cp /work/ "s3://awx-pg-dumps/${var.awx_pg_dump_prefix}" --recursive --exclude "*" --include "*.dump"
+                    aws --endpoint-url "$S3_ENDPOINT" s3 ls "s3://awx-pg-dumps/${var.awx_pg_dump_prefix}" | awk '{print $4}' | grep '\.dump$' | sort | head -n -14 | while read -r f; do
+                      aws --endpoint-url "$S3_ENDPOINT" s3 rm "s3://awx-pg-dumps/${var.awx_pg_dump_prefix}$f"
                     done
                     echo "dump uploaded; retained newest 14"
                   EOS

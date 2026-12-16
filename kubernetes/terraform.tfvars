@@ -185,6 +185,7 @@ awx_enabled                  = true
 cnpg_enabled                 = true
 cnpg_service_monitor_enabled = true
 awx_projects_nfs_subpath     = "projects" # asymmetric by history — live NFS dir name
+awx_pg_dump_prefix           = ""         # bucket root; GR uses its own directory
 awx_ingress_enabled          = false      # NL reaches AWX via NodePort/NPM
 awx_postgres_storage_class   = "synology-csi-nl-nas01-iscsi-retain"
 # Static/imported postgres PV (CSI migration 2024-11-27) — pins the claim

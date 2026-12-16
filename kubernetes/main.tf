@@ -332,6 +332,8 @@ module "awx" {
   awx_ingress_enabled = var.awx_ingress_enabled
   awx_hostname        = var.awx_hostname
 
+  awx_pg_dump_prefix = var.awx_pg_dump_prefix
+
   depends_on = [module.nfs_provisioner]
 }
 
