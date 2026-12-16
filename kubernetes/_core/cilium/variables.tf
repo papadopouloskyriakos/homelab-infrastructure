@@ -9,7 +9,7 @@
 variable "cilium_version" {
   description = "Cilium Helm chart version"
   type        = string
-  default     = "1.20.0"
+  default     = "1.20.5"
 }
 
 variable "cluster_name" {
