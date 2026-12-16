@@ -34,11 +34,12 @@ clustermesh_remote_cluster_name = "grcl01k8s"
 clustermesh_remote_endpoint     = "10.0.X.X:2379"
 
 # --- cilium BGP / MTU ---
-cilium_bgp_enabled   = true
-cilium_mtu           = 1350
-cilium_lb_pool_start = "10.0.X.X"
-cilium_lb_pool_stop  = "10.0.X.X"
-cilium_peer_address  = "10.0.X.X"
+cilium_bgp_enabled     = true
+cilium_mtu             = 1350
+cilium_max_unavailable = 3 # ctrl02 + node01 are off with pve01; back to null when they return
+cilium_lb_pool_start   = "10.0.X.X"
+cilium_lb_pool_stop    = "10.0.X.X"
+cilium_peer_address    = "10.0.X.X"
 
 # --- NFS ---
 nfs_enabled       = true
@@ -185,6 +186,7 @@ awx_enabled                  = true
 cnpg_enabled                 = true
 cnpg_service_monitor_enabled = true
 awx_projects_nfs_subpath     = "projects" # asymmetric by history — live NFS dir name
+awx_pg_dump_prefix           = ""         # bucket root; GR uses its own directory
 awx_ingress_enabled          = false      # NL reaches AWX via NodePort/NPM
 awx_postgres_storage_class   = "synology-csi-nl-nas01-iscsi-retain"
 # Static/imported postgres PV (CSI migration 2024-11-27) — pins the claim

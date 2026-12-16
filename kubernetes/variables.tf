@@ -148,6 +148,12 @@ variable "cilium_bgp_enabled" {
   default     = true
 }
 
+variable "cilium_max_unavailable" {
+  description = "maxUnavailable for the cilium and cilium-envoy DaemonSet rollouts. null = chart default (2). Powered-off nodes count against it: with 2 nodes down the default never updates a live node, so set it to (nodes down + 1)."
+  type        = number
+  default     = null
+}
+
 variable "cilium_mtu" {
   description = "Cilium MTU Helm value (NL/GR 1350 — VXLAN over the site LAN; notrf01 needs 1300 for the overlay path)"
   type        = number
@@ -324,6 +330,17 @@ variable "argocd_hostname" {
   description = "Argo CD FQDN (NL argocd., GR gr-argocd.)"
   type        = string
   default     = "argocd.example.net"
+}
+
+variable "awx_pg_dump_prefix" {
+  description = "Directory inside the shared awx-pg-dumps bucket for this site's dumps, with a trailing slash (\"\" = bucket root, NL). Two sites on the same prefix overwrite and prune each other's dumps."
+  type        = string
+  default     = ""
+
+  validation {
+    condition     = var.awx_pg_dump_prefix == "" || can(regex("^[a-z0-9-]+/$", var.awx_pg_dump_prefix))
+    error_message = "awx_pg_dump_prefix must be empty or a single directory with a trailing slash."
+  }
 }
 
 variable "awx_hostname" {

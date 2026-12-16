@@ -9,7 +9,7 @@
 variable "cilium_version" {
   description = "Cilium Helm chart version"
   type        = string
-  default     = "1.20.0"
+  default     = "1.20.5"
 }
 
 variable "cluster_name" {
@@ -34,6 +34,12 @@ variable "pod_cidr" {
   description = "Cluster-pool pod IPv4 CIDR (NL 10.0.0.0/16, GR 10.1.0.0/16 — must not overlap across the mesh)"
   type        = string
   default     = "10.0.0.0/16"
+}
+
+variable "cilium_max_unavailable" {
+  description = "maxUnavailable for the cilium and cilium-envoy DaemonSet rollouts. null = chart default (2). Powered-off nodes count against it: with 2 nodes down the default never updates a live node, so set it to (nodes down + 1)."
+  type        = number
+  default     = null
 }
 
 variable "cilium_mtu" {

@@ -52,6 +52,17 @@ resource "helm_release" "cilium" {
         value = var.cilium_devices
       },
     ] : [],
+    # Rollout width - only rendered when set (a site with nodes powered off).
+    var.cilium_max_unavailable != null ? [
+      {
+        name  = "updateStrategy.rollingUpdate.maxUnavailable"
+        value = tostring(var.cilium_max_unavailable)
+      },
+      {
+        name  = "envoy.updateStrategy.rollingUpdate.maxUnavailable"
+        value = tostring(var.cilium_max_unavailable)
+      },
+    ] : [],
     var.cilium_direct_routing_device != "" ? [
       {
         # Top-level directRoutingDevice was removed from the chart in 1.15 —
@@ -153,9 +164,13 @@ resource "helm_release" "cilium" {
         name  = "hubble.tls.auto.enabled"
         value = "true"
       },
+      # cronJob, not helm: the helm method reuses existing certs for ever, even
+      # expired ones (GR died 7 December 2026, NL 11 December 2026, unseen until
+      # the relay restarted; IFRNLLEI01PRD-2381). certgen signs with the same
+      # cilium-ca and renews every 4 months.
       {
         name  = "hubble.tls.auto.method"
-        value = "helm"
+        value = "cronJob"
       },
       # Force Hubble relay pod recreation to pick up new certs
       # ⚠ Value must stay BYTE-IDENTICAL — changing it regenerates clustermesh

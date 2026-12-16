@@ -87,6 +87,7 @@ module "cilium_bgp" {
   cilium_lb_ipam_enabled       = var.cilium_lb_ipam_enabled
   spire_storage_class          = var.spire_storage_class
   cilium_mtu                   = var.cilium_mtu
+  cilium_max_unavailable       = var.cilium_max_unavailable
   cilium_devices               = var.cilium_devices
   cilium_direct_routing_device = var.cilium_direct_routing_device
 
@@ -331,6 +332,8 @@ module "awx" {
 
   awx_ingress_enabled = var.awx_ingress_enabled
   awx_hostname        = var.awx_hostname
+
+  awx_pg_dump_prefix = var.awx_pg_dump_prefix
 
   depends_on = [module.nfs_provisioner]
 }
