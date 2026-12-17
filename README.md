@@ -970,7 +970,7 @@ Resources start in order, stop in reverse. All colocated on same node. Never run
   - Sunset adaptive lighting (10): progressive dimming from 4.5h before sunset to 23:00
   - Ventilation control (4): humidity >50% OR CO2 >800ppm → fan ON
   - Thermostat management (6): lower to 16°C when room unoccupied 15min
-  - Doorbell/security (3): G4 motion → camera stream to Shield TV + lights
+  - Doorbell/security (3): ring → tablet camera pop-up and, while the TV is on, an LED strip flash; no lamp switches on at a ring
   - Kitchen appliance safety (3): scheduled ON/OFF, hood auto-off if forgotten
   - EcoDim wall switch (6): 8-button controller for 3 light zones
   - AXA window (2): temp >25°C → open, <25°C → close
