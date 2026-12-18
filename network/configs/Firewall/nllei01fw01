@@ -1937,6 +1937,7 @@ dhcpd reserve-address 10.0.X.X ac6a.a340.91e9 inside_mgmt
 dhcpd reserve-address 10.0.X.X d83a.dddf.d3e6 inside_mgmt
 dhcpd reserve-address 10.0.X.X d83a.dddf.d3e7 inside_mgmt
 dhcpd reserve-address 10.0.X.X 88a2.9e64.994c inside_mgmt
+dhcpd reserve-address 10.0.X.X 98fe.54a0.841d inside_mgmt
 dhcpd reserve-address 10.0.X.X 3c84.27ca.8f1c inside_mgmt
 dhcpd reserve-address 10.0.X.X 983d.aee7.e59c inside_mgmt
 dhcpd reserve-address 10.0.X.X 1020.ba6f.8dd8 inside_mgmt
@@ -2136,5 +2137,5 @@ event manager applet dailybackup
  event timer absolute time 0:58:00
  action 1 cli command "backup /noconfirm location tftp://10.0.X.X"
  output none
-Cryptochecksum:76537c4c2da2873d22b9ad1210a72bc2
+Cryptochecksum:eeb5ec24cb3acbaf5cc28724ddf1f90d
 : end
