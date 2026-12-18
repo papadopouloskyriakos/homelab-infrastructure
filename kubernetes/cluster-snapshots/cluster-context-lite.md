@@ -3,7 +3,7 @@
 LLM: Compact cluster snapshot for quick analysis. Use cluster-context-full.md for deep troubleshooting.
 -->
 
-**Generated:** 2026-12-17 03:00:01 UTC | **Host:** nlk8s-ctrl01 | **v3.1.0**
+**Generated:** 2026-12-18 03:00:01 UTC | **Host:** nlk8s-ctrl01 | **v3.1.0**
 
 ## Health: CRITICAL ⚠️
 
@@ -11,7 +11,7 @@ LLM: Compact cluster snapshot for quick analysis. Use cluster-context-full.md fo
 |-------|-------|
 | Unhealthy Pods | 10 |
 | Pending PVCs | 0 |
-| Total Restarts | 5606 |
+| Total Restarts | 5627 |
 
 ## Topology
 
@@ -32,24 +32,24 @@ LLM: Compact cluster snapshot for quick analysis. Use cluster-context-full.md fo
 
 ### Unhealthy Pods
 ```
-cilium-spire             spire-agent-hrngt                                                 1/1   Terminating   20 (73d ago)     122d
-cilium-spire             spire-agent-zqpt4                                                 1/1   Terminating   288 (73d ago)    122d
-kube-system              cilium-c8kqc                                                      1/1   Terminating   12 (73d ago)     122d
-kube-system              cilium-envoy-brdkr                                                1/1   Terminating   10 (73d ago)     122d
-kube-system              cilium-envoy-dzx97                                                1/1   Terminating   12 (73d ago)     122d
-kube-system              cilium-g5h5t                                                      1/1   Terminating   10 (73d ago)     122d
-monitoring               meshsat-status-heartbeat-29956516-mxw9g                           0/1   Error         0                23h
-monitoring               meshsat-status-heartbeat-29956560-mwlr5                           0/1   Error         0                23h
-monitoring               meshsat-status-heartbeat-29956710-tcfk9                           0/1   StartError    0                20h
-velero                   monitoring-default-kopia-maintain-job-1790197917279-s5f69         0/1   Error         0                84d
+cilium-spire             spire-agent-hrngt                                                 1/1   Terminating   20 (74d ago)      123d
+cilium-spire             spire-agent-zqpt4                                                 1/1   Terminating   288 (74d ago)     123d
+kube-system              cilium-c8kqc                                                      1/1   Terminating   12 (74d ago)      123d
+kube-system              cilium-envoy-brdkr                                                1/1   Terminating   10 (74d ago)      123d
+kube-system              cilium-envoy-dzx97                                                1/1   Terminating   12 (74d ago)      123d
+kube-system              cilium-g5h5t                                                      1/1   Terminating   10 (74d ago)      123d
+monitoring               meshsat-status-heartbeat-29956516-mxw9g                           0/1   Error         0                 47h
+monitoring               meshsat-status-heartbeat-29956560-mwlr5                           0/1   Error         0                 47h
+monitoring               meshsat-status-heartbeat-29956710-tcfk9                           0/1   StartError    0                 44h
+velero                   monitoring-default-kopia-maintain-job-1790197917279-s5f69         0/1   Error         0                 85d
 ```
 
 ### High Restart Pods (>3)
-argocd/argocd-application-controller-0: 203 restarts
-argocd/argocd-repo-server-7dfc645f84-hqhdh: 61 restarts
+argocd/argocd-application-controller-0: 206 restarts
+argocd/argocd-repo-server-7dfc645f84-hqhdh: 62 restarts
 argocd/argocd-repo-server-7dfc645f84-xklbn: 5 restarts
 argocd/argocd-server-64dd47d8bf-ntq7c: 31 restarts
-awx/awx-operator-controller-manager-6ffdf98f6-8jv8s: 405 restarts
+awx/awx-operator-controller-manager-6ffdf98f6-8jv8s: 407 restarts
 awx/my-awx-task-756d768868-bslc2: 11 restarts
 awx/my-awx-web-f9c4bb98d-wcn4j: 10 restarts
 backup-gateway/backup-gateway-55f78944f6-chbwm: 7 restarts
@@ -63,7 +63,7 @@ cilium-spire/spire-agent-hrngt: 20 restarts
 cilium-spire/spire-agent-sm9xs: 285 restarts
 cilium-spire/spire-agent-xk8cl: 281 restarts
 cilium-spire/spire-agent-zqpt4: 288 restarts
-cnpg-system/cnpg-cloudnative-pg-6d8bdc546d-wzdfh: 262 restarts
+cnpg-system/cnpg-cloudnative-pg-6d8bdc546d-wzdfh: 264 restarts
 cnpg-system/cnpg-cloudnative-pg-6d8bdc546d-zl8gc: 279 restarts
 echo-server/echo-server-7b46895b56-bzhct: 4 restarts
 external-secrets/external-secrets-cert-controller-7b5c8c9659-z4lhs: 5 restarts
@@ -94,8 +94,8 @@ kube-system/tetragon-tbcc7: 12 restarts
 kube-system/tetragon-vbs6v: 28 restarts
 kubernetes-dashboard/kubernetes-dashboard-auth-8f5d95bd5-fxp2n: 5 restarts
 kubernetes-dashboard/kubernetes-dashboard-metrics-scraper-7685fd8b77-lvn4g: 5 restarts
-kyverno/kyverno-admission-controller-584d7f7684-6k9gg: 345 restarts
-kyverno/kyverno-reports-controller-7bbf4b866b-rq8pt: 357 restarts
+kyverno/kyverno-admission-controller-584d7f7684-6k9gg: 347 restarts
+kyverno/kyverno-reports-controller-7bbf4b866b-rq8pt: 359 restarts
 logging/loki-0: 22 restarts
 logging/loki-canary-bbplf: 14 restarts
 logging/loki-canary-n69w2: 4 restarts
@@ -117,7 +117,7 @@ monitoring/goldpinger-t8x65: 12 restarts
 monitoring/monitoring-grafana-7d6c5795b8-6cvtn: 42 restarts
 monitoring/monitoring-grafana-7d6c5795b8-vbrmn: 41 restarts
 monitoring/monitoring-kube-prometheus-operator-67d8d4c647-dhmmb: 37 restarts
-monitoring/monitoring-kube-state-metrics-75f9fff55b-prwns: 230 restarts
+monitoring/monitoring-kube-state-metrics-75f9fff55b-prwns: 231 restarts
 monitoring/monitoring-prometheus-node-exporter-6dl8r: 187 restarts
 monitoring/monitoring-prometheus-node-exporter-6sc8j: 24 restarts
 monitoring/monitoring-prometheus-node-exporter-88hp8: 13 restarts
@@ -125,11 +125,11 @@ monitoring/monitoring-prometheus-node-exporter-8bq88: 10 restarts
 monitoring/monitoring-prometheus-node-exporter-vgp6b: 10 restarts
 monitoring/monitoring-prometheus-node-exporter-wmcb8: 48 restarts
 monitoring/prometheus-monitoring-kube-prometheus-prometheus-0: 5 restarts
-monitoring/prometheus-monitoring-kube-prometheus-prometheus-1: 149 restarts
+monitoring/prometheus-monitoring-kube-prometheus-prometheus-1: 150 restarts
 monitoring/thanos-compactor-0: 5 restarts
 monitoring/thanos-query-5f9b54bf4-cjxr2: 5 restarts
 monitoring/thanos-store-1: 6 restarts
-nfs-provisioner/nfs-provisioner-nfs-subdir-external-provisioner-75b84759cfvtflq: 406 restarts
+nfs-provisioner/nfs-provisioner-nfs-subdir-external-provisioner-75b84759cfvtflq: 408 restarts
 reloader/reloader-reloader-59cd5bfbd4-kndb5: 5 restarts
 synology-csi/synology-csi-controller-0: 4 restarts
 synology-csi/synology-csi-node-4nxcz: 10 restarts
@@ -146,11 +146,11 @@ well-known/well-known-7b9498f5f5-sf659: 5 restarts
 
 ### Recent Warnings (5)
 ```
-velero                   14m         Warning   PolicyViolation   deployment/velero-ui                                                    policy disallow-privilege-escalation/autogen-privilege-escalation fail: validation error: Privilege escalation is disallowed. The fields spec.containers[*].securityContext.allowPrivilegeEscalation, spec.initContainers[*].securityContext.allowPrivilegeEscalation, and spec.ephemeralContainers[*].securityContext.allowPrivilegeEscalation must be set to `false`. rule autogen-privilege-escalation failed at path /spec/template/spec/containers/0/securityContext/
-velero                   14m         Warning   PolicyViolation   deployment/velero-ui                                                    policy restrict-seccomp-strict/autogen-check-seccomp-strict fail: validation error: Use of custom Seccomp profiles is disallowed. The fields spec.securityContext.seccompProfile.type, spec.containers[*].securityContext.seccompProfile.type, spec.initContainers[*].securityContext.seccompProfile.type, and spec.ephemeralContainers[*].securityContext.seccompProfile.type must be set to `RuntimeDefault` or `Localhost`. rule autogen-check-seccomp-strict[0] failed at path /spec/template/spec/securityContext/seccompProfile/ rule autogen-check-seccomp-strict[1] failed at path /spec/template/spec/containers/0/securityContext/
-velero                   14m         Warning   PolicyViolation   deployment/velero                                                       policy disallow-privilege-escalation/autogen-privilege-escalation fail: validation error: Privilege escalation is disallowed. The fields spec.containers[*].securityContext.allowPrivilegeEscalation, spec.initContainers[*].securityContext.allowPrivilegeEscalation, and spec.ephemeralContainers[*].securityContext.allowPrivilegeEscalation must be set to `false`. rule autogen-privilege-escalation failed at path /spec/template/spec/initContainers/0/securityContext/
-velero                   14m         Warning   PolicyViolation   deployment/velero                                                       policy restrict-seccomp-strict/autogen-check-seccomp-strict fail: validation error: Use of custom Seccomp profiles is disallowed. The fields spec.securityContext.seccompProfile.type, spec.containers[*].securityContext.seccompProfile.type, spec.initContainers[*].securityContext.seccompProfile.type, and spec.ephemeralContainers[*].securityContext.seccompProfile.type must be set to `RuntimeDefault` or `Localhost`. rule autogen-check-seccomp-strict[0] failed at path /spec/template/spec/securityContext/seccompProfile/ rule autogen-check-seccomp-strict[1] failed at path /spec/template/spec/initContainers/0/securityContext/
-argocd                   59m         Warning   Unhealthy         pod/argocd-repo-server-7dfc645f84-hqhdh                                 Liveness probe failed: Get "http://10.0.6.194:8084/healthz?full=true": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+monitoring               54m         Warning   Unhealthy         pod/monitoring-kube-prometheus-operator-67d8d4c647-dhmmb                Liveness probe failed: Get "https://10.0.6.3:10250/healthz": context deadline exceeded
+kube-system              49m         Warning   Unhealthy         pod/etcd-nlk8s-ctrl03                                             Readiness probe failed: HTTP probe failed with statuscode: 503
+argocd                   49m         Warning   Unhealthy         pod/argocd-repo-server-7dfc645f84-hqhdh                                 Liveness probe failed: Get "http://10.0.6.194:8084/healthz?full=true": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+logging                  49m         Warning   Unhealthy         pod/promtail-5jr9j                                                      Readiness probe failed: Get "http://10.0.6.168:3101/ready": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+kube-system              56s         Warning   Unhealthy         pod/kube-apiserver-nlk8s-ctrl03                                   Readiness probe failed: HTTP probe failed with statuscode: 500
 ```
 
 ## Key Resources
