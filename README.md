@@ -810,8 +810,8 @@ Nextcloud Frontends (Apache 2.4.58 + PHP 8.4.18 + PHP-FPM)
 
 | Host | VMID | PVE | IPs | Version |
 |------|------|-----|-----|---------|
-| nlnc01 | 101101206 | nl-pve01 | 10.0.X.X, 10.0.X.X | Nextcloud 32.0.6, PHP 8.4.18 |
-| nlnc02 | 103101201 | nl-pve03 | 10.0.X.X, 10.0.X.X | Nextcloud 32.0.6, PHP 8.4.18 |
+| nlnc01 | 101101206 | nlpve04 | 10.0.X.X, 10.0.X.X | Nextcloud 35.0.4, PHP 8.4.28 |
+| nlnc02 | 103101201 | nl-pve01 | 10.0.X.X, 10.0.X.X | Nextcloud 35.0.4, PHP 8.4.24 |
 
 NFS mounts (both nodes, VLAN 88): `10.0.X.X:/mnt/ocfs2/nextcloud/nextcloud-app` → `/var/www/nextcloud`, `10.0.X.X:/mnt/ocfs2/nextcloud/nextcloud-data` → `/mnt/nextcloud-data` (NFSv4.2, nconnect=8)
 
