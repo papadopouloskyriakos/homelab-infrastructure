@@ -3,15 +3,15 @@
 LLM: Compact cluster snapshot for quick analysis. Use cluster-context-full.md for deep troubleshooting.
 -->
 
-**Generated:** 2026-12-19 03:00:01 UTC | **Host:** nlk8s-ctrl01 | **v3.1.0**
+**Generated:** 2026-12-20 03:00:01 UTC | **Host:** nlk8s-ctrl01 | **v3.1.0**
 
 ## Health: CRITICAL ⚠️
 
 | Check | Value |
 |-------|-------|
-| Unhealthy Pods | 9 |
+| Unhealthy Pods | 8 |
 | Pending PVCs | 0 |
-| Total Restarts | 5665 |
+| Total Restarts | 5932 |
 
 ## Topology
 
@@ -32,28 +32,27 @@ LLM: Compact cluster snapshot for quick analysis. Use cluster-context-full.md fo
 
 ### Unhealthy Pods
 ```
-cilium-spire             spire-agent-hrngt                                                 1/1   Terminating   20 (75d ago)      124d
-cilium-spire             spire-agent-zqpt4                                                 1/1   Terminating   288 (75d ago)     124d
-kube-system              cilium-c8kqc                                                      1/1   Terminating   12 (75d ago)      124d
-kube-system              cilium-envoy-brdkr                                                1/1   Terminating   10 (75d ago)      124d
-kube-system              cilium-envoy-dzx97                                                1/1   Terminating   12 (75d ago)      124d
-kube-system              cilium-g5h5t                                                      1/1   Terminating   10 (75d ago)      124d
-monitoring               meshsat-status-heartbeat-29959397-8fkds                           0/1   Error         0                 23h
-monitoring               meshsat-status-heartbeat-29959566-h5ggc                           0/1   Unknown       0                 20h
-velero                   monitoring-default-kopia-maintain-job-1790197917279-s5f69         0/1   Error         0                 86d
+cilium-spire             spire-agent-hrngt                                                 1/1   Terminating   20 (76d ago)      125d
+cilium-spire             spire-agent-zqpt4                                                 1/1   Terminating   288 (76d ago)     125d
+kube-system              cilium-c8kqc                                                      1/1   Terminating   12 (76d ago)      125d
+kube-system              cilium-envoy-brdkr                                                1/1   Terminating   10 (76d ago)      125d
+kube-system              cilium-envoy-dzx97                                                1/1   Terminating   12 (76d ago)      125d
+kube-system              cilium-g5h5t                                                      1/1   Terminating   10 (76d ago)      125d
+monitoring               meshsat-status-heartbeat-29962060-7hnc7                           0/1   Error         0                 3h21m
+velero                   monitoring-default-kopia-maintain-job-1790197917279-s5f69         0/1   Error         0                 87d
 ```
 
 ### High Restart Pods (>3)
-argocd/argocd-application-controller-0: 209 restarts
-argocd/argocd-repo-server-7dfc645f84-hqhdh: 69 restarts
+argocd/argocd-application-controller-0: 212 restarts
+argocd/argocd-repo-server-7dfc645f84-hqhdh: 71 restarts
 argocd/argocd-repo-server-7dfc645f84-xklbn: 5 restarts
 argocd/argocd-server-64dd47d8bf-ntq7c: 31 restarts
-awx/awx-operator-controller-manager-6ffdf98f6-8jv8s: 409 restarts
+awx/awx-operator-controller-manager-6ffdf98f6-8jv8s: 432 restarts
 awx/my-awx-task-756d768868-bslc2: 11 restarts
 awx/my-awx-web-f9c4bb98d-wcn4j: 10 restarts
 backup-gateway/backup-gateway-55f78944f6-chbwm: 7 restarts
-cert-manager/cert-manager-75944f484-k8x88: 67 restarts
-cert-manager/cert-manager-cainjector-74f994b988-shnfp: 83 restarts
+cert-manager/cert-manager-75944f484-k8x88: 77 restarts
+cert-manager/cert-manager-cainjector-74f994b988-shnfp: 94 restarts
 cert-manager/cert-manager-webhook-76ccbc5994-whqc8: 5 restarts
 cilium-spire/spire-agent-2xj9z: 277 restarts
 cilium-spire/spire-agent-bf7g7: 283 restarts
@@ -62,8 +61,8 @@ cilium-spire/spire-agent-hrngt: 20 restarts
 cilium-spire/spire-agent-sm9xs: 285 restarts
 cilium-spire/spire-agent-xk8cl: 281 restarts
 cilium-spire/spire-agent-zqpt4: 288 restarts
-cnpg-system/cnpg-cloudnative-pg-6d8bdc546d-wzdfh: 265 restarts
-cnpg-system/cnpg-cloudnative-pg-6d8bdc546d-zl8gc: 281 restarts
+cnpg-system/cnpg-cloudnative-pg-6d8bdc546d-wzdfh: 282 restarts
+cnpg-system/cnpg-cloudnative-pg-6d8bdc546d-zl8gc: 300 restarts
 echo-server/echo-server-7b46895b56-bzhct: 4 restarts
 external-secrets/external-secrets-cert-controller-7b5c8c9659-z4lhs: 5 restarts
 external-secrets/external-secrets-webhook-57bfc8987-qw62w: 5 restarts
@@ -72,18 +71,25 @@ kube-system/cilium-c8kqc: 12 restarts
 kube-system/cilium-envoy-brdkr: 10 restarts
 kube-system/cilium-envoy-dzx97: 12 restarts
 kube-system/cilium-g5h5t: 10 restarts
-kube-system/cilium-operator-67dd6bd4b-zgxvr: 5 restarts
+kube-system/cilium-operator-67dd6bd4b-zgxvr: 25 restarts
+kube-system/clustermesh-apiserver-f5d5d696d-ck7jn: 11 restarts
 kube-system/coredns-589f44dc88-t2hc7: 5 restarts
 kube-system/etcd-nlk8s-ctrl01: 7 restarts
 kube-system/etcd-nlk8s-ctrl02: 11 restarts
 kube-system/etcd-nlk8s-ctrl03: 77 restarts
+kube-system/kube-apiserver-nlk8s-ctrl01: 4 restarts
 kube-system/kube-apiserver-nlk8s-ctrl02: 18 restarts
+kube-system/kube-apiserver-nlk8s-ctrl03: 4 restarts
+kube-system/kube-controller-manager-nlk8s-ctrl01: 20 restarts
 kube-system/kube-controller-manager-nlk8s-ctrl02: 20 restarts
+kube-system/kube-controller-manager-nlk8s-ctrl03: 17 restarts
 kube-system/kube-proxy-7jvns: 12 restarts
 kube-system/kube-proxy-jvln5: 6 restarts
 kube-system/kube-proxy-sg86x: 8 restarts
 kube-system/kube-proxy-xhgkv: 6 restarts
+kube-system/kube-scheduler-nlk8s-ctrl01: 19 restarts
 kube-system/kube-scheduler-nlk8s-ctrl02: 12 restarts
+kube-system/kube-scheduler-nlk8s-ctrl03: 18 restarts
 kube-system/metrics-server-7f76dc54d5-gvlpm: 6 restarts
 kube-system/tetragon-5gk99: 11 restarts
 kube-system/tetragon-75hdg: 32 restarts
@@ -94,9 +100,9 @@ kube-system/tetragon-tbcc7: 12 restarts
 kube-system/tetragon-vbs6v: 28 restarts
 kubernetes-dashboard/kubernetes-dashboard-auth-8f5d95bd5-fxp2n: 5 restarts
 kubernetes-dashboard/kubernetes-dashboard-metrics-scraper-7685fd8b77-lvn4g: 5 restarts
-kyverno/kyverno-admission-controller-584d7f7684-6k9gg: 349 restarts
-kyverno/kyverno-reports-controller-7bbf4b866b-rq8pt: 361 restarts
-logging/loki-0: 22 restarts
+kyverno/kyverno-admission-controller-584d7f7684-6k9gg: 371 restarts
+kyverno/kyverno-reports-controller-7bbf4b866b-rq8pt: 384 restarts
+logging/loki-0: 24 restarts
 logging/loki-canary-bbplf: 14 restarts
 logging/loki-canary-n69w2: 4 restarts
 logging/loki-canary-xbmzr: 9 restarts
@@ -114,10 +120,10 @@ monitoring/goldpinger-gb4mq: 27 restarts
 monitoring/goldpinger-rb96x: 11 restarts
 monitoring/goldpinger-scljk: 7 restarts
 monitoring/goldpinger-t8x65: 12 restarts
-monitoring/monitoring-grafana-7d6c5795b8-6cvtn: 42 restarts
-monitoring/monitoring-grafana-7d6c5795b8-vbrmn: 41 restarts
+monitoring/monitoring-grafana-7d6c5795b8-6cvtn: 48 restarts
+monitoring/monitoring-grafana-7d6c5795b8-vbrmn: 45 restarts
 monitoring/monitoring-kube-prometheus-operator-67d8d4c647-dhmmb: 45 restarts
-monitoring/monitoring-kube-state-metrics-75f9fff55b-prwns: 232 restarts
+monitoring/monitoring-kube-state-metrics-75f9fff55b-prwns: 255 restarts
 monitoring/monitoring-prometheus-node-exporter-6dl8r: 187 restarts
 monitoring/monitoring-prometheus-node-exporter-6sc8j: 24 restarts
 monitoring/monitoring-prometheus-node-exporter-88hp8: 13 restarts
@@ -125,11 +131,11 @@ monitoring/monitoring-prometheus-node-exporter-8bq88: 10 restarts
 monitoring/monitoring-prometheus-node-exporter-vgp6b: 10 restarts
 monitoring/monitoring-prometheus-node-exporter-wmcb8: 48 restarts
 monitoring/prometheus-monitoring-kube-prometheus-prometheus-0: 5 restarts
-monitoring/prometheus-monitoring-kube-prometheus-prometheus-1: 151 restarts
+monitoring/prometheus-monitoring-kube-prometheus-prometheus-1: 152 restarts
 monitoring/thanos-compactor-0: 5 restarts
 monitoring/thanos-query-5f9b54bf4-cjxr2: 5 restarts
 monitoring/thanos-store-1: 6 restarts
-nfs-provisioner/nfs-provisioner-nfs-subdir-external-provisioner-75b84759cfvtflq: 410 restarts
+nfs-provisioner/nfs-provisioner-nfs-subdir-external-provisioner-75b84759cfvtflq: 434 restarts
 reloader/reloader-reloader-59cd5bfbd4-kndb5: 5 restarts
 synology-csi/synology-csi-controller-0: 4 restarts
 synology-csi/synology-csi-node-4nxcz: 10 restarts
@@ -146,11 +152,11 @@ well-known/well-known-7b9498f5f5-sf659: 5 restarts
 
 ### Recent Warnings (5)
 ```
-monitoring               11m         Warning   FailedDelete      cronjob/meshsat-status-heartbeat                                        Deleted job: jobs.batch "meshsat-status-heartbeat-29960809" not found
-argocd                   8m52s       Warning   Unhealthy         pod/argocd-repo-server-7dfc645f84-hqhdh                                 Liveness probe failed: Get "http://10.0.6.194:8084/healthz?full=true": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
-kube-system              14s         Warning   Unhealthy         pod/etcd-nlk8s-ctrl03                                             Readiness probe failed: HTTP probe failed with statuscode: 503
-kube-system              11s         Warning   Unhealthy         pod/kube-apiserver-nlk8s-ctrl01                                   Liveness probe failed: HTTP probe failed with statuscode: 500
-kube-system              6s          Warning   Unhealthy         pod/kube-apiserver-nlk8s-ctrl03                                   Readiness probe failed: HTTP probe failed with statuscode: 500
+velero                   26s         Warning   PolicyViolation   pod/weekly-backup-20261220030039-j2ddd                                  policy disallow-capabilities-strict/require-drop-all fail: validation failure: Containers must drop `ALL` capabilities.
+velero                   26s         Warning   PolicyViolation   pod/weekly-backup-20261220030039-j2ddd                                  policy disallow-capabilities-strict/adding-capabilities-strict pass: rule passed
+velero                   26s         Warning   PolicyViolation   pod/weekly-backup-20261220030039-j2ddd                                  policy disallow-host-path/host-path fail: validation error: HostPath volumes are forbidden. The field spec.volumes[*].hostPath must be unset. rule host-path failed at path /spec/volumes/0/hostPath/
+monitoring               51m         Warning   FailedDelete      cronjob/meshsat-status-heartbeat                                        Deleted job: jobs.batch "meshsat-status-heartbeat-29962209" not found
+argocd                   6m26s       Warning   Unhealthy         pod/argocd-repo-server-7dfc645f84-hqhdh                                 Liveness probe failed: Get "http://10.0.6.194:8084/healthz?full=true": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
 ```
 
 ## Key Resources
