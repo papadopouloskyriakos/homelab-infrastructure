@@ -754,6 +754,10 @@ object network nlpaops01
 object network georgez[nloas01]
  host 10.0.X.X
  description georgez on nloas01 (moved from oas03, pve01 off) IFRNLLEI01PRD-3001
+object network nlsim-ca01
+ host 10.0.X.X
+object network nlsim-ca02
+ host 10.0.X.X
 object-group network NET_RFC1918
  description RFC1918: dmz_vpn01 traffic to it via outside_budget stays untranslated (IFRNLLEI01PRD-2924)
  network-object 10.0.0.0 255.0.0.0
@@ -1063,6 +1067,10 @@ object-group network WHITELIST_WG
 object-group network WHITELIST_DEMOPS
  description grxxx01demops01 dyndns whitelist (udp/443 WireGuard fallback)
  network-object object grxxx01demops01_ddns
+object-group network nlsim-caXX
+ description cameras with no internet access (only private ranges allowed)
+ network-object object nlsim-ca01
+ network-object object nlsim-ca02
 access-list inside_cctv_access_in extended permit tcp object nlunify01 object nln8n01 eq 5678 
 access-list inside_cctv_access_in extended permit tcp object nlunify01 object nlpaops01 eq 8097 
 access-list inside_cctv_access_in extended permit tcp object nlunify01 object nlsmtp-gpg01 eq smtp 
@@ -1237,6 +1245,9 @@ access-list SPOCK[wireless]-THROTTLE-DOWN-ACL extended permit ip any object GR-S
 access-list dmz_servers02-srv01-THROTTLE-DOWN-ACL extended permit ip any object dmz_servers02-srv01 inactive 
 access-list GUEST-THROTTLE-DOWN-ACL extended permit ip any any inactive 
 access-list global_mpc extended permit ip any any 
+access-list inside_mgmt_access_in extended permit ip object-group nlsim-caXX object-group NET_RFC1918 
+access-list inside_mgmt_access_in extended permit udp object-group nlsim-caXX any eq ntp 
+access-list inside_mgmt_access_in extended deny ip object-group nlsim-caXX any 
 access-list inside_mgmt_access_in extended deny ip object UNKNOWN_DEVICE_01 any 
 access-list inside_mgmt_access_in extended deny icmp object UNKNOWN_DEVICE_01 any 
 access-list inside_mgmt_access_in extended permit tcp object nlsmtp-dkim01 any eq smtp 
@@ -1935,10 +1946,12 @@ dhcpd reserve-address 10.0.X.X 1c4b.d648.39db inside_mgmt
 dhcpd reserve-address 10.0.X.X 88a2.9e54.4180 inside_mgmt
 dhcpd reserve-address 10.0.X.X ac6a.a340.91e9 inside_mgmt
 dhcpd reserve-address 10.0.X.X d83a.dddf.d3e6 inside_mgmt
+dhcpd reserve-address 10.0.X.X 68c8.c045.94dd inside_mgmt
 dhcpd reserve-address 10.0.X.X d83a.dddf.d3e7 inside_mgmt
 dhcpd reserve-address 10.0.X.X 88a2.9e64.994c inside_mgmt
 dhcpd reserve-address 10.0.X.X 98fe.54a0.841d inside_mgmt
 dhcpd reserve-address 10.0.X.X f4ab.5ce1.eec6 inside_mgmt
+dhcpd reserve-address 10.0.X.X 0c0f.d8c1.dfa8 inside_mgmt
 dhcpd reserve-address 10.0.X.X 3c84.27ca.8f1c inside_mgmt
 dhcpd reserve-address 10.0.X.X 983d.aee7.e59c inside_mgmt
 dhcpd reserve-address 10.0.X.X 1020.ba6f.8dd8 inside_mgmt
@@ -2138,5 +2151,5 @@ event manager applet dailybackup
  event timer absolute time 0:58:00
  action 1 cli command "backup /noconfirm location tftp://10.0.X.X"
  output none
-Cryptochecksum:20ae5dc99f2c838fe3cd70c0c7e2c45d
+Cryptochecksum:34aa8e3051e8371061770db50795b080
 : end
