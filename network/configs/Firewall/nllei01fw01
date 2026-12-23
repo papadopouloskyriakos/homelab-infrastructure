@@ -1933,6 +1933,7 @@ dhcpd address 10.0.X.X-10.0.X.X inside_mgmt
 dhcpd dns 10.0.X.X 10.0.X.X interface inside_mgmt
 dhcpd domain example.net interface inside_mgmt
 dhcpd enable inside_mgmt
+dhcpd reserve-address 10.0.X.X bc24.1186.21c1 inside_mgmt
 dhcpd reserve-address 10.0.X.X 2ccf.677b.9682 inside_mgmt
 dhcpd reserve-address 10.0.X.X d83a.dd9c.55f9 inside_mgmt
 dhcpd reserve-address 10.0.X.X 2ccf.6728.2cdd inside_mgmt
@@ -2151,5 +2152,5 @@ event manager applet dailybackup
  event timer absolute time 0:58:00
  action 1 cli command "backup /noconfirm location tftp://10.0.X.X"
  output none
-Cryptochecksum:34aa8e3051e8371061770db50795b080
+Cryptochecksum:81181c2aa4e5417968579b33ca9966af
 : end
