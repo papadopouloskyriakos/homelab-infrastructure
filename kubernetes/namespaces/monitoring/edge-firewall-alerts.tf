@@ -345,3 +345,53 @@ resource "kubernetes_manifest" "edge_wg_relay_alert_rules" {
     }
   }
 }
+
+resource "kubernetes_manifest" "edge_vps_reboot_alert_rules" {
+  manifest = {
+    apiVersion = "monitoring.coreos.com/v1"
+    kind       = "PrometheusRule"
+    metadata = {
+      name      = "edge-vps-reboot-alert-rules"
+      namespace = "monitoring"
+      labels = {
+        "app.kubernetes.io/part-of" = "kube-prometheus"
+        "prometheus"                = "monitoring"
+        "role"                      = "alert-rules"
+        "release"                   = "monitoring"
+      }
+    }
+    spec = {
+      groups = [
+        {
+          # IFRNLLEI01PRD-2822. On 25 December 2026 iFog hard-stopped txhou01vps01 and the only
+          # page was MeshSatEdgeDown, whose text points at tunnels. This one names the reboot.
+          # tier 2 on purpose: a visible line on the quiet topic next to whatever already rang,
+          # and no ring for a planned reboot.
+          name     = "edge-vps-reboot"
+          interval = "1m"
+          rules = [
+            {
+              # Uptime, not changes(node_boot_time_seconds): the clock is corrected shortly after
+              # boot, which moves the boot time as well. It fires on the first scrape after the
+              # host is back and clears by itself once uptime passes 30 minutes.
+              alert = "EdgeVpsRebooted"
+              expr  = "max by (instance, site) (node_time_seconds{job=\"node-exporter-edge\", instance=~\".+vps[0-9]+\"} - node_boot_time_seconds{job=\"node-exporter-edge\", instance=~\".+vps[0-9]+\"}) < 1800"
+              labels = {
+                severity  = "critical"
+                tier      = "2"
+                category  = "edge-host"
+                service   = "edge"
+                namespace = "edge-vps"
+              }
+              annotations = {
+                summary     = "Edge VPS {{ $labels.instance }} rebooted (up {{ $value | humanizeDuration }})"
+                description = "{{ $labels.instance }} started again less than 30 minutes ago. If nobody planned it: `journalctl -b -1 -n 30` on the host. A log that breaks off mid-traffic with no shutdown lines means the provider stopped it (chzrh01 and txhou01 are iFog, see https://status.ifog.ch/; notrf01 is Terrahost). Then confirm it serves again: `swanctl --list-sas`, `vtysh -c 'show bgp summary'`, `systemctl --failed`. Doc: edge/docs/bgp-ipsec.md, the 25 December 2026 section."
+                impact      = "While it was down, clients that resolved to this edge were dropped; the other two edges kept serving."
+              }
+            },
+          ]
+        },
+      ]
+    }
+  }
+}
