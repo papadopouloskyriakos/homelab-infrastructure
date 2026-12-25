@@ -341,6 +341,27 @@ resource "kubernetes_manifest" "edge_wg_relay_alert_rules" {
             },
           ]
         },
+      ]
+    }
+  }
+}
+
+resource "kubernetes_manifest" "edge_vps_reboot_alert_rules" {
+  manifest = {
+    apiVersion = "monitoring.coreos.com/v1"
+    kind       = "PrometheusRule"
+    metadata = {
+      name      = "edge-vps-reboot-alert-rules"
+      namespace = "monitoring"
+      labels = {
+        "app.kubernetes.io/part-of" = "kube-prometheus"
+        "prometheus"                = "monitoring"
+        "role"                      = "alert-rules"
+        "release"                   = "monitoring"
+      }
+    }
+    spec = {
+      groups = [
         {
           # IFRNLLEI01PRD-2822. On 25 December 2026 iFog hard-stopped txhou01vps01 and the only
           # page was MeshSatEdgeDown, whose text points at tunnels. This one names the reboot.
