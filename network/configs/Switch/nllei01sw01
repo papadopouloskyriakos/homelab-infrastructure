@@ -320,7 +320,7 @@ interface GigabitEthernet1/0/4
  spanning-tree portfast
 !
 interface GigabitEthernet1/0/5
- description *** Connection to room-a, ceiling | AIR-CAP3702I-E-K9 - nlap02 | Patch. 5 | PoE ***
+ description *** Connection to room-a, ground floor, ceiling | AIR-CAP3702I-E-K9 - nlap02 | Patch. 5 | PoE ***
  switchport trunk native vlan 10
  switchport trunk allowed vlan 5,7-13
  switchport mode trunk
@@ -329,7 +329,7 @@ interface GigabitEthernet1/0/5
  spanning-tree link-type point-to-point
 !
 interface GigabitEthernet1/0/6
- description *** Connection to sh-corr. downstairs, ceiling | AIR-CAP3702I-E-K9 - nlap01 | Patch. 6 | PoE ***
+ description *** Connection to sh-corr. downstairs, ground floor, ceiling | AIR-CAP3702I-E-K9 - nlap01 | Patch. 6 | PoE ***
  switchport trunk native vlan 10
  switchport trunk allowed vlan 5,7-13
  switchport mode trunk
@@ -338,7 +338,7 @@ interface GigabitEthernet1/0/6
  spanning-tree link-type point-to-point
 !
 interface GigabitEthernet1/0/7
- description *** Connection to sh-corr. upstairs, ceiling | AIR-CAP3702I-E-K9 - nlap03 | Patch. 7 | PoE ***
+ description *** Connection to sh-corr. upstairs, 1st floor, ceiling | AIR-CAP3702I-E-K9 - nlap03 | Patch. 7 | PoE ***
  switchport trunk native vlan 10
  switchport trunk allowed vlan 5,7-13
  switchport mode trunk
@@ -347,7 +347,7 @@ interface GigabitEthernet1/0/7
  spanning-tree link-type point-to-point
 !
 interface GigabitEthernet1/0/8
- description *** Connection to room-d, ceiling | AIR-CAP3702I-E-K9 - nlap04 | Patch. 8 | PoE ***
+ description *** Connection to room-d, 2nd floor (attic), ceiling | AIR-CAP3702I-E-K9 - nlap04 | Patch. 8 | PoE ***
  switchport trunk native vlan 10
  switchport trunk allowed vlan 5,7-13
  switchport mode trunk
