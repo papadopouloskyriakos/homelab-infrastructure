@@ -2,7 +2,7 @@
 # BGPalerter - BGP Monitoring and Alerting
 # =============================================================================
 # Monitors AS214304 prefix for hijacks, route leaks, and RPKI issues
-# Based on BGPalerter v2.0.1 config format from:
+# Runs BGPalerter 2.1.0 (config format unchanged since v2.0.1, configVersion 2):
 # https://raw.githubusercontent.com/nttgin/BGPalerter/main/config.yml.example
 #
 # IMPORTANT: Using heredoc YAML instead of yamlencode() because yamlencode()
@@ -105,12 +105,13 @@ monitors:
 reports:
   # Syslog reporter - sends alerts to syslog-ng -> Loki
   # transport MUST stay udp. With tcp, syslog-client arms a 10s idle timeout on the
-  # socket and emits "error"; BGPalerter 2.0.1's reportSyslog.js binds that handler
-  # with `function` instead of an arrow, so `this.logger` is undefined and the
+  # socket and emits "error"; BGPalerter 2.0.1's reportSyslog.js bound that handler
+  # with `function` instead of an arrow, so `this.logger` was undefined and the
   # uncaught TypeError exits the process ~10s after EVERY alert it sends. On
   # 2026-09-19 that crash-looped bgpalerter on all three clusters for 2h20m
   # (54 alert mails; 28 restarts NL, 27 NO). Do not "restore tcp for reliability":
-  # tcp delivers the first message and then kills the alerter.
+  # on 2.0.1 tcp delivered the first message and then killed the alerter. 2.1.0
+  # uses arrow functions there, but tcp is UNTESTED here on 2.1.0: udp stays.
   - file: reportSyslog
     channels:
       - hijack
@@ -312,22 +313,23 @@ resource "kubernetes_deployment_v1" "bgpalerter" {
 
         container {
           name = "bgpalerter"
-          # Pinned by DIGEST. Two things to know before changing this line:
-          #   - This repo forbids mutable :latest tags, and this was :latest
-          #     until 2026-09-20, so the running image could change under us
-          #     with no commit and no plan.
-          #   - The v2.0.1 TAG is NOT this image. Both were pushed 2025-08-07
-          #     but they are different builds: tag v2.0.1 is
-          #     sha256:c65a1942... (92,952,686 B), this one is 92,984,792 B.
-          #     "Tidying" this to nttgin/bgpalerter:v2.0.1 would silently swap
-          #     the running image for one nobody has run here.
-          # App version is 2.0.1 (the container logs `bgpalerter@2.0.1 serve`).
-          # To move: pull the candidate, confirm it starts and still alerts,
-          # then replace the digest here.
-          image = "nttgin/bgpalerter@sha256:7716926952c431baf851d9923a5273e42f32c21aa248da1d6a35158d37d1b894"
+          # Pinned by DIGEST (this repo forbids mutable :latest tags; this was
+          # :latest until 2026-09-20, so the running image could change under
+          # us with no commit and no plan).
+          # This digest is tag v2.1.0 as pushed 2026-12-14 (111,210,779 B); the
+          # container logs `BGPalerter, version: 2.1.0`. A tag can be re-pushed:
+          # the 2.0.1 image we ran was NOT what tag v2.0.1 pointed at, so
+          # compare digests, never tags.
+          # To move: pull the candidate, run it with this config in test mode
+          # (-t) with every reporter pointed at a local sink, confirm it starts
+          # and still alerts, then replace the digest here (IFRNLLEI01PRD-3086).
+          image = "nttgin/bgpalerter@sha256:e28a969a049d69c0f83f5b3f3be7e9ef4621512b3ae9556ef70298b30c118ef4"
 
-          command = ["npm"]
-          args    = ["run", "serve", "--", "--d", "/opt/bgpalerter/volume/"]
+          # Since 2.1.0 the image is a production build without devDependencies:
+          # `npm run serve` (babel-node) exits 127 on it. Start the compiled
+          # entry point directly. `--d` is still accepted as the data volume.
+          command = ["node"]
+          args    = ["index.js", "--d", "/opt/bgpalerter/volume/"]
 
           port {
             name           = "http"
