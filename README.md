@@ -934,7 +934,7 @@ VIP: 10.0.X.X (Pacemaker-managed, floats between iot01/iot02)
 - **Stack**: Corosync 2 + Pacemaker 2.1.6
 - **Quorum**: 3 votes, `no-quorum-policy=suicide`
 - **Stickiness**: `resource-stickiness=100` (prefer current node after failover)
-- **Failure handling**: `migration-threshold=2`, `failure-timeout=60s`, `start-failure-is-fatal=false`
+- **Failure handling**: `migration-threshold=2`, `failure-timeout=600s`, `start-failure-is-fatal=false`
 - **Corosync**: token 10000 (10s timeout, tuned for NFS latency), consensus 12000
 
 ### STONITH Fencing
