@@ -3,7 +3,7 @@
 LLM: Compact cluster snapshot for quick analysis. Use cluster-context-full.md for deep troubleshooting.
 -->
 
-**Generated:** 2026-12-26 03:00:01 UTC | **Host:** nlk8s-ctrl01 | **v3.1.0**
+**Generated:** 2026-12-27 03:00:01 UTC | **Host:** nlk8s-ctrl01 | **v3.1.0**
 
 ## Health: CRITICAL ⚠️
 
@@ -11,13 +11,13 @@ LLM: Compact cluster snapshot for quick analysis. Use cluster-context-full.md fo
 |-------|-------|
 | Unhealthy Pods | 10 |
 | Pending PVCs | 0 |
-| Total Restarts | 5822 |
+| Total Restarts | 6111 |
 
 ## Topology
 
 - **K8s:** v1.36.8 | **CNI:** Cilium 1.20.5
 - **Nodes:** 7 (3 control-plane, 4 workers)
-- **Pods:** 176
+- **Pods:** 177
 
 ### Nodes
 - **nlk8s-ctrl01** (control-plane) 10.0.X.X | CPU:4 Mem:8002628Ki | Taints:node-role.kubernetes.io/control-plane=:NoSchedule
@@ -32,29 +32,29 @@ LLM: Compact cluster snapshot for quick analysis. Use cluster-context-full.md fo
 
 ### Unhealthy Pods
 ```
-cilium-spire             spire-agent-hrngt                                                 1/1   Terminating   20 (82d ago)      131d
-cilium-spire             spire-agent-zqpt4                                                 1/1   Terminating   288 (82d ago)     131d
-kube-system              cilium-c8kqc                                                      1/1   Terminating   12 (82d ago)      131d
-kube-system              cilium-envoy-brdkr                                                1/1   Terminating   10 (82d ago)      131d
-kube-system              cilium-envoy-dzx97                                                1/1   Terminating   12 (82d ago)      131d
-kube-system              cilium-g5h5t                                                      1/1   Terminating   10 (82d ago)      131d
-monitoring               meshsat-status-heartbeat-29962411-x9hnk                           0/1   Error         0                 5d21h
-monitoring               meshsat-status-heartbeat-29968795-pbqn8                           0/1   Error         0                 35h
-monitoring               meshsat-status-heartbeat-29970892-sdrjq                           0/1   Error         0                 10m
-velero                   monitoring-default-kopia-maintain-job-1790197917279-s5f69         0/1   Error         0                 93d
+cilium-spire             spire-agent-hrngt                                                 1/1   Terminating         20 (83d ago)      132d
+cilium-spire             spire-agent-zqpt4                                                 1/1   Terminating         288 (83d ago)     132d
+kube-system              cilium-c8kqc                                                      1/1   Terminating         12 (83d ago)      132d
+kube-system              cilium-envoy-brdkr                                                1/1   Terminating         10 (83d ago)      132d
+kube-system              cilium-envoy-dzx97                                                1/1   Terminating         12 (83d ago)      132d
+kube-system              cilium-g5h5t                                                      1/1   Terminating         10 (83d ago)      132d
+monitoring               meshsat-status-heartbeat-29970953-q726l                           0/1   Error               0                 23h
+monitoring               meshsat-status-heartbeat-29971120-wht8x                           0/1   Error               0                 20h
+velero                   monitoring-default-kopia-maintain-job-1790197917279-s5f69         0/1   Error               0                 94d
+velero                   weekly-backup-20261227030046-dfcbk                                0/1   ContainerCreating   0                 4s
 ```
 
 ### High Restart Pods (>3)
-argocd/argocd-application-controller-0: 230 restarts
+argocd/argocd-application-controller-0: 233 restarts
 argocd/argocd-repo-server-7dfc645f84-hqhdh: 76 restarts
 argocd/argocd-repo-server-7dfc645f84-xklbn: 5 restarts
 argocd/argocd-server-64dd47d8bf-ntq7c: 36 restarts
-awx/awx-operator-controller-manager-6ffdf98f6-8jv8s: 450 restarts
+awx/awx-operator-controller-manager-6ffdf98f6-8jv8s: 475 restarts
 awx/my-awx-task-756d768868-bslc2: 11 restarts
 awx/my-awx-web-f9c4bb98d-wcn4j: 10 restarts
 backup-gateway/backup-gateway-55f78944f6-chbwm: 8 restarts
-cert-manager/cert-manager-75944f484-k8x88: 77 restarts
-cert-manager/cert-manager-cainjector-74f994b988-shnfp: 94 restarts
+cert-manager/cert-manager-75944f484-k8x88: 89 restarts
+cert-manager/cert-manager-cainjector-74f994b988-shnfp: 105 restarts
 cert-manager/cert-manager-webhook-76ccbc5994-whqc8: 5 restarts
 cilium-spire/spire-agent-2xj9z: 277 restarts
 cilium-spire/spire-agent-bf7g7: 283 restarts
@@ -62,8 +62,8 @@ cilium-spire/spire-agent-hpld8: 280 restarts
 cilium-spire/spire-agent-hrngt: 20 restarts
 cilium-spire/spire-agent-xk8cl: 281 restarts
 cilium-spire/spire-agent-zqpt4: 288 restarts
-cnpg-system/cnpg-cloudnative-pg-6d8bdc546d-wzdfh: 291 restarts
-cnpg-system/cnpg-cloudnative-pg-6d8bdc546d-zl8gc: 309 restarts
+cnpg-system/cnpg-cloudnative-pg-6d8bdc546d-wzdfh: 312 restarts
+cnpg-system/cnpg-cloudnative-pg-6d8bdc546d-zl8gc: 328 restarts
 echo-server/echo-server-7b46895b56-bzhct: 4 restarts
 external-secrets/external-secrets-cert-controller-7b5c8c9659-z4lhs: 5 restarts
 external-secrets/external-secrets-webhook-57bfc8987-qw62w: 5 restarts
@@ -72,25 +72,25 @@ kube-system/cilium-c8kqc: 12 restarts
 kube-system/cilium-envoy-brdkr: 10 restarts
 kube-system/cilium-envoy-dzx97: 12 restarts
 kube-system/cilium-g5h5t: 10 restarts
-kube-system/cilium-operator-67dd6bd4b-zgxvr: 38 restarts
-kube-system/clustermesh-apiserver-f5d5d696d-ck7jn: 11 restarts
+kube-system/cilium-operator-67dd6bd4b-zgxvr: 63 restarts
+kube-system/clustermesh-apiserver-f5d5d696d-ck7jn: 31 restarts
 kube-system/coredns-589f44dc88-t2hc7: 5 restarts
 kube-system/etcd-nlk8s-ctrl01: 7 restarts
 kube-system/etcd-nlk8s-ctrl02: 11 restarts
 kube-system/etcd-nlk8s-ctrl03: 77 restarts
-kube-system/kube-apiserver-nlk8s-ctrl01: 4 restarts
+kube-system/kube-apiserver-nlk8s-ctrl01: 5 restarts
 kube-system/kube-apiserver-nlk8s-ctrl02: 18 restarts
 kube-system/kube-apiserver-nlk8s-ctrl03: 4 restarts
-kube-system/kube-controller-manager-nlk8s-ctrl01: 28 restarts
+kube-system/kube-controller-manager-nlk8s-ctrl01: 45 restarts
 kube-system/kube-controller-manager-nlk8s-ctrl02: 20 restarts
-kube-system/kube-controller-manager-nlk8s-ctrl03: 26 restarts
+kube-system/kube-controller-manager-nlk8s-ctrl03: 44 restarts
 kube-system/kube-proxy-7jvns: 12 restarts
 kube-system/kube-proxy-jvln5: 6 restarts
 kube-system/kube-proxy-sg86x: 8 restarts
 kube-system/kube-proxy-xhgkv: 6 restarts
-kube-system/kube-scheduler-nlk8s-ctrl01: 28 restarts
+kube-system/kube-scheduler-nlk8s-ctrl01: 46 restarts
 kube-system/kube-scheduler-nlk8s-ctrl02: 12 restarts
-kube-system/kube-scheduler-nlk8s-ctrl03: 24 restarts
+kube-system/kube-scheduler-nlk8s-ctrl03: 42 restarts
 kube-system/metrics-server-7f76dc54d5-gvlpm: 6 restarts
 kube-system/tetragon-5gk99: 11 restarts
 kube-system/tetragon-75hdg: 32 restarts
@@ -101,8 +101,8 @@ kube-system/tetragon-tbcc7: 12 restarts
 kube-system/tetragon-vbs6v: 28 restarts
 kubernetes-dashboard/kubernetes-dashboard-auth-8f5d95bd5-fxp2n: 5 restarts
 kubernetes-dashboard/kubernetes-dashboard-metrics-scraper-7685fd8b77-lvn4g: 5 restarts
-kyverno/kyverno-admission-controller-584d7f7684-6k9gg: 385 restarts
-kyverno/kyverno-reports-controller-7bbf4b866b-rq8pt: 399 restarts
+kyverno/kyverno-admission-controller-584d7f7684-6k9gg: 411 restarts
+kyverno/kyverno-reports-controller-7bbf4b866b-rq8pt: 425 restarts
 logging/loki-0: 24 restarts
 logging/loki-canary-bbplf: 14 restarts
 logging/loki-canary-n69w2: 4 restarts
@@ -121,10 +121,10 @@ monitoring/goldpinger-gb4mq: 30 restarts
 monitoring/goldpinger-rb96x: 11 restarts
 monitoring/goldpinger-scljk: 7 restarts
 monitoring/goldpinger-t8x65: 12 restarts
-monitoring/monitoring-grafana-7d6c5795b8-6cvtn: 48 restarts
-monitoring/monitoring-grafana-7d6c5795b8-vbrmn: 45 restarts
+monitoring/monitoring-grafana-7d6c5795b8-6cvtn: 49 restarts
+monitoring/monitoring-grafana-7d6c5795b8-vbrmn: 47 restarts
 monitoring/monitoring-kube-prometheus-operator-67d8d4c647-dhmmb: 51 restarts
-monitoring/monitoring-kube-state-metrics-75f9fff55b-prwns: 255 restarts
+monitoring/monitoring-kube-state-metrics-75f9fff55b-prwns: 280 restarts
 monitoring/monitoring-prometheus-node-exporter-6dl8r: 187 restarts
 monitoring/monitoring-prometheus-node-exporter-6sc8j: 26 restarts
 monitoring/monitoring-prometheus-node-exporter-88hp8: 13 restarts
@@ -136,7 +136,7 @@ monitoring/prometheus-monitoring-kube-prometheus-prometheus-1: 157 restarts
 monitoring/thanos-compactor-0: 5 restarts
 monitoring/thanos-query-5f9b54bf4-cjxr2: 5 restarts
 monitoring/thanos-store-1: 6 restarts
-nfs-provisioner/nfs-provisioner-nfs-subdir-external-provisioner-75b84759cfvtflq: 453 restarts
+nfs-provisioner/nfs-provisioner-nfs-subdir-external-provisioner-75b84759cfvtflq: 477 restarts
 reloader/reloader-reloader-59cd5bfbd4-kndb5: 5 restarts
 synology-csi/synology-csi-controller-0: 4 restarts
 synology-csi/synology-csi-node-4nxcz: 10 restarts
@@ -153,11 +153,11 @@ well-known/well-known-7b9498f5f5-sf659: 5 restarts
 
 ### Recent Warnings (5)
 ```
-kube-system              47s         Warning   Unhealthy              pod/kube-apiserver-nlk8s-ctrl03                                   Liveness probe failed: HTTP probe failed with statuscode: 500
-monitoring               44s         Warning   FailedCreate           job/meshsat-status-heartbeat-29970902                                   Error creating: etcdserver: request timed out
-kyverno                  42s         Warning   Unhealthy              pod/kyverno-admission-controller-584d7f7684-6k9gg                       Readiness probe failed: Get "https://10.0.0.105:9443/health/readiness": net/http: request canceled (Client.Timeout exceeded while awaiting headers)
-kube-system              12s         Warning   Unhealthy              pod/kube-apiserver-nlk8s-ctrl03                                   Readiness probe failed: HTTP probe failed with statuscode: 500
-kube-system              9s          Warning   Unhealthy              pod/etcd-nlk8s-ctrl03                                             Readiness probe failed: HTTP probe failed with statuscode: 503
+kyverno                  80s         Warning   Unhealthy         pod/kyverno-admission-controller-584d7f7684-6k9gg                       Readiness probe failed: Get "https://10.0.0.105:9443/health/readiness": context deadline exceeded
+kube-system              48s         Warning   Unhealthy         pod/etcd-nlk8s-ctrl03                                             Readiness probe failed: HTTP probe failed with statuscode: 503
+monitoring               27s         Warning   Unhealthy         pod/monitoring-kube-state-metrics-75f9fff55b-prwns                      Liveness probe failed: HTTP probe failed with statuscode: 503
+kube-system              26s         Warning   Unhealthy         pod/kube-apiserver-nlk8s-ctrl01                                   Liveness probe failed: HTTP probe failed with statuscode: 500
+kube-system              25s         Warning   Unhealthy         pod/kube-apiserver-nlk8s-ctrl01                                   Readiness probe failed: HTTP probe failed with statuscode: 500
 ```
 
 ## Key Resources
