@@ -928,7 +928,29 @@ resource "kubernetes_manifest" "agentic_health_alert_rules" {
               }
               annotations = {
                 summary     = "ntfy push channel down — bridge failing over to capped SMS"
-                description = "The paging bridge's ntfy health probe is failing (paging_ntfy_up 0 for 5m+). ntfy lives in the Matrix stack on nl-matrix01 (LXC on nl-pve01) — check that host/stack first. The bridge already sent an edge-triggered PagingPushDown SMS and fails tier-1 pages over to SMS (cap 3/h). Runbook: claude-gateway docs/runbooks/paging-ntfy.md."
+                description = "The paging bridge's ntfy health probe is failing (paging_ntfy_up 0 for 5m+). ntfy lives in the Matrix stack on nl-matrix01 (LXC 101201202 on nl-pve03 since pve01 went down; resolve placement with pve_list_lxc) — check that host/stack first. The bridge already sent an edge-triggered PagingPushDown SMS and fails tier-1 pages over to SMS (cap 3/h). Runbook: claude-gateway docs/runbooks/paging-ntfy.md."
+              }
+            },
+            {
+              # The second phone path: Gatus publishes to ntfy itself (NL Kubernetes
+              # API, FISHA file01/02, Home Assistant), not through the bridge. From
+              # 26 Aug to 30 Dec 2026 its egress policy dropped every one of those
+              # alerts and nothing fired (IFRNLLEI01PRD-3093). Gatus probes the path
+              # with its own token ("ntfy (Gatus alert path)", namespaces/gatus);
+              # absent() also covers a dead Gatus. tier 2 = the quiet ntfy topic
+              # via the bridge (a separate path), plus Matrix: promoting it to a
+              # ringing tier-1 page is the operator's call.
+              alert = "GatusAlertPathDown"
+              expr  = "(gatus_results_endpoint_success{job=\"gatus\", cluster=\"\", name=\"ntfy (Gatus alert path)\"} == 0) or absent(gatus_results_endpoint_success{job=\"gatus\", cluster=\"\", name=\"ntfy (Gatus alert path)\"})"
+              for   = "15m"
+              labels = {
+                severity = "critical"
+                category = "agentic-platform"
+                tier     = "2"
+              }
+              annotations = {
+                summary     = "Gatus cannot deliver its alerts to ntfy: its four phone pages are dead"
+                description = "Gatus's own check of its alert path (GET <ntfy_url>/v1/account with the alerts-pub token, from the Gatus pod) has failed for 15m, or Gatus reports no result at all. Until it passes, the Gatus pages (NL Kubernetes API, FISHA file01, FISHA file02, Home Assistant) never reach the phone; the bridge pages are unaffected. Check in this order: the Gatus pod log (grep 'Failed to send'); Cilium drops from the pod (cilium-dbg monitor --type drop on its node: the gatus-policy egress rule for the ntfy /32 is derived from TF_VAR_gatus_ntfy_url); the token (curl -H 'Authorization: Bearer <token>' <ntfy_url>/v1/account must answer role user); ntfy itself on nl-matrix01. IFRNLLEI01PRD-3093."
               }
             },
           ]

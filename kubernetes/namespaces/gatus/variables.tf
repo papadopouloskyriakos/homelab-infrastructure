@@ -91,9 +91,9 @@ variable "expected_cilium_bgp_sessions" {
 }
 
 variable "expected_ipsec_tunnels" {
-  description = "Minimum expected IPsec tunnels (up)"
+  description = "Minimum mesh IPsec legs with an installed child SA (mesh_sa_heal_child_installed, this site's own scrape). 0 = no IPsec Tunnels row."
   type        = number
-  default     = 16 # Alert if fewer than 16 of 18 tunnels
+  default     = 0
 }
 
 # -----------------------------------------------------------------------------
@@ -208,6 +208,11 @@ variable "ntfy_url" {
   description = "ntfy server URL (NL LAN: http://10.0.X.X:8880, the Matrix-stack ntfy on nl-matrix01). Empty = alerting off."
   type        = string
   default     = ""
+
+  validation {
+    condition     = var.ntfy_url == "" || can(regex("^https?://[0-9]+\\.[0-9]+\\.[0-9]+\\.[0-9]+(:[0-9]+)?(/.*)?$", var.ntfy_url))
+    error_message = "ntfy_url must be empty or http(s)://<IPv4>[:port]: the Gatus egress policy opens exactly that address as a /32 (a hostname would need a toFQDNs rule)."
+  }
 }
 
 variable "ntfy_topic" {
