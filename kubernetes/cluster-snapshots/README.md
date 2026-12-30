@@ -9,6 +9,7 @@
 - [Architecture Diagram](architecture.txt)
 
 ## History
+- [2026-12-30](history/2026-12-30.md)
 - [2026-12-29](history/2026-12-29.md)
 - [2026-12-28](history/2026-12-28.md)
 - [2026-12-27](history/2026-12-27.md)
@@ -28,6 +29,5 @@
 - [2026-12-13](history/2026-12-13.md)
 - [2026-12-12](history/2026-12-12.md)
 - [2026-12-11](history/2026-12-11.md)
-- [2026-12-10](history/2026-12-10.md)
 
 Full backups: MinIO `cluster-snapshots//`
