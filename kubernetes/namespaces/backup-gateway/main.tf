@@ -456,6 +456,21 @@ resource "kubernetes_manifest" "network_policy" {
               }
             }]
             toPorts = [{ ports = [{ port = "9090", protocol = "TCP" }] }]
+          },
+          {
+            # The Gatus liveness row "Backup Gateway (Hetzner crypt)": an
+            # unauthenticated GET / that only needs a status below 500. Gatus
+            # holds no S3 credentials, so this admits a 403, never data. It is
+            # not a consumer and stays out of allowed_namespaces. Missing from
+            # 23 Sep to 30 Dec 2026, the row timed out on every site
+            # (IFRNLLEI01PRD-3093).
+            fromEndpoints = [{
+              matchLabels = {
+                "k8s:io.kubernetes.pod.namespace" = "gatus"
+                "app.kubernetes.io/name"          = "gatus"
+              }
+            }]
+            toPorts = [{ ports = [{ port = "8080", protocol = "TCP" }] }]
           }
         ],
         var.allow_host_ingress ? [

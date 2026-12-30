@@ -198,6 +198,7 @@ site_name                    = "Netherlands"
 timezone                     = "Europe/Amsterdam"
 expected_frr_bgp_sessions    = 35
 expected_cilium_bgp_sessions = 4
+expected_ipsec_tunnels       = 70          # 72 mesh legs (3 VPS + notrf01dmz01-06, 8 each); tolerate 2 like the old 16-of-18
 gatus_tls_secret_name        = "gatus-tls" # NL issues its own ACME cert
 
 # --- openebs localpv (notrf01 site-storage module — unused at NL, key-set parity) ---

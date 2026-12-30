@@ -502,6 +502,7 @@ module "gatus" {
   prometheus_hostname          = var.prometheus_hostname
   expected_frr_bgp_sessions    = var.expected_frr_bgp_sessions
   expected_cilium_bgp_sessions = var.expected_cilium_bgp_sessions
+  expected_ipsec_tunnels       = var.expected_ipsec_tunnels
 
   # Storage / TLS (NL issues its own ACME cert; GR serves the NL wildcard)
   storage_class_delete = var.storage_class_delete

@@ -38,6 +38,14 @@ locals {
   # env (/srv/atlantis/ntfy.env) + OpenBao ci/gatus-ntfy for the drift job.
   # GR/NO leave them empty -> alerting = null (deliberately silent).
   ntfy_enabled = var.ntfy_url != "" && var.ntfy_topic != "" && var.ntfy_token != ""
+
+  # The ntfy server as the egress policy below needs it: host and port parsed
+  # from ntfy_url (validated to be an IPv4 literal in variables.tf). Derived
+  # from the URL alone, never from ntfy_enabled: that local depends on the
+  # sensitive token and would hide the policy diff in every plan. null on
+  # GR/NO (no ntfy_url), so no rule is emitted there.
+  ntfy_endpoint = var.ntfy_url == "" ? null : regex("^https?://(?P<host>[0-9.]+)(?::(?P<port>[0-9]+))?", var.ntfy_url)
+  ntfy_port     = local.ntfy_endpoint == null ? "" : coalesce(local.ntfy_endpoint.port, startswith(var.ntfy_url, "https://") ? "443" : "80")
 }
 
 # -----------------------------------------------------------------------------
@@ -217,10 +225,20 @@ resource "kubernetes_config_map_v1" "gatus_config" {
             ]
             alerts = []
           },
+        ],
+        # Mesh IPsec legs with an INSTALLED child SA, from mesh-sa-heal (every
+        # 60 s on the three VPS and notrf01dmz01-06, 8 legs per host). Until
+        # 30 Dec 2026 this row counted ipsec_up, a series the ipsec-edge-nodes
+        # exporter never emitted (it serves Go runtime metrics only), so the row
+        # read 0 and was red on every site from the start. cluster="" keeps each
+        # Prometheus to its own scrape: NL also holds the notrf01 cluster's copy
+        # by remote write and would count the NO legs twice. Off where the
+        # threshold is 0 (GR scrapes no edge host). IFRNLLEI01PRD-3093.
+        var.expected_ipsec_tunnels > 0 ? [
           {
             name     = "IPsec Tunnels"
             group    = "🌐 Network (AS214304)"
-            url      = "https://${var.prometheus_hostname}/api/v1/query?query=count(ipsec_up==1)"
+            url      = "https://${var.prometheus_hostname}/api/v1/query?query=${urlencode("count(mesh_sa_heal_child_installed{cluster=\"\"} == 1)")}"
             interval = "60s"
             conditions = [
               "[STATUS] == 200",
@@ -229,6 +247,30 @@ resource "kubernetes_config_map_v1" "gatus_config" {
             ]
             alerts = []
           },
+        ] : [],
+        # The Gatus -> ntfy delivery path itself. From 26 Aug to 30 Dec 2026 the
+        # egress policy below dropped every alert Gatus sent and nothing noticed
+        # (IFRNLLEI01PRD-3093). /v1/account with the publish token proves the
+        # network path from this pod AND that the token still authenticates: a
+        # bad token gets 401, a lost header gets the anonymous account (role
+        # "anonymous"). No alerts of its own, since it cannot page through the
+        # path it tests: NL Prometheus alerts on it (GatusAlertPathDown,
+        # monitoring/agentic-health-alerts.tf).
+        local.ntfy_enabled ? [
+          {
+            name     = "ntfy (Gatus alert path)"
+            group    = "📊 Observability"
+            url      = "${trimsuffix(var.ntfy_url, "/")}/v1/account"
+            interval = "60s"
+            headers  = { Authorization = "Bearer $${NTFY_TOKEN}" }
+            conditions = [
+              "[STATUS] == 200",
+              "[BODY].role == user"
+            ]
+            alerts = []
+          },
+        ] : [],
+        [
           # --- Edge Node Health ---
           # NOTE (GR vantage): the *-int hostnames resolve to the VPS overlay
           # loopbacks (10.255.2-3.0/24). A GR note from 2026-04 said GR K8s
@@ -1204,7 +1246,7 @@ resource "kubernetes_manifest" "gatus_network_policy" {
         }
       ]
 
-      egress = [
+      egress = concat([
         {
           toEndpoints = [{
             matchLabels = {
@@ -1249,7 +1291,18 @@ resource "kubernetes_manifest" "gatus_network_policy" {
             ]
           }]
         }
-      ]
+        ],
+        # The ntfy alerting provider (NL: 10.0.X.X:8880). The 26 Aug 2026
+        # ntfy cutover moved alerting to this port without opening it, so Cilium
+        # dropped every alert Gatus sent until 30 Dec 2026 (IFRNLLEI01PRD-3093).
+        # Guarded by the "ntfy (Gatus alert path)" endpoint.
+        local.ntfy_endpoint == null ? [] : [
+          {
+            toCIDR  = ["${local.ntfy_endpoint.host}/32"]
+            toPorts = [{ ports = [{ port = local.ntfy_port, protocol = "TCP" }] }]
+          }
+        ]
+      )
     }
   }
 }

@@ -1022,6 +1022,12 @@ variable "expected_cilium_bgp_sessions" {
   default     = 4
 }
 
+variable "expected_ipsec_tunnels" {
+  description = "Gatus threshold: minimum mesh IPsec legs with an installed child SA in this site's own Prometheus (NL 70 of 72, NO 46 of 48, GR 0 = row off: GR scrapes no edge host)"
+  type        = number
+  default     = 0
+}
+
 variable "gatus_tls_secret_name" {
   description = "TLS secret for the Gatus ingress (NL gatus-tls via ACME; GR the shared wildcard-nuclearlighters-net-tls)"
   type        = string
