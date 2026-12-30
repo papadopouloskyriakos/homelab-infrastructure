@@ -46,6 +46,11 @@ locals {
   # GR/NO (no ntfy_url), so no rule is emitted there.
   ntfy_endpoint = var.ntfy_url == "" ? null : regex("^https?://(?P<host>[0-9.]+)(?::(?P<port>[0-9]+))?", var.ntfy_url)
   ntfy_port     = local.ntfy_endpoint == null ? "" : coalesce(local.ntfy_endpoint.port, startswith(var.ntfy_url, "https://") ? "443" : "80")
+
+  # Base URL for the Prometheus-backed rows. NO serves its Prometheus only
+  # through the omoikane edge relay on :8443 (no ingress listens on :443
+  # there), so the five rows below were refused on NO from the start.
+  prometheus_api = var.prometheus_query_url != "" ? trimsuffix(var.prometheus_query_url, "/") : "https://${var.prometheus_hostname}"
 }
 
 # -----------------------------------------------------------------------------
@@ -204,7 +209,7 @@ resource "kubernetes_config_map_v1" "gatus_config" {
           {
             name     = "FRR BGP Sessions"
             group    = "🌐 Network (AS214304)"
-            url      = "https://${var.prometheus_hostname}/api/v1/query?query=count(frr_bgp_peer_state==1)"
+            url      = "${local.prometheus_api}/api/v1/query?query=count(frr_bgp_peer_state==1)"
             interval = "60s"
             conditions = [
               "[STATUS] == 200",
@@ -213,10 +218,14 @@ resource "kubernetes_config_map_v1" "gatus_config" {
             ]
             alerts = []
           },
+        ],
+        # A site with no Cilium BGP (NO) passes 0: the query then returns an
+        # empty vector, result[0] never exists and the row could never pass.
+        var.expected_cilium_bgp_sessions > 0 ? [
           {
             name     = "Cilium BGP Sessions"
             group    = "🌐 Network (AS214304)"
-            url      = "https://${var.prometheus_hostname}/api/v1/query?query=count(cilium_bgp_control_plane_session_state==1)"
+            url      = "${local.prometheus_api}/api/v1/query?query=count(cilium_bgp_control_plane_session_state==1)"
             interval = "60s"
             conditions = [
               "[STATUS] == 200",
@@ -225,7 +234,7 @@ resource "kubernetes_config_map_v1" "gatus_config" {
             ]
             alerts = []
           },
-        ],
+        ] : [],
         # Mesh IPsec legs with an INSTALLED child SA, from mesh-sa-heal (every
         # 60 s on the three VPS and notrf01dmz01-06, 8 legs per host). Until
         # 30 Dec 2026 this row counted ipsec_up, a series the ipsec-edge-nodes
@@ -238,7 +247,7 @@ resource "kubernetes_config_map_v1" "gatus_config" {
           {
             name     = "IPsec Tunnels"
             group    = "🌐 Network (AS214304)"
-            url      = "https://${var.prometheus_hostname}/api/v1/query?query=${urlencode("count(mesh_sa_heal_child_installed{cluster=\"\"} == 1)")}"
+            url      = "${local.prometheus_api}/api/v1/query?query=${urlencode("count(mesh_sa_heal_child_installed{cluster=\"\"} == 1)")}"
             interval = "60s"
             conditions = [
               "[STATUS] == 200",
@@ -401,7 +410,7 @@ resource "kubernetes_config_map_v1" "gatus_config" {
           {
             name     = "cert-manager"
             group    = "🔒 Security & Secrets"
-            url      = "https://${var.prometheus_hostname}/api/v1/query?query=sum(certmanager_certificate_ready_status)"
+            url      = "${local.prometheus_api}/api/v1/query?query=sum(certmanager_certificate_ready_status)"
             interval = "60s"
             conditions = [
               "[STATUS] == 200",
@@ -503,7 +512,7 @@ resource "kubernetes_config_map_v1" "gatus_config" {
           {
             name     = "Loki"
             group    = "📊 Observability"
-            url      = "https://${var.prometheus_hostname}/api/v1/query?query=loki_internal_log_messages_total"
+            url      = "${local.prometheus_api}/api/v1/query?query=loki_internal_log_messages_total"
             interval = "60s"
             conditions = [
               "[STATUS] == 200",

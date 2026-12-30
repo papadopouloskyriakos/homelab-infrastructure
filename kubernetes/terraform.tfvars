@@ -75,6 +75,7 @@ dashboard_hostname        = "nl-k8s.example.net"
 argocd_hostname           = "argocd.example.net"
 awx_hostname              = "awx.example.net"
 prometheus_hostname       = "nl-prometheus.example.net"
+prometheus_query_url      = "" # https://<prometheus_hostname>
 grafana_hostname          = "grafana.example.net"
 goldpinger_hostname       = "goldpinger.example.net"
 thanos_query_hostname     = "nl-thanos.example.net"
