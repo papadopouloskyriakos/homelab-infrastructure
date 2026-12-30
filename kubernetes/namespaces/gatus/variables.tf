@@ -84,8 +84,18 @@ variable "expected_frr_bgp_sessions" {
   default     = 35 # NL: alert if fewer than 35 of ~39 sessions. GR root passes 12.
 }
 
+variable "prometheus_query_url" {
+  description = "Base URL of this site's Prometheus API for the Prometheus-backed rows. Empty = https://<prometheus_hostname>. NO: https://no-prometheus.example.net:8443 (edge relay)."
+  type        = string
+  default     = ""
+  validation {
+    condition     = var.prometheus_query_url == "" || can(regex("^https?://[^/]+(:[0-9]+)?/?$", var.prometheus_query_url))
+    error_message = "prometheus_query_url must be empty or scheme://host[:port] with no path."
+  }
+}
+
 variable "expected_cilium_bgp_sessions" {
-  description = "Minimum expected Cilium BGP sessions (established) as seen from this site's Prometheus"
+  description = "Minimum expected Cilium BGP sessions (established) as seen from this site's Prometheus. 0 = no Cilium BGP Sessions row"
   type        = number
   default     = 4 # NL: 4. GR root passes 3.
 }

@@ -1017,9 +1017,15 @@ variable "expected_frr_bgp_sessions" {
 }
 
 variable "expected_cilium_bgp_sessions" {
-  description = "Gatus threshold: minimum established Cilium BGP sessions (NL 4, GR 3)"
+  description = "Gatus threshold: minimum established Cilium BGP sessions (NL 4, GR 3, NO 0 = row off)"
   type        = number
   default     = 4
+}
+
+variable "prometheus_query_url" {
+  description = "Gatus: base URL of this site's Prometheus API when it is not https://<prometheus_hostname> (NO: the edge relay on :8443). Empty = derive it."
+  type        = string
+  default     = ""
 }
 
 variable "expected_ipsec_tunnels" {
