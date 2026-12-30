@@ -86,9 +86,14 @@ resource "kubernetes_manifest" "meshsat_status_heartbeat_cronjob" {
                   # that fires while the thing it vouches for is dead is worse
                   # than no heartbeat. -f makes any non-2xx a failure; the secret
                   # never leaves the URL, and `-sS` keeps it out of the job log.
+                  # The public leg is tried three times (12 s each, 3 s apart: 42 s
+                  # at worst, inside activeDeadlineSeconds). One slow answer in about
+                  # 400 runs failed the whole Job, and each failed Job keeps
+                  # KubeJobFailed firing for its seven-day TTL. A real outage still
+                  # fails all three, and Kener counts the missing beat as before.
                   command = ["/bin/sh", "-ec"]
                   args = [
-                    "curl -fsS --max-time 10 -o /dev/null http://monitoring-kube-prometheus-prometheus.monitoring.svc:9090/-/healthy && curl -fsS --max-time 15 -o /dev/null \"https://status.meshsat.net/ext/heartbeat/monitoring/$${HEARTBEAT_SECRET}\" && echo beat",
+                    "curl -fsS --max-time 10 -o /dev/null http://monitoring-kube-prometheus-prometheus.monitoring.svc:9090/-/healthy && curl -fsS --connect-timeout 5 --max-time 12 --retry 2 --retry-delay 3 --retry-all-errors -o /dev/null \"https://status.meshsat.net/ext/heartbeat/monitoring/$${HEARTBEAT_SECRET}\" && echo beat",
                   ]
                   env = [
                     { name = "HEARTBEAT_SECRET", valueFrom = { secretKeyRef = { name = "meshsat-status-heartbeat", key = "HEARTBEAT_SECRET" } } },
