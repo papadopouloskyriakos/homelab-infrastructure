@@ -328,8 +328,28 @@ resource "kubernetes_deployment_v1" "bgpalerter" {
           # Since 2.1.0 the image is a production build without devDependencies:
           # `npm run serve` (babel-node) exits 127 on it. Start the compiled
           # entry point directly. `--d` is still accepted as the data volume.
-          command = ["node"]
-          args    = ["index.js", "--d", "/opt/bgpalerter/volume/"]
+          #
+          # The wrapper carries upstream fix #1565 (issue #1554), not yet in any
+          # release: when RIS Live accepts the TCP connection but does not finish
+          # the WebSocket handshake within 40 s, disconnect() removes every
+          # listener and then terminate()s a socket that is still connecting; `ws`
+          # emits "error" with nobody listening and Node ends the process. That
+          # was 6 to 14 restarts a day from 27 December 2026, and 2.0.1 has the
+          # same code (it restarted less often, not never). The one added line is
+          # an empty error listener before terminate(). The wrapper refuses to
+          # start (exit 64/65) when the file no longer has exactly one
+          # terminate() call, so a new image cannot run half-patched: when a
+          # release carries the fix, remove the wrapper together with the digest
+          # bump (IFRNLLEI01PRD-3086).
+          command = ["/bin/sh", "-ec"]
+          args = [<<-EOT
+            f=/opt/bgpalerter/src/utils/WebSocket.js
+            [ "$(grep -c 'this.ws.terminate();' "$f")" = 1 ] || { echo "WebSocket.js changed shape: drop or redo the #1565 patch" >&2; exit 64; }
+            sed -i 's|this.ws.terminate();|this.ws.on("error", () => {}); this.ws.terminate();|' "$f"
+            grep -q 'this.ws.on("error", () => {}); this.ws.terminate();' "$f" || { echo "#1565 patch did not apply" >&2; exit 65; }
+            exec node index.js --d /opt/bgpalerter/volume/
+          EOT
+          ]
 
           port {
             name           = "http"

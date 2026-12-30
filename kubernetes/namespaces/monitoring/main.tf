@@ -1107,9 +1107,20 @@ resource "helm_release" "monitoring" {
       # cluster by remote_write holds every series once per sending replica (prometheus_replica),
       # so two healthy members count as four and the alert fires for ever (IFRNLLEI01PRD-3045).
       # Switched off here; custom-alerts.tf carries the same rule counting pods instead.
+      # The chart's three KubeQuota* rules join used against hard quota
+      # `on (cluster, namespace, resource, resourcequota) group_left` after a
+      # `max without (instance, job, type)`, which keeps prometheus_replica. For a
+      # remote-written cluster that leaves two series per quota on the right-hand
+      # side, so every evaluation fails with "found duplicate series" and
+      # PrometheusRuleFailures fires for ever (about 700 failed evaluations an hour
+      # on NL, 21 to 30 December 2026). Switched off here; custom-alerts.tf carries
+      # the same three rules with prometheus_replica aggregated away.
       defaultRules = {
         disabled = {
           AlertmanagerMembersInconsistent = true
+          KubeQuotaAlmostFull             = true
+          KubeQuotaFullyUsed              = true
+          KubeQuotaExceeded               = true
         }
       }
 
