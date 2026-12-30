@@ -311,6 +311,56 @@ resource "kubernetes_manifest" "custom_alert_rules" {
               }
             }
           ]
+        },
+        {
+          # Replace the chart's three rules of the same names (defaultRules.disabled in
+          # main.tf). The only difference is prometheus_replica in the `without` lists: a
+          # cluster whose two Prometheus replicas both remote_write here has every
+          # kube_resourcequota series twice, and the chart's join then fails on duplicate
+          # series instead of evaluating. On a single Prometheus the label is absent and
+          # these evaluate exactly as the chart's do.
+          name = "custom-quota"
+          rules = [
+            {
+              alert = "KubeQuotaAlmostFull"
+              expr  = "max without (instance, job, type, prometheus_replica) (kube_resourcequota{job=\"kube-state-metrics\",type=\"used\"}) / on (cluster, namespace, resource, resourcequota) group_left () (max without (instance, job, type, prometheus_replica) (kube_resourcequota{job=\"kube-state-metrics\",type=\"hard\"}) > 0) > 0.9 < 1"
+              for   = "15m"
+              labels = {
+                severity = "info"
+              }
+              annotations = {
+                summary     = "Namespace quota is going to be full."
+                description = "Namespace {{ $labels.namespace }} is using {{ $value | humanizePercentage }} of its {{ $labels.resource }} quota on cluster {{ $labels.cluster }}."
+                runbook_url = "https://runbooks.prometheus-operator.dev/runbooks/kubernetes/kubequotaalmostfull"
+              }
+            },
+            {
+              alert = "KubeQuotaFullyUsed"
+              expr  = "max without (instance, job, type, prometheus_replica) (kube_resourcequota{job=\"kube-state-metrics\",type=\"used\"}) / on (cluster, namespace, resource, resourcequota) group_left () (max without (instance, job, type, prometheus_replica) (kube_resourcequota{job=\"kube-state-metrics\",type=\"hard\"}) > 0) == 1"
+              for   = "15m"
+              labels = {
+                severity = "info"
+              }
+              annotations = {
+                summary     = "Namespace quota is fully used."
+                description = "Namespace {{ $labels.namespace }} is using {{ $value | humanizePercentage }} of its {{ $labels.resource }} quota on cluster {{ $labels.cluster }}."
+                runbook_url = "https://runbooks.prometheus-operator.dev/runbooks/kubernetes/kubequotafullyused"
+              }
+            },
+            {
+              alert = "KubeQuotaExceeded"
+              expr  = "max without (instance, job, type, prometheus_replica) (kube_resourcequota{job=\"kube-state-metrics\",type=\"used\"}) / on (cluster, namespace, resource, resourcequota) group_left () (max without (instance, job, type, prometheus_replica) (kube_resourcequota{job=\"kube-state-metrics\",type=\"hard\"}) > 0) > 1"
+              for   = "15m"
+              labels = {
+                severity = "warning"
+              }
+              annotations = {
+                summary     = "Namespace quota has exceeded the limits."
+                description = "Namespace {{ $labels.namespace }} is using {{ $value | humanizePercentage }} of its {{ $labels.resource }} quota on cluster {{ $labels.cluster }}."
+                runbook_url = "https://runbooks.prometheus-operator.dev/runbooks/kubernetes/kubequotaexceeded"
+              }
+            }
+          ]
         }
       ]
     }
