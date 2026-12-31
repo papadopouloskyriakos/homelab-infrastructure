@@ -423,6 +423,15 @@ locals {
   # so the legs below are probed on every edge. The two sets are kept apart so that an
   # edge can be taken out again here FIRST, before it is made to refuse a name.
   meshsat_eu_edges = local.meshsat_edges
+
+  # Edges that are OUT OF SERVICE: still probed (the series and the status page keep their
+  # history), but they raise neither MeshSatEdgeDown nor MeshSatEdgeVantagesDisagree,
+  # because no client is sent to them. A regular expression over the `edge` label; the
+  # empty string excludes nothing. chzrh01vps01 since 31 December 2026: no A records, the
+  # /48 not announced, iFog disk at seconds per write (IFRNLLEI01PRD-2822). Set this back
+  # to "" in the SAME change that returns its A records, or a dead Swiss edge pages nobody.
+  # MeshSatBackendDown is untouched: it needs every edge down, which is still the backend.
+  meshsat_edges_out_of_service = "chzrh"
   meshsat_eu_edge_legs = {
     hub    = { module = "http_hub_edge", target = "https://%s/healthz", service = "meshsat-hub" }
     auth   = { module = "http_auth_edge", target = "https://%s/-/health/live/", service = "meshsat-hub" }
@@ -597,7 +606,7 @@ resource "kubernetes_manifest" "meshsat_edge_alert_rules" {
               # very probe. An edge only NL cannot reach serves everybody else; that is
               # MeshSatEdgeVantagesDisagree, a warning (IFRNLLEI01PRD-3046, 11 December 2026).
               alert = "MeshSatEdgeDown"
-              expr  = "(probe_success{job=\"meshsat-edge\"} == 0 and on (leg) (count by (leg) (probe_success{job=\"meshsat-edge\"} == 1) > 0)) unless on (instance, leg) (probe_success{job=\"meshsat-edge-gr\"} == 1)"
+              expr  = "(probe_success{job=\"meshsat-edge\",edge!~\"${local.meshsat_edges_out_of_service}\"} == 0 and on (leg) (count by (leg) (probe_success{job=\"meshsat-edge\"} == 1) > 0)) unless on (instance, leg) (probe_success{job=\"meshsat-edge-gr\"} == 1)"
               for   = "5m"
               labels = {
                 severity = "critical"
@@ -637,7 +646,7 @@ resource "kubernetes_manifest" "meshsat_edge_alert_rules" {
               # line cannot reach it. NL 1 / GR 0 is the mirror image. Neither is a page; both
               # are worth a look, and the label "blind" names the site that cannot see it.
               alert = "MeshSatEdgeVantagesDisagree"
-              expr  = "label_replace((probe_success{job=\"meshsat-edge\"} == 0) and on (instance, leg) (probe_success{job=\"meshsat-edge-gr\"} == 1), \"blind\", \"nl\", \"\", \"\") or label_replace((probe_success{job=\"meshsat-edge-gr\"} == 0) and on (instance, leg) (probe_success{job=\"meshsat-edge\"} == 1), \"blind\", \"gr\", \"\", \"\")"
+              expr  = "label_replace((probe_success{job=\"meshsat-edge\",edge!~\"${local.meshsat_edges_out_of_service}\"} == 0) and on (instance, leg) (probe_success{job=\"meshsat-edge-gr\"} == 1), \"blind\", \"nl\", \"\", \"\") or label_replace((probe_success{job=\"meshsat-edge-gr\",edge!~\"${local.meshsat_edges_out_of_service}\"} == 0) and on (instance, leg) (probe_success{job=\"meshsat-edge\"} == 1), \"blind\", \"gr\", \"\", \"\")"
               for   = "10m"
               labels = {
                 severity = "warning"
