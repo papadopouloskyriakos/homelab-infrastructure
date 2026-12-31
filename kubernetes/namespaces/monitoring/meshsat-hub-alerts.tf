@@ -417,7 +417,12 @@ locals {
   # is the design. twenty.meshsat.net = the MeshSat Support desk (MESHSAT-1533).
   # hub.meshsat.net and auth.meshsat.net (the Hub's website and sign-in) joined on
   # 1 December 2026 (MESHSAT-1948): customer traffic is not decrypted in the US.
-  meshsat_eu_edges = { for edge_name, edge_ip in local.meshsat_edges : edge_name => edge_ip if edge_name != "txhou" }
+  #
+  # 31 December 2026 (operator decision): all three edges carry everything. txhou01vps01
+  # serves these names too (the EU-only rule was future preparedness, not an obligation),
+  # so the legs below are probed on every edge. The two sets are kept apart so that an
+  # edge can be taken out again here FIRST, before it is made to refuse a name.
+  meshsat_eu_edges = local.meshsat_edges
   meshsat_eu_edge_legs = {
     hub    = { module = "http_hub_edge", target = "https://%s/healthz", service = "meshsat-hub" }
     auth   = { module = "http_auth_edge", target = "https://%s/-/health/live/", service = "meshsat-hub" }
